@@ -178,9 +178,12 @@ assert.equal(projData.meta.repo, undefined)
 assert.equal(projData.meta.prd?.file, '另一份.md', '导入后保留托管的 PRD 文档')
 console.log('import into project ok', JSON.stringify(imp.counts))
 
-// 3. 同项目另一个对话：没选过时默认绑定第一份；选「无」后取消
+// 3. 同项目另一个对话：没选过时默认为「无」，项目中已有视图也不自动绑定
 b = (await call('binding', { sessionId: 's3' })).value
-assert.equal(b.source, 'default'); assert.equal(b.project.id, created.created.id)
+assert.equal(b.source, 'none', '新对话默认不绑定'); assert.equal(b.project, null)
+assert.ok(b.candidates.some(p => p.id === created.created.id), '项目中的视图仍出现在候选列表')
+b = (await call('bind', { sessionId: 's3', project: created.created.id })).value
+assert.equal(b.source, 'explicit'); assert.equal(b.project.id, created.created.id)
 await assert.rejects(view.execute({ action: 'bind', project: 'none' }, ex('s3')), /未知 action/)
 b = (await call('bind', { sessionId: 's3', project: null })).value
 assert.equal(b.source, 'none'); assert.equal(b.project, null)
