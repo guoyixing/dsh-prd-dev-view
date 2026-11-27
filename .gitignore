@@ -11,5 +11,7 @@ coverage/
 .npmrc
 .dsh/
 *.prdview.json
+*-研发视图.html
+antigravity/ui/.client-shim.mjs
 .DS_Store
 Thumbs.db

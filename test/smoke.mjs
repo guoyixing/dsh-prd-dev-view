@@ -5,6 +5,7 @@ import path from 'node:path'
 import assert from 'node:assert/strict'
 import { PrdViewService } from '../lib/service.js'
 import { applyOps, derive, normalize } from '../lib/model.js'
+import { isSnapshotHtml, readSnapshotData } from '../lib/snapshot.js'
 
 const [source, tmp] = process.argv.slice(2)
 assert.ok(source && tmp && path.isAbsolute(source) && path.isAbsolute(tmp), 'Usage: node test/smoke.mjs <absolute HTML path> <empty absolute temporary directory>')
@@ -38,6 +39,9 @@ assert.equal(after.data.issues.length, data.issues.length)
 assert.equal(after.derived.counts.issuesOpen, derived.counts.issuesOpen - 1)
 const html = await fs.readFile(receipt.exported, 'utf8')
 assert.ok(html.startsWith('<!-- prd-dev-view:generated'))
-assert.ok(html.includes('【已完成】'))
+assert.ok(isSnapshotHtml(html), '导出的 HTML 应采用新版快照模板（与嵌入插件一致）')
+const reread = readSnapshotData(html)
+assert.equal(reread.adjustments.find(x => x.id === a.id)?.progress, 'done')
+assert.equal(reread.issues.find(x => x.id === q.id)?.progress, 'resolved')
 console.log('lint', JSON.stringify((await svc.lint(pid)).errors.slice(0, 5)), 'warnings', (await svc.lint(pid)).warnings.length)
 console.log('OK')

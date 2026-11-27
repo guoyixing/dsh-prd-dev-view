@@ -1,0 +1,15 @@
+{
+  "name": "prd-dev-view",
+  "displayName": "PRD 研发视图",
+  "description": "在 Antigravity 侧边面板与对话中浏览、绑定、新建、同步与更新 .dsh/prd-views/ 研发视图，支持总览、功能矩阵、新逻辑与影响脑图、关系流程图、PRD 原文联动与离线 HTML 导出。",
+  "version": "1.0.0",
+  "author": "guoyixing",
+  "homepage": "https://github.com/guoyixing/dsh-prd-dev-view#readme",
+  "repository": "https://github.com/guoyixing/dsh-prd-dev-view",
+  "logo": "icon.svg",
+  "suggestedPrompts": [
+    "打开 PRD 研发视图面板并查看当前总览",
+    "查询研发视图中未完成的改造项和待复核功能",
+    "将当前会话绑定到项目中的研发视图"
+  ]
+}

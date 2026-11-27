@@ -145,11 +145,12 @@ function registerRoutes(ctx, service, sessions, creation, generation) {
     create: p => service.create(p),
     import: p => service.importSource(p),
     load: p => service.load(p.project),
+    prdContent: p => service.prdContent(p.project),
     status: p => service.status(p.project),
     apply: p => service.apply(p.project, p.ops, { actor: 'user', reason: p.reason, expectRevision: p.expectRevision }),
     lint: p => service.lint(p.project),
     export: p => service.exportHtml(p.project).then(file => ({ file })),
-    sync: p => service.sync(p.project, { dryRun: p.dryRun === true }),
+    sync: p => service.sync(p.project, { dryRun: p.dryRun === true, force: p.force === true }),
     baseline: p => service.advanceBaseline(p.project, { force: p.force === true, actor: 'user' }),
     codeStatus: p => service.codeStatus(p.project),
     configGet: () => ({ config: service.config, defaults: DEFAULT_CONFIG, registryFile: service.registryFile }),
@@ -248,6 +249,7 @@ function registerTools(ctx, service, sessions, generation) {
         repo: { type: 'string', description: 'import 用：代码仓库绝对路径' },
         branch: { type: 'string', description: 'import 用：代码分支说明' },
         dryRun: { type: 'boolean', description: 'sync 用：只报告不标记' },
+        force: { type: 'boolean', description: 'sync 用：当前 Git 分支与视图记录分支不一致时强制同步' },
         phase: { type: 'string', enum: ['reading', 'code', 'cards', 'checking', 'complete', 'failed', 'interrupted'], description: 'generation 用：上报真实生成阶段；省略则查询。complete 需卡片完整且 lint 无错误。' },
         detail: { type: 'string', description: 'generation 用：当前实际工作说明，不虚构进度。' },
         featureIds: { type: 'array', items: { type: 'string' }, description: 'generation 用：已确定的完整功能计划；未确定时省略，不猜总量。' },
@@ -298,7 +300,7 @@ function registerTools(ctx, service, sessions, generation) {
           return json(data.cards[a.feature] ?? '该功能还没有完整卡片')
         }
         case 'lint': return json(await service.lint(readTarget(a, b)))
-        case 'sync': return json(await service.sync(a.dryRun === true ? readTarget(a, b) : await writeTarget(a, b), { dryRun: a.dryRun === true }))
+        case 'sync': return json(await service.sync(a.dryRun === true ? readTarget(a, b) : await writeTarget(a, b), { dryRun: a.dryRun === true, force: a.force === true }))
         case 'baseline': return json(await service.advanceBaseline(await writeTarget(a, b), { actor: 'model' }))
         case 'import': {
           // Model imports fill the user-created bound view; file absence is not
@@ -328,10 +330,10 @@ function registerTools(ctx, service, sessions, generation) {
           description: [
             '操作列表，kind 取 feature / issue / adjustment / rule / module / object：',
             '{op:"progress",kind:"issue"|"adjustment",id,to,reason,commit?,answer?,by?} 改进度；问题 open/answered/resolved/wontfix/superseded，改造 todo/doing/done/verified/dropped/superseded；关闭时 reason 必填，superseded 需 by；',
-            '{op:"set",kind,id,fields:{...}} 改普通字段（不含进度、关联、证据）；kind 为 meta 时改 PRD 信息（标题、分支、说明等；托管的 PRD 文档不能改）；',
+            '{op:"set",kind,id,fields:{...}} 改普通字段（不含进度、关联、证据）；kind 为 meta 时改 PRD 信息（标题、branch/branches 多分支、说明等；托管的 PRD 文档不能改）；',
             '{op:"link"|"unlink",kind,id,field?,target} 改关联，field 默认 features，改造的前置问题用 blocked；',
             '{op:"add",kind,item} 新增条目（问题/改造编号可省略自动分配）；',
-            '{op:"card",feature,patch:{stages|pre|rules|steps|stepCode|adj|qs|compat|related|title|lead|banner|meta|note|codeNote}} 改完整卡片的栏目；',
+            '{op:"card",feature,patch:{stages|pre|rules|steps|stepCode|adj|qs|compat|related|impl|title|lead|banner|meta|note|codeNote}} 改完整卡片的栏目（impl 用于沉淀开发后的新逻辑与影响脑图）；',
             '{op:"evidence",kind,id,evidence:[{path,symbol?,lines?}]} 设置代码证据锚点；',
             '{op:"review",kind,id,note} 复核代码变化后确认结论。',
           ].join(''),
@@ -389,7 +391,7 @@ function registerTools(ctx, service, sessions, generation) {
       for (const p of projects) {
         if (seen.has(p.id)) continue
         seen.add(p.id)
-        const text = `[PRD 研发视图] 刚修改的文件属于「${p.title}」(${p.id}) 登记的代码仓库。完成这批代码修改后，请调用 prd_view action=sync 找出受影响的冲突与改造项，逐条复核并用 prd_view_edit 更新进度（完成项标记完成，不要删除）。`
+        const text = `[PRD 研发视图] 刚修改的文件属于「${p.title}」(${p.id}) 登记的代码仓库。完成本批业务代码开发后，请按闭环同步研发视图：① 调用 prd_view action=sync 找出受影响的冲突与改造项；② 逐条核对并用 prd_view_edit 更新已完成项的 progress（不删除）、now 与 evidence 精准行号；③ 若功能开发落地，务必用 op:"card" 回写 patch.impl（summary/logicTree/impacts/files/verify）以更新「新逻辑与影响脑图」；④ 全部复核后按需推进代码基线。`
         exec.agent.inject?.({
           id: randomUUID(), role: 'user', content: [{ type: 'text', text }],
           source: { kind: 'prd-dev-view', form: 'notice', summary: `研发视图「${p.title}」可能需要同步` },
@@ -402,7 +404,7 @@ function registerTools(ctx, service, sessions, generation) {
   ctx.effect(() => service.onChange(() => reminded.clear()), 'prd-dev-view: reset reminders')
 }
 
-const WRITE_TOOLS = new Set(['write', 'edit', 'str_replace_editor', 'apply_patch', 'create_file'])
+const WRITE_TOOLS = new Set(['write', 'edit', 'write_file', 'edit_file', 'str_replace_editor', 'apply_patch', 'create_file', 'replace_file_content'])
 
 /** 写类工具要改的文件（绝对路径）；相对路径按对话工作目录解析，apply_patch 解析补丁里的文件头。 */
 function filePathsOf(exec, cwdOf) {

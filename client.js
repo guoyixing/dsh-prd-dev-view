@@ -38,7 +38,7 @@ window.__ModuleLoader__.load({
       'prd.done.关联': '已关联 PRD 文档：{file}', 'prd.done.更换': '已更换 PRD 文档：{file}。可让模型据此更新研发视图。', 'prd.done.更新': '已从原文件更新 PRD 文档：{file}。可让模型据此更新研发视图。',
       'set.viewsDir': '新建视图默认位置', 'set.viewsDirDesc': '相对项目根目录的路径（默认 .dsh/prd-views），也可填绝对路径。对话按这个位置查找项目里的研发视图，新建时默认保存到这里。',
       'nav.summary': '总览', 'nav.features': '功能', 'nav.list': '清单', 'nav.overview': '全貌', 'nav.rules': '规则',
-      'sum.block': '阻塞问题（需先和业务确认）', 'sum.review': '待复核（代码有改动）', 'sum.dist': '功能性质分布', 'sum.top': '剩余工作最多的功能', 'sum.recent': '最近变更',
+      'sum.block': '阻塞问题（需先和业务确认）', 'sum.review': '待复核', 'sum.dist': '功能性质分布', 'sum.top': '剩余工作最多的功能', 'sum.recent': '最近变更',
       'sum.none': '暂无', 'sum.all': '在清单中查看全部', 'sum.distNote': '共 {n} 个功能',
       'top.project': '研发视图', 'top.search': '搜索编号、标题、功能…', 'top.refresh': '刷新', 'top.sync': '同步代码', 'top.export': '导出 HTML',
       'top.rev': '修订', 'top.noBaseline': '未设代码基线', 'top.noRepo': '未配置代码仓库', 'top.codeChanged': '代码自基线起改动 {n} 个文件',
@@ -126,7 +126,7 @@ window.__ModuleLoader__.load({
       'prd.done.关联': 'PRD document attached: {file}', 'prd.done.更换': 'PRD document replaced: {file}. Ask the model to update the dev view.', 'prd.done.更新': 'PRD document updated from source: {file}. Ask the model to update the dev view.',
       'set.viewsDir': 'Default location for new views', 'set.viewsDirDesc': 'Path relative to the project root (default .dsh/prd-views), or an absolute path. Conversations look for project views here and new views are saved here by default.',
       'nav.summary': 'Summary', 'nav.features': 'Features', 'nav.list': 'Checklist', 'nav.overview': 'Overview', 'nav.rules': 'Rules',
-      'sum.block': 'Blocking issues (need business input)', 'sum.review': 'To review (code changed)', 'sum.dist': 'Feature nature', 'sum.top': 'Most remaining work', 'sum.recent': 'Recent changes',
+      'sum.block': 'Blocking issues (need business input)', 'sum.review': 'To review', 'sum.dist': 'Feature nature', 'sum.top': 'Most remaining work', 'sum.recent': 'Recent changes',
       'sum.none': 'None', 'sum.all': 'Open all in checklist', 'sum.distNote': '{n} features in total',
       'top.project': 'Dev view', 'top.search': 'Search id, title, feature…', 'top.refresh': 'Refresh', 'top.sync': 'Sync code', 'top.export': 'Export HTML',
       'top.rev': 'rev', 'top.noBaseline': 'No code baseline', 'top.noRepo': 'No repository', 'top.codeChanged': '{n} files changed since baseline',
@@ -273,9 +273,181 @@ window.__ModuleLoader__.load({
 
     Object.assign(zh, { 'create.another': '再新建一份', 'generation.unavailable': '暂时无法读取最后上报状态', 'create.resetNote': '将开启新的创建任务，已有视图保留。' })
     Object.assign(en, { 'create.another': 'Create another view', 'generation.unavailable': 'Last reported state is unavailable', 'create.resetNote': 'Start a new creation task; existing views are kept.' })
-    Object.assign(zh, { 'notice.expand': '查看详情', 'notice.collapse': '收起详情', 'notice.close': '关闭提示', 'notice.reported': '最后上报', 'notice.pending': '尚无生成上报；请检查对话，按需发送生成请求。' })
-    Object.assign(en, { 'notice.expand': 'Show details', 'notice.collapse': 'Hide details', 'notice.close': 'Dismiss notice', 'notice.reported': 'Last reported', 'notice.pending': 'No generation report yet. Check the conversation and send a generation request if needed.' })
+    Object.assign(zh, {
+      'notice.expand': '查看详情', 'notice.collapse': '收起详情', 'notice.close': '关闭提示', 'notice.reported': '最后上报', 'notice.pending': '尚无生成上报；请检查对话，按需发送生成请求。',
+      'top.branchMismatch': '分支不符：当前 {cur} ≠ 视图 {exp}',
+      'sync.confirmBranch': '当前仓库分支为「{cur}」，与视图记录的分支「{exp}」不一致，继续同步可能把无关分支改动标为待复核。确定强制同步吗？',
+      'drawer.sendChat': '发给对话处理', 'drawer.copyQuote': '复制引用', 'drawer.openFile': '点击打开文件',
+      'drawer.expand': '展开全部', 'drawer.collapse': '收起',
+      'nav.prd': 'PRD 原文',
+      'prdDoc.toc': '文档目录', 'prdDoc.search': '搜索 PRD 原文…', 'prdDoc.linkedOnly': '只看有关联研发项的段落',
+      'prdDoc.locate': '在 PRD 原文中定位', 'prdDoc.excerpt': 'PRD 原文摘录', 'prdDoc.empty': '当前视图未关联可用的 PRD 文档',
+      'prdDoc.noMatch': '没有匹配的 PRD 段落', 'prdDoc.lines': '共 {n} 行', 'prdDoc.linkedCount': '已关联 {n} 处原文',
+      'fp.done': '已完成', 'fp.doing': '进行中', 'fp.todo': '待处理', 'fp.label': '进度',
+      'fp.open': '未完成', 'fp.detail': '改造 {ad}/{at} · 问题 {qd}/{qt}', 'fp.adjQuick': '关联改造进度（可直接推进）',
+      'fp.quickNote': '输入完成说明后点击「已完成」',
+      'ov.all': '全部分区', 'ov.legendObj': '业务对象', 'ov.legendNew': '需新增模块', 'ov.legendChg': '需改造模块', 'ov.legendOk': '无需改',
+      'card.layoutBoard': '关系流程图', 'card.layoutMind': '新逻辑与影响脑图', 'card.flowHint': '点击任意节点查看关系连线与详情；再次点击取消', 'card.mindHint': '点击节点看方法逻辑/影响详情；双击功能节点直达卡片', 'card.dblOpen': '双击跳转卡片',
+      'card.mmAll': '完整脑图', 'card.mmLogic': '仅看新大逻辑', 'card.mmImpact': '仅看变更影响', 'card.mmExpand': '全部展开', 'card.mmCollapse': '收起二级',
+      'card.mmWingLogic': '新完整大逻辑', 'card.mmWingImpact': '变更影响雷达', 'card.mmImpCore': '核心影响与风险', 'card.mmImpMod': '受影响模块 & 对象', 'card.mmImpRule': '触及共用规则', 'card.mmImpCompat': '兼容红线', 'card.mmImpFeat': '牵连上下游功能',
+      'card.refCode': '参考代码位置', 'card.changedCode': '改动代码文件', 'card.stageAttach': '本阶段关联', 'card.crossStage': '贯穿多阶段 / 全局约束', 'card.stepRules': '遵循规则',
+      'card.implTitle': 'AI 开发实现与代码改动细节', 'card.implSummary': '实现方案与核心逻辑', 'card.implEntries': '接口 / 入口',
+      'card.implMethods': '改动类与方法逻辑', 'card.implFiles': '改动代码文件（按层归类）', 'card.implTrace': 'AI 执行与修复轨迹',
+      'card.implVerify': '验收与注意事项', 'card.implEmptyMethod': '后续通过 AI 完成任务并回写 card.impl.methods 后，此处将展示逐方法大体逻辑',
+      'card.actionNew': '新增', 'card.actionChange': '修改', 'card.stepImpl': '实现逻辑',
+      'sum.progress': '整体开发推进', 'sum.progressDetail': '已完成 {done}/{total} 项功能（{pct}%）· 改造 {ad}/{at}',
+      'sum.next': '待推进功能', 'sum.openCard': '卡片', 'sum.logToggle': '最近变更记录（{n} 条）', 'sum.noBlock': '当前无阻塞问题',
+      'zc.fit': '适应', 'zc.reset': '重置 100%', 'zc.full': '全屏', 'zc.exitFull': '退出全屏',
+      'zc.hint': '拖拽平移 · Ctrl+滚轮缩放', 'zc.fullHint': '拖拽平移 · 滚轮缩放 · Esc 退出', 'zc.horizHint': '左右拖拽或横向滚动查看各阶段 · 全屏可放大缩小', 'zc.horizFullHint': '拖拽平移 · 滚轮/按钮放大缩小 · Esc 退出', 'prdDoc.loading': '正在按需加载 PRD 原文与原型图…',
+      'code.advance': '推进基线', 'code.advanceTip': '基线 = 上次核对代码时的 Git 提交点。点此将基线更新为最新提交，清零历史改动文件计数。',
+      'code.advanceConfirm': '当前还有 {n} 项待复核，确定要强制推进基线到最新提交吗？', 'code.advanced': '代码基线已推进到最新提交',
+      'code.branches': '管理分支', 'code.branchTitle': '关联 Git 分支（支持多分支与 * 通配符）',
+      'code.branchPh': '输入分支名或通配符，如 feature/order-*', 'code.branchAdd': '添加', 'code.branchAddCur': '+ 加入当前分支',
+      'code.branchSave': '保存分支', 'code.branchSaved': '已更新关联分支', 'code.branchEmpty': '未限制分支（任意分支均可同步）',
+      'code.branchHint': '大任务下有多个开发或修 Bug 分支时，可全部加入或用 * 前缀匹配；同步代码时命中任意一条即正常放行。',
+      'prdDoc.showToc': '☰ 目录', 'prdDoc.hideToc': '收起目录',
+      'drawer.modeAuto': '自动', 'drawer.modeFloat': '浮层', 'drawer.modeBottom': '底部', 'drawer.modeDock': '并排',
+      'drawer.modeTip': '切换抽屉位置（当前：{cur}），点击循环切换：自动 / 浮层 / 底部 / 并排',
+      'drawer.peekDetail': '侧栏 ↗', 'drawer.peekFold': '气泡', 'drawer.peekFoldTip': '切换为节点旁紧凑气泡卡，不遮挡画布连线',
+      'feat.viewMatrix': '矩阵', 'feat.viewList': '列表', 'feat.filters': '筛选', 'feat.legend': '图例',
+      'top.codeChangedShort': '{n} 改动',
+      'drawer.sent': '已发送到对话', 'drawer.sendFail': '发送失败：{msg}',
+      'drawer.attached': '已附到下条消息（累计 {n} 条）',
+      'drawer.popQuote': '附到消息', 'drawer.popSend': '问 AI', 'drawer.reviewAi': '请 AI 复核代码改动',
+      'prdDoc.askAi': '问 AI', 'prdDoc.quote': '引用',
+    })
+    Object.assign(en, {
+      'notice.expand': 'Show details', 'notice.collapse': 'Hide details', 'notice.close': 'Dismiss notice', 'notice.reported': 'Last reported', 'notice.pending': 'No generation report yet. Check the conversation and send a generation request if needed.',
+      'top.branchMismatch': 'Branch mismatch: current {cur} ≠ view {exp}',
+      'sync.confirmBranch': 'Current git branch "{cur}" differs from view branch "{exp}". Syncing may flag unrelated files for review. Force sync anyway?',
+      'drawer.sendChat': 'Send to chat', 'drawer.copyQuote': 'Copy reference', 'drawer.openFile': 'Click to open file',
+      'drawer.expand': 'Show more', 'drawer.collapse': 'Collapse',
+      'nav.prd': 'PRD',
+      'prdDoc.toc': 'Outline', 'prdDoc.search': 'Search PRD…', 'prdDoc.linkedOnly': 'Linked sections only',
+      'prdDoc.locate': 'Locate in PRD', 'prdDoc.excerpt': 'PRD excerpt', 'prdDoc.empty': 'No PRD document available',
+      'prdDoc.noMatch': 'No matching PRD lines', 'prdDoc.lines': '{n} lines', 'prdDoc.linkedCount': '{n} linked sections',
+      'fp.done': 'Done', 'fp.doing': 'In progress', 'fp.todo': 'To do', 'fp.label': 'Progress',
+      'fp.open': 'Open', 'fp.detail': 'Adj {ad}/{at} · Issues {qd}/{qt}', 'fp.adjQuick': 'Linked adjustments (quick update)',
+      'fp.quickNote': 'Enter note to mark done',
+      'ov.all': 'All sections', 'ov.legendObj': 'Domain object', 'ov.legendNew': 'New module', 'ov.legendChg': 'Changed module', 'ov.legendOk': 'Unchanged',
+      'card.layoutBoard': 'Relation Flow', 'card.layoutMind': 'Logic & Impact Map', 'card.flowHint': 'Click any node to view relation lines & details; click again to clear', 'card.mindHint': 'Click node for method logic / impact details; double-click feature to open', 'card.dblOpen': 'Double-click to open',
+      'card.mmAll': 'Full map', 'card.mmLogic': 'New logic only', 'card.mmImpact': 'Impact only', 'card.mmExpand': 'Expand all', 'card.mmCollapse': 'Collapse level 2',
+      'card.mmWingLogic': 'New Logic Flow', 'card.mmWingImpact': 'Change Impact Radar', 'card.mmImpCore': 'Core Impacts & Risks', 'card.mmImpMod': 'Modules & Objects', 'card.mmImpRule': 'Shared Rules', 'card.mmImpCompat': 'Compatibility', 'card.mmImpFeat': 'Related Features',
+      'card.refCode': 'Reference Code', 'card.changedCode': 'Changed Code Files', 'card.stageAttach': 'Attached to stage', 'card.crossStage': 'Cross-stage & global constraints', 'card.stepRules': 'Rules',
+      'card.implTitle': 'AI Implementation & Code Change Details', 'card.implSummary': 'Implementation & Core Logic', 'card.implEntries': 'Endpoints / Entries',
+      'card.implMethods': 'Changed Classes & Method Logic', 'card.implFiles': 'Changed Code Files', 'card.implTrace': 'AI Execution & Fix History',
+      'card.implVerify': 'Verification & Notes', 'card.implEmptyMethod': 'Method-level logic appears here once AI records card.impl.methods on task completion',
+      'card.actionNew': 'New', 'card.actionChange': 'Modified', 'card.stepImpl': 'Implementation',
+      'sum.progress': 'Delivery progress', 'sum.progressDetail': '{done}/{total} features done ({pct}%) · Adj {ad}/{at}',
+      'sum.next': 'Features to progress', 'sum.openCard': 'Card', 'sum.logToggle': 'Recent changes ({n})', 'sum.noBlock': 'No blocking issues',
+      'zc.fit': 'Fit', 'zc.reset': 'Reset 100%', 'zc.full': 'Fullscreen', 'zc.exitFull': 'Exit',
+      'zc.hint': 'Drag to pan · Ctrl+Wheel to zoom', 'zc.fullHint': 'Drag to pan · Wheel to zoom · Esc to exit', 'zc.horizHint': 'Drag or scroll horizontally · Fullscreen supports zoom', 'zc.horizFullHint': 'Drag to pan · Wheel or buttons to zoom · Esc to exit', 'prdDoc.loading': 'Loading PRD document on demand…',
+      'code.advance': 'Advance baseline', 'code.advanceTip': 'Baseline is the git commit last verified against the PRD view. Advancing resets the changed-file counter.',
+      'code.advanceConfirm': '{n} items are still pending review. Force advance baseline to HEAD anyway?', 'code.advanced': 'Code baseline advanced to HEAD',
+      'code.branches': 'Branches', 'code.branchTitle': 'Linked Git branches (multiple branches & * wildcards supported)',
+      'code.branchPh': 'Branch name or wildcard, e.g. feature/order-*', 'code.branchAdd': 'Add', 'code.branchAddCur': '+ Add current branch',
+      'code.branchSave': 'Save', 'code.branchSaved': 'Linked branches updated', 'code.branchEmpty': 'No branch restriction (any branch allowed)',
+      'code.branchHint': 'Add multiple dev/bugfix branches or use * wildcard patterns; syncing succeeds when current branch matches any entry.',
+      'prdDoc.showToc': '☰ Outline', 'prdDoc.hideToc': 'Hide outline',
+      'drawer.modeAuto': 'Auto', 'drawer.modeFloat': 'Float', 'drawer.modeBottom': 'Bottom', 'drawer.modeDock': 'Dock',
+      'drawer.modeTip': 'Switch drawer layout (current: {cur}): Auto / Float / Bottom / Dock',
+      'drawer.peekDetail': 'Sidebar ↗', 'drawer.peekFold': 'Popover', 'drawer.peekFoldTip': 'Switch to compact popover beside the node',
+      'drawer.sent': 'Sent to chat', 'drawer.sendFail': 'Send failed: {msg}',
+      'drawer.attached': 'Attached to next message ({n} queued)',
+      'drawer.popQuote': 'Attach', 'drawer.popSend': 'Ask AI', 'drawer.reviewAi': 'Ask AI to review changes',
+      'prdDoc.askAi': 'Ask AI', 'prdDoc.quote': 'Quote',
+      'feat.viewMatrix': 'Matrix', 'feat.viewList': 'List', 'feat.filters': 'Filters', 'feat.legend': 'Legend',
+      'top.codeChangedShort': '{n} changed',
+    })
     const CSS = `
+.pdv-chip.is-done{border-color:color-mix(in srgb,var(--pdv-ok) 45%,var(--pdv-line));border-left-color:var(--pdv-ok);background:color-mix(in srgb,var(--pdv-ok) 7%,var(--pdv-bg))}
+.pdv-chip.is-done:hover{background:color-mix(in srgb,var(--pdv-ok) 13%,var(--pdv-bg))}
+.pdv-cnt.done{--c:var(--pdv-ok);color:var(--pdv-ok);background:color-mix(in srgb,var(--pdv-ok) 15%,var(--pdv-bg));border:1px solid color-mix(in srgb,var(--pdv-ok) 45%,transparent);font-weight:700}
+.pdv-cnt.doing{--c:var(--pdv-accent);color:var(--pdv-accent);background:color-mix(in srgb,var(--pdv-accent) 13%,var(--pdv-bg));border:1px solid color-mix(in srgb,var(--pdv-accent) 40%,transparent);font-weight:700}
+.pdv-fadj-list{border:1px solid var(--pdv-line2);border-radius:8px;padding:8px 10px;margin:8px 0;background:var(--pdv-surface)}
+.pdv-fadj-list .hd{font-size:11.5px;font-weight:700;color:var(--pdv-fg2);margin-bottom:6px}
+.pdv-fadj-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 0;border-top:1px solid var(--pdv-line2);font-size:12px}
+.pdv-fadj-row:first-of-type{border-top:0;padding-top:0}
+.pdv-fadj-row .ttl{flex:1;min-width:120px;font-weight:600;color:var(--pdv-fg);cursor:pointer}
+.pdv-fadj-row .ttl:hover{color:var(--pdv-accent);text-decoration:underline}
+.pdv-fadj-row.closed .ttl{text-decoration:line-through;color:var(--pdv-fg3);font-weight:500}
+.pdv-fadj-note{display:flex;gap:6px;margin-top:6px}
+.pdv-fadj-note .pdv-input{flex:1;min-width:0;font-size:12px}
+.pdv-file-link{display:block;width:100%;text-align:left;background:transparent;border:0;padding:1px 0;font:inherit;color:var(--pdv-accent);text-decoration:underline dotted;cursor:pointer;word-break:break-all}
+.pdv-file-link:hover{text-decoration:underline}
+.pdv-backdrop{display:none}
+.pdv-card-sec{border:1px solid var(--pdv-line2);border-radius:8px;padding:8px 10px;margin:8px 0;background:color-mix(in srgb,var(--pdv-surface) 58%,var(--pdv-bg))}
+.pdv-card-sec.tone-prd{border-left:3px solid var(--pdv-accent)}
+.pdv-card-sec.tone-now{border-left:3px solid var(--pdv-ok)}
+.pdv-card-sec.tone-todo{border-left:3px solid var(--pdv-warn)}
+.pdv-card-sec.tone-warn{border-left:3px solid var(--pdv-err)}
+.pdv-card-sec .hd{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.5px;font-weight:700;color:var(--pdv-fg2);margin-bottom:5px}
+.pdv-prose{font-size:12.5px;line-height:1.68;color:var(--pdv-fg);white-space:pre-wrap;word-break:break-word}
+.pdv-prose-list{margin:0;padding-left:16px;font-size:12.5px;line-height:1.68;color:var(--pdv-fg)}
+.pdv-prose-list li{margin-bottom:3px;word-break:break-word}
+.pdv-clamp{max-height:112px;overflow:hidden;position:relative}
+.pdv-clamp:after{content:"";position:absolute;left:0;right:0;bottom:0;height:36px;pointer-events:none;background:linear-gradient(transparent,color-mix(in srgb,var(--pdv-surface) 58%,var(--pdv-bg)))}
+.pdv-more-btn{margin-top:4px;border:0;background:none;padding:0;font-size:11.5px;font-weight:600;color:var(--pdv-accent)}
+.pdv-more-btn:hover{text-decoration:underline}
+.pdv-fold{border:1px solid var(--pdv-line2);border-radius:8px;padding:6px 10px;margin:8px 0;background:var(--pdv-bg)}
+.pdv-fold>summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--pdv-fg2);user-select:none;list-style:none;display:flex;align-items:center;gap:6px}
+.pdv-fold>summary:before{content:"▸";color:var(--pdv-fg3);font-size:11px}
+.pdv-fold[open]>summary:before{content:"▾"}
+.pdv-fold[open]>summary{margin-bottom:6px}
+.pdv-file-pill{display:flex;align-items:center;gap:6px;width:100%;text-align:left;border:1px solid var(--pdv-line2);border-radius:6px;padding:4px 8px;margin-bottom:4px;background:var(--pdv-bg);font-size:12px;min-width:0}
+.pdv-file-pill.clickable{cursor:pointer}
+.pdv-file-pill.clickable:hover{border-color:var(--pdv-accent);background:color-mix(in srgb,var(--pdv-accent) 6%,var(--pdv-bg))}
+.pdv-file-pill .fn{font-weight:600;color:var(--pdv-accent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
+.pdv-file-pill .ln{flex:none;font-size:11px;padding:0 5px;border-radius:4px;background:var(--pdv-surface);color:var(--pdv-fg2);font-family:var(--dsw-font-mono,ui-monospace,Consolas,monospace)}
+.pdv-file-pill .dir{font-size:11px;color:var(--pdv-fg3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:auto;max-width:45%}
+.pdv-excerpt{border:1px solid color-mix(in srgb,var(--pdv-accent) 32%,var(--pdv-line));border-radius:8px;padding:7px 10px;margin:8px 0;background:color-mix(in srgb,var(--pdv-accent) 4%,var(--pdv-bg))}
+.pdv-excerpt .hd{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;font-weight:700;color:var(--pdv-accent)}
+.pdv-excerpt .hd .ranges{font-size:11px;font-weight:500;color:var(--pdv-fg3);font-family:var(--dsw-font-mono,ui-monospace,Consolas,monospace)}
+.pdv-excerpt .hd .acts{margin-left:auto;display:inline-flex;align-items:center;gap:4px}
+.pdv-excerpt-body{margin-top:6px;max-height:260px;overflow:auto;padding-right:2px}
+.pdv-excerpt-chunk{border-top:1px dashed var(--pdv-line2);padding-top:6px;margin-top:6px}
+.pdv-excerpt-chunk:first-of-type{border-top:0;padding-top:0;margin-top:4px}
+.pdv-excerpt-meta{font-size:11px;color:var(--pdv-fg3);margin-bottom:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pdv-excerpt-lines{font-size:12px;line-height:1.65;color:var(--pdv-fg)}
+.pdv-prd-img{max-width:100%;max-height:240px;border-radius:6px;border:1px solid var(--pdv-line);margin:6px 0;display:block;object-fit:contain;background:var(--pdv-bg)}
+.pdv-doc-layout{display:grid;grid-template-columns:196px minmax(0,1fr);gap:12px;align-items:start}
+.pdv-doc-layout.no-toc{grid-template-columns:minmax(0,1fr)}
+.pdv-doc-toc{border:1px solid var(--pdv-line2);border-radius:10px;padding:8px;background:var(--pdv-surface);max-height:calc(100vh - 150px);overflow:auto;position:sticky;top:46px}
+.pdv-doc-toc .thd{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:0 0 6px;padding:0 4px}
+.pdv-doc-toc h4{margin:0;font-size:12px;color:var(--pdv-fg2)}
+.pdv-doc-toc .tclose{border:0;background:transparent;color:var(--pdv-fg3);padding:0 5px;border-radius:4px;font-size:13px;line-height:18px;width:auto}
+.pdv-doc-toc .tclose:hover{background:var(--pdv-hover);color:var(--pdv-fg)}
+.pdv-doc-toc button{display:block;width:100%;text-align:left;border:0;background:none;padding:4px 6px;border-radius:5px;font-size:12px;color:var(--pdv-fg2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pdv-doc-toc button:hover{background:var(--pdv-hover);color:var(--pdv-fg)}
+.pdv-doc-body{border:1px solid var(--pdv-line2);border-radius:10px;padding:16px 20px;background:var(--pdv-bg);min-width:0}
+.pdv-md-block{position:relative;padding:6px 10px;margin:4px 0;border-radius:8px;border-left:3px solid transparent;scroll-margin-top:72px}
+.pdv-md-block.linked{background:color-mix(in srgb,var(--pdv-accent) 4%,var(--pdv-bg));border-left-color:color-mix(in srgb,var(--pdv-accent) 50%,transparent)}
+.pdv-md-block.target{background:color-mix(in srgb,var(--pdv-warn) 16%,var(--pdv-bg));border-left-color:var(--pdv-warn)}
+.pdv-md-tools{float:right;display:inline-flex;align-items:center;gap:4px;margin-left:8px}
+.pdv-md-lbadge{font-family:var(--dsw-font-mono,ui-monospace,Consolas,monospace);font-size:10.5px;color:var(--pdv-fg3);padding:0 5px;border-radius:4px;background:var(--pdv-surface);opacity:.75}
+.pdv-md-ask{border:1px solid var(--pdv-line);background:var(--pdv-bg);color:var(--pdv-fg2);font-size:10.5px;line-height:17px;padding:0 6px;border-radius:4px;opacity:0;transition:opacity .12s,border-color .12s,color .12s}
+.pdv-md-ask:hover{border-color:var(--pdv-accent);color:var(--pdv-accent)}
+.pdv-md-block:hover .pdv-md-lbadge,.pdv-md-block.target .pdv-md-lbadge,.pdv-md-block:hover .pdv-md-ask,.pdv-md-block:focus-within .pdv-md-ask{opacity:1}
+.pdv-md-h1{margin:10px 0 6px;font-size:18px;font-weight:700;color:var(--pdv-fg);padding-bottom:6px;border-bottom:1px solid var(--pdv-line)}
+.pdv-md-h2{margin:8px 0 4px;font-size:15.5px;font-weight:700;color:var(--pdv-fg)}
+.pdv-md-h3{margin:6px 0 2px;font-size:14px;font-weight:700;color:var(--pdv-fg)}
+.pdv-md-h4{margin:4px 0 2px;font-size:13px;font-weight:700;color:var(--pdv-fg2)}
+.pdv-md-p{margin:0;font-size:13px;line-height:1.72;color:var(--pdv-fg);word-break:break-word}
+.pdv-md-p code,.pdv-md-tbl code,.pdv-md-list code,.pdv-md-quote code{font-family:var(--dsw-font-mono,ui-monospace,Consolas,monospace);font-size:11.5px;padding:1px 4px;border-radius:4px;background:var(--pdv-surface);color:var(--pdv-fg)}
+.pdv-md-list{margin:2px 0;padding-left:20px;font-size:13px;line-height:1.7;color:var(--pdv-fg)}
+.pdv-md-list li{margin:2px 0;word-break:break-word}
+.pdv-md-quote{margin:4px 0;padding:6px 12px;border-left:3px solid var(--pdv-strong);background:var(--pdv-surface);border-radius:0 6px 6px 0;font-size:12.5px;line-height:1.68;color:var(--pdv-fg2)}
+.pdv-md-pre{margin:4px 0;padding:10px 12px;border-radius:8px;background:var(--pdv-surface);border:1px solid var(--pdv-line2);overflow:auto;font-family:var(--dsw-font-mono,ui-monospace,Consolas,monospace);font-size:12px;line-height:1.55;color:var(--pdv-fg)}
+.pdv-md-tblwrap{overflow-x:auto;max-width:100%;margin:4px 0;border:1px solid var(--pdv-line);border-radius:8px;background:var(--pdv-bg)}
+.pdv-md-tbl{width:max-content;min-width:100%;border-collapse:collapse;font-size:12px;line-height:1.55}
+.pdv-md-tbl th{background:var(--pdv-th);color:var(--pdv-fg);font-weight:700;text-align:left;padding:6px 10px;border-bottom:1px solid var(--pdv-strong);border-right:1px solid var(--pdv-line2);white-space:nowrap;min-width:64px}
+.pdv-md-tbl td{padding:6px 10px;border-bottom:1px solid var(--pdv-line2);border-right:1px solid var(--pdv-line2);vertical-align:top;color:var(--pdv-fg);min-width:76px;max-width:300px;word-break:break-word}
+.pdv-md-tbl th:first-child,.pdv-md-tbl td:first-child{min-width:44px}
+.pdv-md-tbl th:last-child,.pdv-md-tbl td:last-child{border-right:0}
+.pdv-md-tbl tbody tr:last-child td{border-bottom:0}
+.pdv-md-tbl tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--pdv-surface) 45%,var(--pdv-bg))}
+.pdv-md-tbl tr.row-target td{background:color-mix(in srgb,var(--pdv-warn) 22%,var(--pdv-bg))!important}
+.pdv-doc-anchors{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;clear:both}
 .pdv{
 --pdv-fg:var(--dsw-alias-label-primary,#111);--pdv-fg2:var(--dsw-alias-label-secondary,#555);--pdv-fg3:var(--dsw-alias-label-tertiary,#888);
 --pdv-bg:var(--dsw-alias-bg-base,#fff);--pdv-surface:var(--dsw-alias-card-fill,#f6f7f9);--pdv-hover:var(--dsw-alias-interactive-bg-hover,rgba(0,0,0,.05));
@@ -289,12 +461,12 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
 .pdv button{font:inherit;color:inherit;cursor:pointer}
 .tint{background:color-mix(in srgb,var(--c) 10%,var(--pdv-bg))}
 /* ---------- 顶部：标题区 ---------- */
-.pdv-head{padding:4px 12px;border-bottom:1px solid var(--pdv-strong);background:var(--pdv-surface)}
+.pdv-head{padding:2px 10px;min-height:36px;border-bottom:1px solid var(--pdv-strong);background:var(--pdv-surface)}
 .pdv-head{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap}
 .pdv-title{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;flex:0 1 auto}
-.pdv-title-select{font:inherit;font-size:16px;font-weight:700;color:var(--pdv-fg);background:transparent;border:0;border-radius:6px;padding:2px 4px;margin-left:-4px;min-width:0;max-width:min(300px,100%);cursor:pointer}
+.pdv-title-select{font:inherit;font-size:14.5px;font-weight:700;color:var(--pdv-fg);background:transparent;border:0;border-radius:6px;padding:2px 4px;margin-left:-4px;min-width:0;max-width:min(240px,100%);cursor:pointer}
 .pdv-title-select:focus-visible{outline:2px solid var(--pdv-accent);outline-offset:1px}
-.pdv-title-text{margin:0;font-size:16px;font-weight:700;color:var(--pdv-fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(300px,100%);padding:2px 0}
+.pdv-title-text{margin:0;font-size:14.5px;font-weight:700;color:var(--pdv-fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(220px,100%);padding:0}
 /* ---------- 未绑定 ---------- */
 .pdv-unbound{max-width:720px;margin:0 auto;padding:20px 16px;overflow:auto;width:100%;box-sizing:border-box}.pdv-dock{height:100%;overflow:hidden}.pdv-dock .pdv-unbound{height:100%;overflow:hidden;display:flex;flex-direction:column}.pdv-dock .pdv-create-scroll{flex:1;min-height:0;overflow:auto;scrollbar-gutter:stable}.pdv-dock .pdv-unbound{max-width:100%;min-width:0}.pdv-dock section,.pdv-create-footer{min-width:0;overflow-wrap:anywhere}.pdv-create-scroll input{min-width:0;width:100%}.pdv-create-footer{flex:none;border-top:1px solid var(--pdv-line);padding-top:10px}.pdv-create-footer section{margin:0 0 8px;padding:8px}.pdv-create-footer p{margin:4px 0}.pdv-create-footer .pdv-btn.pri{width:100%}.pdv-mode{display:flex;gap:8px;margin:12px 0}.pdv-notices{min-width:0;flex:none;border-bottom:1px solid var(--pdv-line);font-size:12px}.pdv-notice-row{display:flex;align-items:center;gap:6px;min-width:0;padding:3px 12px;white-space:nowrap}.pdv-notice-summary{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pdv-notice-row button{flex:none}.pdv-notice-details{max-height:180px;overflow:auto;overflow-wrap:anywhere;padding:4px 12px 8px}.pdv-notice-details p{margin:4px 0}.pdv-notice-row[data-warning=true]{color:var(--pdv-warn)}.pdv-create-footer .pdv-notices{padding:0;margin:0;border:0;border-radius:0}
 .pdv-unbound h3{margin:0 0 4px;font-size:16px}
@@ -339,8 +511,10 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
 .pdv-sub{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;margin:0 0 0 auto;min-width:0;font-size:12px;color:var(--pdv-fg3)}
 .pdv-sub .branch{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pdv-head{flex:none}
-.pdv-head-actions{display:flex;align-items:center;gap:6px;flex:none}
+.pdv-head-actions{display:flex;align-items:center;gap:5px;flex:none}
+.pdv-head-actions .pdv-btn{padding:2px 7px;font-size:12px}
 .pdv-head .pdv-sub{font-size:11px}
+.pdv-head .pdv-sub-meta{display:inline-flex;align-items:center;gap:6px;min-width:0}
 .pdv-head .pdv-nav{max-width:100%;overflow-x:auto;flex:none}
 .pdv-sub .dot{width:3px;height:3px;border-radius:50%;background:var(--pdv-fg3)}
 .pdv-kpis{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
@@ -351,15 +525,15 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
 .pdv-kpi .v small{font-size:12px;font-weight:500;color:var(--pdv-fg3);margin-left:2px}
 .pdv-kpi .l{font-size:12px;color:var(--pdv-fg2)}
 .pdv-kpi.zero .v{color:var(--pdv-fg3)}
-.pdv-nav{display:flex;align-items:flex-end;gap:4px}
-.pdv-tab{border:0;background:none;padding:6px 10px;color:var(--pdv-fg2);border-bottom:2px solid transparent;font-size:13px;white-space:nowrap;flex:none}
+.pdv-nav{display:flex;align-items:flex-end;gap:2px}
+.pdv-tab{border:0;background:none;padding:5px 8px;color:var(--pdv-fg2);border-bottom:2px solid transparent;font-size:12.5px;white-space:nowrap;flex:none}
 .pdv-tab:hover{color:var(--pdv-fg)}
 .pdv-tab.on{color:var(--pdv-fg);border-bottom-color:var(--pdv-accent);font-weight:700}
-.pdv-tab .n{margin-left:5px;font-size:11px;padding:0 6px;border-radius:999px;background:var(--pdv-surface);color:var(--pdv-fg2);font-weight:500}
+.pdv-tab .n{margin-left:4px;font-size:10.5px;padding:0 5px;border-radius:999px;background:var(--pdv-bg);border:1px solid var(--pdv-line2);color:var(--pdv-fg2);font-weight:500}
 /* ---------- 控件 ---------- */
 .pdv-select,.pdv-input,.pdv-textarea{font:inherit;color:var(--pdv-fg);background:var(--pdv-bg);border:1px solid var(--pdv-line);border-radius:6px;padding:4px 8px;outline:none}
 .pdv-select:focus,.pdv-input:focus,.pdv-textarea:focus{border-color:var(--pdv-accent)}
-.pdv-input.search{width:230px}
+.pdv-input.search{width:210px}
 .pdv-textarea{width:100%;min-height:54px;resize:vertical}
 .pdv-btn{border:1px solid var(--pdv-line);background:var(--pdv-bg);border-radius:6px;padding:3px 10px;white-space:nowrap}
 .pdv-btn:hover{background:var(--pdv-hover)}
@@ -368,31 +542,69 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
 .pdv-btn.ghost{border-color:transparent;background:transparent}
 .pdv-btn.danger{color:var(--pdv-err)}
 .pdv-spacer{flex:1}
-.pdv-badge{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:0 8px;font-size:12px;line-height:20px;border:1px solid var(--pdv-line);color:var(--pdv-fg2);white-space:nowrap;background:var(--pdv-bg)}
+.pdv-badge{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:0 8px;font-size:11.5px;line-height:20px;border:1px solid var(--pdv-line);color:var(--pdv-fg2);white-space:nowrap;background:var(--pdv-bg)}
 .pdv-badge.warn{--c:var(--pdv-warn);border-color:var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 10%,var(--pdv-bg))}
 .pdv-badge.err{--c:var(--pdv-err);border-color:var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 10%,var(--pdv-bg))}
 .pdv-badge.ok{--c:var(--pdv-ok);border-color:var(--c);color:var(--c)}
 .pdv-badge.click{cursor:pointer}
-.pdv-body{flex:1;display:flex;min-height:0}
-.pdv-main{flex:1;overflow:auto;padding:14px 16px 16px;min-width:0}
-.pdv-drawer{flex:none;width:380px;min-height:0;overflow:auto;overscroll-behavior:contain;border-left:1px solid var(--pdv-strong);padding:14px 16px 16px;background:var(--pdv-bg)}
-.pdv-kpis.big{gap:12px;margin-bottom:16px}
-.pdv-kpis.big .pdv-kpi{min-width:150px;padding:12px 16px}
-.pdv-kpis.big .pdv-kpi .v{font-size:30px}
+.pdv-body{flex:1;display:flex;min-height:0;position:relative}
+.pdv-main{flex:1;overflow:auto;padding:12px 14px 16px;min-width:0}
+.pdv-drawer{flex:none;width:clamp(320px,28vw,390px);min-height:0;overflow:auto;overscroll-behavior:contain;border-left:1px solid var(--pdv-strong);padding:12px 14px 16px;background:var(--pdv-bg)}
+.pdv-dh-acts{display:inline-flex;align-items:center;gap:2px;flex:none}
+.pdv-dh-mode{border:1px solid var(--pdv-line2);background:var(--pdv-surface);border-radius:5px;padding:1px 6px;font-size:11px;color:var(--pdv-fg2);line-height:18px;white-space:nowrap}
+.pdv-dh-mode:hover{border-color:var(--pdv-accent);color:var(--pdv-accent)}
+.pdv-fbar-extra{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%;padding-top:6px;margin-top:2px;border-top:1px dashed var(--pdv-line2)}
+.pdv-flist{display:flex;flex-direction:column;gap:10px;padding-bottom:6px}
+.pdv-fgroup{border:1px solid var(--pdv-line2);border-radius:10px;padding:10px 12px;background:var(--pdv-bg)}
+.pdv-fgroup-hd{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.pdv-fgroup-hd .obj{font-size:13.5px;font-weight:700;color:var(--pdv-fg)}
+.pdv-fgroup-hd small{font-size:11.5px;color:var(--pdv-fg3)}
+.pdv-fgroup-hd .cnt{margin-left:auto;font-size:11px;color:var(--pdv-fg3);padding:0 6px;border-radius:999px;background:var(--pdv-surface);border:1px solid var(--pdv-line2)}
+.pdv-fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.pdv-fgrid .pdv-chip{margin-bottom:0;max-width:none}
+.pdv-chip .cap-tag{font-size:10.5px;padding:0 5px;border-radius:4px;background:var(--pdv-surface);border:1px solid var(--pdv-line2);color:var(--pdv-fg2);font-weight:500}
+.pdv-kpis.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.pdv-kpis.big .pdv-kpi{min-width:0;padding:10px 14px}
+.pdv-kpis.big .pdv-kpi .v{font-size:26px}
 .pdv-tab .n.alert{background:var(--pdv-err);color:var(--pdv-bg);font-weight:700}
-.pdv-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pdv-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
 @media (max-width:900px){.pdv-grid2{grid-template-columns:minmax(0,1fr)}}
 .pdv-grid2 .pdv-sec{margin-bottom:0}
-.pdv-lrow{display:flex;align-items:baseline;gap:8px;padding:6px 8px;border-radius:6px;cursor:pointer;border-bottom:1px solid var(--pdv-line2)}
+.pdv-sec.alert-sec{border-color:color-mix(in srgb,var(--pdv-err) 40%,var(--pdv-line));border-left:4px solid var(--pdv-err);background:color-mix(in srgb,var(--pdv-err) 3%,var(--pdv-bg))}
+.pdv-lrow{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:6px;cursor:pointer;border-bottom:1px solid var(--pdv-line2);min-width:0}
+.pdv-lrow:last-of-type{border-bottom:0}
 .pdv-lrow:hover{background:var(--pdv-hover)}
-.pdv-lrow .ttl{flex:1;min-width:0;font-weight:600}
-.pdv-lrow .tail{flex:none;font-size:11.5px;color:var(--pdv-fg3)}
-.pdv-sec>h3 .pdv-cnt{margin-left:auto}
-.pdv-dist{display:flex;height:16px;border-radius:8px;overflow:hidden;gap:2px;background:var(--pdv-line2)}
-.pdv-dist span{background:var(--c);min-width:6px}
-.pdv-logrow{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid var(--pdv-line2);font-size:12.5px}
+.pdv-lrow .pdv-id{flex:none;color:var(--pdv-accent);font-weight:700}
+.pdv-lrow .ttl{flex:1 1 140px;min-width:0;font-weight:600;color:var(--pdv-fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdv-lrow .tail{flex:0 1 auto;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;color:var(--pdv-fg3);font-family:var(--dsw-font-mono,ui-monospace,Consolas,monospace);background:var(--pdv-surface);border:1px solid var(--pdv-line2);padding:1px 6px;border-radius:5px}
+.pdv-lrow .tail.plain{font-family:inherit;background:transparent;border:0;padding:0}
+.pdv-lrow .go{flex:none;font-size:11px;padding:1px 7px}
+.pdv-sec>h3 .more{margin-left:auto;font-size:11.5px;padding:1px 8px}
+.pdv-dist{display:flex;height:12px;border-radius:999px;overflow:hidden;gap:2px;background:var(--pdv-line2)}
+.pdv-dist span{background:var(--c);min-width:4px}
+.pdv-prog-track{display:flex;height:12px;border-radius:999px;overflow:hidden;gap:2px;background:var(--pdv-line2);margin-bottom:8px}
+.pdv-prog-track .seg-done{background:var(--pdv-ok)}.pdv-prog-track .seg-doing{background:var(--pdv-accent)}.pdv-prog-track .seg-ok{background:color-mix(in srgb,var(--pdv-ok) 45%,var(--pdv-surface))}.pdv-prog-track .seg-todo{background:color-mix(in srgb,var(--pdv-fg3) 28%,var(--pdv-surface))}
+.pdv-sum-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px dashed var(--pdv-line2);font-size:11.5px;color:var(--pdv-fg3)}
+.pdv-log-fold{margin-top:14px;border:1px solid var(--pdv-line2);border-radius:10px;padding:8px 12px;background:var(--pdv-bg)}
+.pdv-log-fold summary{cursor:pointer;display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--pdv-fg2);list-style:none}
+.pdv-log-fold summary::-webkit-details-marker{display:none}
+.pdv-log-fold summary .latest{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400;font-size:12px;color:var(--pdv-fg3)}
+.pdv-log-fold .list{margin-top:8px;padding-top:6px;border-top:1px solid var(--pdv-line2)}
+.pdv-logrow{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid var(--pdv-line2);font-size:12px}
+.pdv-logrow:last-child{border-bottom:0}
 .pdv-logrow .ttl{flex:1;min-width:0;color:var(--pdv-fg2)}
 .pdv-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding:7px 10px;border-radius:8px;border:1px solid var(--pdv-line2);background:transparent;font-size:12px;color:var(--pdv-fg2)}
+.pdv-sticky-bar{position:sticky;top:-12px;z-index:9;margin:-12px -14px 10px;padding:7px 14px;border-radius:0;border-left:0;border-right:0;border-top:0;border-bottom:1px solid var(--pdv-line);background:color-mix(in srgb,var(--pdv-bg) 95%,transparent);backdrop-filter:blur(8px);box-shadow:0 2px 6px rgba(15,23,42,.04)}
+@media (max-width:860px){.pdv-sticky-bar{top:-10px;margin:-10px -10px 10px;padding:8px 10px}}
+.pdv-badge.click{cursor:pointer}.pdv-badge.click:hover{filter:brightness(.95)}
+.pdv-branch-panel{margin:-4px 0 12px;padding:10px 12px;border-radius:9px;border:1px solid var(--pdv-line);background:var(--pdv-surface);display:flex;flex-direction:column;gap:8px;font-size:12px}
+.pdv-branch-panel .bhd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;color:var(--pdv-fg)}
+.pdv-branch-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pdv-branch-chip{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;border:1px solid var(--pdv-line);background:var(--pdv-bg);font-family:var(--dsw-font-mono,ui-monospace,Consolas,monospace);font-size:11.5px;color:var(--pdv-fg)}
+.pdv-branch-chip button{border:0;background:none;padding:0 2px;color:var(--pdv-fg3);font-size:13px;line-height:1}
+.pdv-branch-chip button:hover{color:var(--pdv-err)}
+.pdv-branch-add{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pdv-branch-add .pdv-input{flex:1;min-width:200px}
 .pdv-bar .lbl{color:var(--pdv-fg3)}
 .pdv-bar .sep{width:1px;height:16px;background:var(--pdv-line)}
 .pdv-seg{display:inline-flex;border:1px solid var(--pdv-line);border-radius:6px;overflow:hidden;background:var(--pdv-bg)}
@@ -500,7 +712,7 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
 .pdv-chip:hover{background:color-mix(in srgb,var(--c) 14%,var(--pdv-bg))}
 .pdv-chip.st-ok{background:var(--pdv-bg);border-color:var(--pdv-line);border-left-color:var(--c)}
 .pdv-chip.st-ok .nm{color:var(--pdv-fg2);font-weight:500}
-.pdv-chip .nm{display:block;font-weight:600;color:var(--pdv-fg);line-height:1.35}
+.pdv-chip .nm{display:block;font-weight:600;color:var(--pdv-fg);line-height:1.35;word-break:break-word}
 .pdv-chip .nm .pdv-id{margin-right:5px}
 .pdv-chip .meta{display:flex;gap:5px;align-items:center;margin-top:5px;flex-wrap:wrap}
 .pdv-cnt{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;line-height:18px;padding:0 6px;border-radius:999px;color:var(--c);background:color-mix(in srgb,var(--c) 13%,var(--pdv-bg))}
@@ -512,10 +724,11 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
 .pdv-mini.closed{opacity:.55}
 .pdv-mini.closed .lbl{text-decoration:line-through}
 /* ---------- 清单 ---------- */
-.pdv-twrap{border:1px solid var(--pdv-line);border-radius:10px;overflow:clip}
+.pdv-twrap{border:1px solid var(--pdv-line);border-radius:10px;overflow-x:auto;overflow-y:clip}
 .pdv-table{width:100%;border-collapse:collapse}
 .pdv-table th{text-align:left;font-weight:700;font-size:12px;color:var(--pdv-fg2);padding:8px 10px;border-bottom:1px solid var(--pdv-strong);position:sticky;top:-14px;background:var(--pdv-th);z-index:1;white-space:nowrap}
 .pdv-table td{padding:8px 10px;border-bottom:1px solid var(--pdv-line2);vertical-align:top}
+.pdv-table tr.row td:nth-child(3){min-width:180px}
 .pdv-table tr.row{cursor:pointer}
 .pdv-table tr.row:hover td{background:var(--pdv-hover)}
 .pdv-table tr.row td.idc{border-left:3px solid var(--k,transparent);white-space:nowrap}
@@ -529,83 +742,215 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
 .pdv-flag{font-size:11px;color:var(--pdv-warn);white-space:nowrap;display:block;font-weight:600}
 .pdv-flag.blk{color:var(--pdv-err)}
 /* ---------- 卡片 ---------- */
-.pdv-crumb{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-.pdv-chead{border:1px solid var(--pdv-line);border-left:5px solid var(--c,var(--pdv-line));border-radius:10px;padding:12px 14px;margin-bottom:12px;background:var(--pdv-surface)}
-.pdv-chead .t{font-size:18px;font-weight:700;margin:0 8px 0 4px}
-.pdv-chead .meta{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--pdv-fg3);margin-top:6px}
-.pdv-chead .meta b{color:var(--pdv-fg);font-weight:600}
-.pdv-chead .lead{margin-top:6px;color:var(--pdv-fg2)}
-.pdv-banner{margin-top:10px;border:1px solid color-mix(in srgb,var(--pdv-warn) 45%,transparent);border-left:4px solid var(--pdv-warn);padding:6px 10px;background:color-mix(in srgb,var(--pdv-warn) 9%,var(--pdv-bg));border-radius:6px;cursor:pointer}
-.pdv-cgrid-wrap{position:relative;padding-bottom:6px;border:1px solid var(--pdv-line);border-radius:10px}
+.pdv-crumb{position:sticky;top:-12px;z-index:10;display:flex;align-items:center;gap:8px;margin:-12px -14px 10px;padding:7px 14px;background:color-mix(in srgb,var(--pdv-bg) 95%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--pdv-line);box-shadow:0 2px 6px rgba(15,23,42,.04);flex-wrap:wrap}
+.pdv-chead{border:1px solid var(--pdv-line);border-left:4px solid var(--c,var(--pdv-line));border-radius:10px;padding:10px 14px;margin-bottom:10px;background:var(--pdv-bg);box-shadow:var(--pdv-shadow)}
+.pdv-chead .top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pdv-chead .t{font-size:16px;font-weight:700;margin:0 4px 0 2px;color:var(--pdv-fg)}
+.pdv-chead .meta{display:flex;gap:6px;flex-wrap:wrap;font-size:11.5px;color:var(--pdv-fg2);margin-top:6px}
+.pdv-chead .meta>span{padding:1px 8px;border-radius:999px;background:var(--pdv-surface);border:1px solid var(--pdv-line2)}
+.pdv-chead .meta b{color:var(--pdv-fg);font-weight:600;margin-left:3px}
+.pdv-chead .lead{margin-top:6px;color:var(--pdv-fg2);font-size:12.5px;line-height:1.6}
+.pdv-chead .lead.clamped{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.pdv-banner{margin-top:8px;border:1px solid color-mix(in srgb,var(--pdv-warn) 40%,transparent);border-left:3px solid var(--pdv-warn);padding:5px 10px;background:color-mix(in srgb,var(--pdv-warn) 7%,var(--pdv-bg));border-radius:6px;cursor:pointer;font-size:12px}
+.pdv-cgrid-wrap{position:relative;padding-bottom:6px;border:1px solid var(--pdv-line);border-radius:10px;background:var(--pdv-bg)}
 .pdv-cgrid{position:relative;display:grid;gap:0}
-.pdv-cgrid .lh{position:sticky;left:0;z-index:3;font-size:12px;font-weight:700;color:var(--L);padding:10px;border-top:1px solid var(--pdv-line);border-right:1px solid var(--pdv-strong);border-left:4px solid var(--L);background:color-mix(in srgb,var(--L) 9%,var(--pdv-bg))}
+.pdv-cgrid .lh{position:sticky;left:0;z-index:3;font-size:12px;font-weight:700;color:var(--L);padding:10px;border-top:1px solid var(--pdv-line2);border-right:1px solid var(--pdv-line);border-left:3px solid var(--L);background:var(--pdv-surface)}
 .pdv-cgrid .lh.top{border-top:0;background:var(--pdv-surface);border-left-color:transparent}
 .L-steps{--L:var(--pdv-accent)}.L-adj{--L:var(--pdv-warn)}.L-qs{--L:var(--pdv-err)}.L-compat{--L:var(--pdv-fg2)}.L-related{--L:var(--pdv-fg3)}
-.pdv-cgrid .sh{padding:9px 10px;border-bottom:1px solid var(--pdv-strong);border-right:1px solid var(--pdv-line2);font-weight:700;position:sticky;top:0;background:var(--pdv-th);z-index:3;display:flex;gap:8px;align-items:flex-start}
-.pdv-cgrid .sh small{display:block;font-weight:400;color:var(--pdv-fg3);font-size:11px}
-.pdv-cgrid .sh .no{flex:none;width:20px;height:20px;border-radius:50%;background:var(--pdv-ink);color:var(--pdv-bg);font-size:11px;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+.pdv-cgrid .sh{padding:9px 12px;border-bottom:1px solid var(--pdv-line);border-right:1px solid var(--pdv-line2);font-weight:700;font-size:12.5px;position:sticky;top:0;background:var(--pdv-surface);z-index:3;display:flex;gap:8px;align-items:center}
+.pdv-cgrid .sh small{display:block;font-weight:400;color:var(--pdv-fg3);font-size:11px;margin-top:1px}
+.pdv-cgrid .sh .no{flex:none;width:20px;height:20px;border-radius:50%;background:var(--pdv-accent);color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
 .pdv-cgrid .sh.pre .no{background:transparent;border:1.5px dashed var(--pdv-fg3);color:var(--pdv-fg3)}
-.pdv-cgrid .cell{padding:10px 8px;border-top:1px solid var(--pdv-line);border-right:1px solid var(--pdv-line2);min-width:0;background:color-mix(in srgb,var(--pdv-accent) 3%,var(--pdv-bg))}
-.pdv-cgrid .cell.pre{background:var(--pdv-bg)}
-.pdv-layer{display:grid;grid-auto-flow:row dense;gap:6px;padding:8px 0;border-top:1px solid var(--pdv-line);background:color-mix(in srgb,var(--L) 4%,var(--pdv-bg))}
-.pdv-node{border:1px solid var(--pdv-line);border-radius:8px;background:var(--pdv-bg);padding:7px 9px;margin-bottom:7px;cursor:pointer;position:relative;box-shadow:var(--pdv-shadow);border-left:4px solid var(--g,var(--pdv-ok))}
-.pdv-node:hover{border-color:var(--pdv-strong);border-left-color:var(--g,var(--pdv-ok))}
+.pdv-cgrid .cell{padding:10px;border-top:1px solid var(--pdv-line2);border-right:1px solid var(--pdv-line2);min-width:0;background:var(--pdv-bg)}
+.pdv-cgrid .cell.pre{background:color-mix(in srgb,var(--pdv-surface) 55%,var(--pdv-bg))}
+.pdv-layer{display:grid;grid-auto-flow:row dense;gap:6px;padding:8px 4px;border-top:1px solid var(--pdv-line2);background:var(--pdv-bg)}
+.pdv-node{border:1px solid var(--pdv-line2);border-radius:8px;background:var(--pdv-bg);padding:8px 10px;margin-bottom:8px;cursor:pointer;position:relative;box-shadow:0 1px 2px rgba(15,23,42,.04);border-left:3px solid var(--g,var(--pdv-ok));transition:border-color .12s,box-shadow .12s}
+.pdv-node:last-child{margin-bottom:0}
+.pdv-node:hover{border-color:var(--pdv-strong);border-left-color:var(--g,var(--pdv-ok));box-shadow:0 2px 6px rgba(15,23,42,.08)}
 .pdv-node .hd{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
-.pdv-node .hd b{font-weight:600;color:var(--pdv-fg)}
-.pdv-node .d{color:var(--pdv-fg2);font-size:12px;margin-top:3px}
-.pdv-node .rules{margin-top:6px;padding-top:6px;border-top:1px dashed var(--pdv-line)}
-.pdv-node.pre{border-style:dashed;border-left:1px dashed var(--pdv-line);box-shadow:none;background:var(--pdv-surface)}
+.pdv-node .hd b{font-weight:600;color:var(--pdv-fg);font-size:12.5px}
+.pdv-node .d{color:var(--pdv-fg2);font-size:12px;line-height:1.55;margin-top:4px}
+.pdv-node .rules{margin-top:7px;padding-top:6px;border-top:1px dashed var(--pdv-line2);display:flex;flex-wrap:wrap;gap:4px}
+.pdv-node.pre{border-style:dashed;border-left:2px dashed var(--pdv-fg3);box-shadow:none;background:var(--pdv-bg)}
 .pdv-node.pre .hd b{font-weight:500}
 .tag-keep{--g:var(--pdv-ok)}.tag-adjust{--g:var(--pdv-warn)}.tag-gap,.tag-need{--g:var(--pdv-err)}
-.pdv-tagp{font-size:10.5px;font-weight:700;border-radius:3px;padding:0 5px;color:var(--g);background:color-mix(in srgb,var(--g) 13%,var(--pdv-bg))}
-.pdv-rule{display:inline-flex;align-items:center;gap:4px;border-radius:4px;padding:0 6px;font-size:11.5px;line-height:20px;margin:0 4px 4px 0;cursor:pointer;color:var(--pdv-violet);background:color-mix(in srgb,var(--pdv-violet) 10%,var(--pdv-bg));border:1px solid color-mix(in srgb,var(--pdv-violet) 30%,transparent)}
+.pdv-tagp{font-size:10.5px;font-weight:600;border-radius:4px;padding:0 5px;line-height:17px;color:var(--g);background:color-mix(in srgb,var(--g) 12%,var(--pdv-bg))}
+.pdv-rule{display:inline-flex;align-items:center;gap:4px;border-radius:4px;padding:0 6px;font-size:11px;line-height:19px;cursor:pointer;color:var(--pdv-violet);background:color-mix(in srgb,var(--pdv-violet) 7%,var(--pdv-bg));border:1px solid color-mix(in srgb,var(--pdv-violet) 24%,transparent)}
+.pdv-rule:hover{background:color-mix(in srgb,var(--pdv-violet) 14%,var(--pdv-bg))}
 .pdv-rule .pdv-id{color:var(--pdv-violet);font-weight:700}
-.pdv-span{border:1px solid color-mix(in srgb,var(--c,var(--pdv-line)) 40%,var(--pdv-line));border-left:4px solid var(--c,var(--pdv-line));border-radius:8px;background:var(--pdv-bg);padding:6px 9px;cursor:pointer;margin:0 6px;min-width:0;box-shadow:var(--pdv-shadow)}
-.pdv-span:hover{background:color-mix(in srgb,var(--c,var(--pdv-fg3)) 8%,var(--pdv-bg))}
+.pdv-span{border:1px solid var(--pdv-line2);border-left:3px solid var(--c,var(--pdv-line));border-radius:7px;background:color-mix(in srgb,var(--c,var(--pdv-surface)) 5%,var(--pdv-bg));padding:6px 10px;cursor:pointer;margin:0 6px;min-width:0;transition:background .12s}
+.pdv-span:hover{background:color-mix(in srgb,var(--c,var(--pdv-fg3)) 11%,var(--pdv-bg))}
+.pdv-span .row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .pdv-span .ends{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--pdv-fg3);margin-top:3px}
 .pdv-span.closed{opacity:.55}
 .pdv-span.closed .tt{text-decoration:line-through}
-.pdv-span .tt{font-weight:600}
-.pdv-lines{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overflow:visible}
+.pdv-span .tt{font-weight:600;font-size:12.5px;flex:1;min-width:120px}
+.pdv-lines{position:absolute;left:0;top:0;pointer-events:none;z-index:2;overflow:visible}
 .pdv-cgrid .sh.corner{left:0;z-index:4}
-.pdv-lines path{fill:none;stroke:var(--pdv-accent);stroke-width:1.8;opacity:.85}
+.pdv-lines path.halo{fill:none;stroke:var(--pdv-bg);stroke-width:4.5;opacity:.85}
+.pdv-lines path.main{fill:none;stroke:var(--pdv-accent);stroke-width:1.8;opacity:.9}
 .pdv-lines circle{fill:var(--pdv-accent)}
-.pdv-simple{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.pdv-box{border:1px solid var(--pdv-line);border-top:3px solid var(--c,var(--pdv-line));border-radius:8px;padding:10px 12px;background:var(--pdv-bg);margin-bottom:10px}
-.pdv-box h4{margin:0 0 6px;font-size:12px;color:var(--c,var(--pdv-fg2));font-weight:700}
-.pdv-box p{margin:0;white-space:pre-wrap}
+/* 精简关系流程图（带真实 SVG 连线，去文字墙） */
+.pdv-cgrid-wrap.is-canvas{max-height:none;min-height:0;overflow:visible;border:0;background:transparent;padding:0}
+.pdv-rflow{position:relative;border:1px solid var(--pdv-line);border-radius:12px;background:var(--pdv-bg);padding:14px;display:flex;flex-direction:column;gap:14px;box-shadow:0 1px 3px rgba(15,23,42,.04);overflow-x:auto}
+.pdv-rflow-stages{display:flex;align-items:stretch;gap:0;min-width:0;position:relative;z-index:1}
+.pdv-rflow-col{flex:1 1 220px;min-width:190px;border:1px solid var(--pdv-line2);border-radius:10px;background:color-mix(in srgb,var(--pdv-surface) 60%,var(--pdv-bg));display:flex;flex-direction:column;overflow:hidden}
+.pdv-rflow-col.pre{flex:0.8 1 180px;border-style:dashed;background:color-mix(in srgb,var(--pdv-surface) 45%,var(--pdv-bg))}
+.pdv-rflow-col .sh{position:static;border:0;border-bottom:1px solid var(--pdv-line2);padding:8px 11px;background:var(--pdv-surface);display:flex;align-items:center;gap:7px;font-weight:700;font-size:12.5px}
+.pdv-rflow-col .sh .st-ttl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdv-rflow-body{padding:9px;display:flex;flex-direction:column;gap:7px;flex:1}
+.pdv-rflow-body .pdv-node{margin-bottom:0;padding:7px 9px}
+.pdv-rflow-body .pdv-node .d{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-size:11.5px;color:var(--pdv-fg3);margin-top:3px}
+.pdv-rflow-body .pdv-node.pre .hd b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px}
+.pdv-rflow-sep{flex:none;width:26px;display:flex;align-items:center;justify-content:center;color:var(--pdv-accent);font-size:15px;font-weight:700;opacity:.65}
+.pdv-rflow-lanes{display:flex;flex-direction:column;gap:8px;position:relative;z-index:1;padding-top:10px;border-top:1px dashed var(--pdv-line)}
+.pdv-rflow-row{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.pdv-rflow-rlbl{flex:none;width:82px;font-size:11.5px;font-weight:700;color:var(--L,var(--pdv-fg2));padding-top:5px;display:flex;align-items:center;gap:4px}
+.pdv-rflow-rlbl .n{font-weight:500;color:var(--pdv-fg3)}
+.pdv-rflow-items{flex:1;min-width:220px;display:flex;flex-wrap:wrap;gap:6px}
+.pdv-rflow-items .pdv-span{margin:0;padding:5px 9px;max-width:360px}
+.pdv-rflow-items .pdv-span .tt{font-size:12px;min-width:0;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+/* 交互式思维脑图（新大逻辑 + 变更影响雷达） */
+.pdv-mm-wrap{display:flex;flex-direction:column;gap:10px}
+.pdv-mm-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 10px;border-radius:8px;border:1px solid var(--pdv-line2);background:var(--pdv-surface);font-size:12px}
+.pdv-mm-summary{padding:8px 12px;border-radius:9px;border:1px solid color-mix(in srgb,var(--pdv-ok) 32%,var(--pdv-line));border-left:4px solid var(--pdv-ok);background:color-mix(in srgb,var(--pdv-ok) 5%,var(--pdv-bg));font-size:12.5px;color:var(--pdv-fg);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pdv-mm-summary .tag{font-size:11px;font-weight:700;color:var(--pdv-ok);white-space:nowrap}
+.pdv-mm-scroll{overflow-x:auto;border:1px solid var(--pdv-line);border-radius:12px;background:radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--pdv-line2) 70%,transparent) 1px,transparent 0) 0 0 / 18px 18px,var(--pdv-bg);padding:18px 20px}
+.pdv-mm-canvas{position:relative;display:inline-flex;align-items:center;width:max-content}
+.pdv-mm-svg{position:absolute;left:0;top:0;pointer-events:none;z-index:0;overflow:visible}
+.pdv-mm-svg path{fill:none;stroke-width:1.8;opacity:.65;transition:opacity .15s,stroke-width .15s}
+.pdv-mm-svg path.is-on{stroke-width:2.7;opacity:1}
+.pdv-mm-svg path.is-dim{opacity:.14}
+.pdv-mm-branch{display:flex;align-items:center;position:relative;z-index:1;flex:none}
+.pdv-mm-children{display:flex;flex-direction:column;gap:8px;margin-left:34px;flex:none}
+.pdv-mm-node{flex:none;display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:9px;border:1.5px solid color-mix(in srgb,var(--mc,var(--pdv-line)) 45%,var(--pdv-line));border-left:4px solid var(--mc,var(--pdv-accent));background:var(--pdv-bg);box-shadow:0 1px 3px rgba(15,23,42,.06);cursor:pointer;min-width:124px;max-width:280px;transition:transform .1s,box-shadow .12s,opacity .15s,border-color .12s;user-select:none}
+.pdv-mm-node:hover{border-color:var(--mc,var(--pdv-accent));box-shadow:0 3px 10px rgba(15,23,42,.1);transform:translateY(-1px)}
+.pdv-mm-node.root{padding:10px 14px;border-width:2px;border-left-width:5px;border-radius:11px;background:color-mix(in srgb,var(--mc,var(--pdv-accent)) 8%,var(--pdv-bg));min-width:170px;max-width:230px;flex-direction:column;align-items:flex-start;gap:4px}
+.pdv-mm-node.root .lbl{font-size:13.5px;font-weight:700;line-height:1.35}
+.pdv-mm-node.wing{padding:7px 12px;font-weight:700;min-width:128px;background:color-mix(in srgb,var(--mc,var(--pdv-accent)) 9%,var(--pdv-bg))}
+.pdv-mm-node.leaf{padding:5px 9px;border-left-width:3px;font-size:12px}
+.pdv-mm-node.is-dim{opacity:.25}
+.pdv-mm-node.is-on{border-color:var(--mc,var(--pdv-accent));box-shadow:0 0 0 2px color-mix(in srgb,var(--mc,var(--pdv-accent)) 35%,transparent)}
+.pdv-mm-node .tag{flex:none;font-size:11px;font-weight:700;padding:0 5px;line-height:17px;border-radius:4px;color:var(--mc,var(--pdv-accent));background:color-mix(in srgb,var(--mc,var(--pdv-accent)) 14%,var(--pdv-bg))}
+.pdv-mm-node .lbl{font-size:12.5px;font-weight:600;color:var(--pdv-fg);line-height:1.4;word-break:break-word}
+.pdv-mm-node .sub{font-size:11px;color:var(--pdv-fg3);font-weight:400}
+.pdv-mm-node .fold{flex:none;margin-left:2px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;border:1px solid var(--pdv-line);background:var(--pdv-surface);color:var(--pdv-fg2);font-size:10.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.pdv-mm-node .fold:hover{border-color:var(--mc,var(--pdv-accent));color:var(--mc,var(--pdv-accent))}
+.pdv-mm-t-accent{--mc:var(--pdv-accent)}.pdv-mm-t-ok{--mc:var(--pdv-ok)}.pdv-mm-t-warn{--mc:var(--pdv-warn)}.pdv-mm-t-err{--mc:var(--pdv-err)}.pdv-mm-t-violet{--mc:var(--pdv-violet)}.pdv-mm-t-idle{--mc:var(--pdv-fg2)}
+.pdv-mm-foot{display:flex;flex-direction:column;gap:6px}
+.pdv-mm-foot .pdv-fold{margin:0}
+.pdv-mm-verify{padding:6px 10px;border-radius:8px;background:var(--pdv-surface);border:1px dashed var(--pdv-line);font-size:12px;color:var(--pdv-fg2)}
+.pdv-mm-vlist{margin:4px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:2px;line-height:1.55}
+.pdv-rel-list{display:flex;flex-wrap:wrap;gap:6px}
+.pdv-rel-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:8px;border:1px solid var(--pdv-line2);border-left:3px solid var(--c,var(--pdv-accent));background:var(--pdv-surface);cursor:pointer;font-size:12px;color:var(--pdv-fg);max-width:100%;transition:border-color .12s,background .12s}
+.pdv-rel-chip:hover{border-color:var(--pdv-accent);background:var(--pdv-bg)}
+.pdv-rel-chip.is-done{border-left-color:var(--pdv-ok);background:color-mix(in srgb,var(--pdv-ok) 7%,var(--pdv-bg))}
+.pdv-rel-chip .pdv-id{color:var(--pdv-accent);font-weight:700;flex:none}
+.pdv-rel-chip.is-done .pdv-id{color:var(--pdv-ok)}
+.pdv-rel-chip .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdv-rel-chip .okm{color:var(--pdv-ok);font-weight:700;flex:none}
+.pdv-simple{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px;align-items:start}
+@media (max-width:860px){.pdv-simple{grid-template-columns:minmax(0,1fr)}}
+.pdv-simple.sub{grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.pdv-box{border:1px solid var(--pdv-line2);border-top:3px solid var(--c,var(--pdv-line));border-radius:10px;padding:11px 13px;background:var(--pdv-bg);box-shadow:0 1px 2px rgba(15,23,42,.03)}
+.pdv-box.empty-box{opacity:.62;background:var(--pdv-surface)}
+.pdv-box h4{margin:0 0 8px;font-size:12px;color:var(--c,var(--pdv-fg2));font-weight:700;display:flex;align-items:center;gap:6px}
+.pdv-box h4 .cnt{font-size:11px;font-weight:600;padding:0 6px;border-radius:999px;background:color-mix(in srgb,var(--c,var(--pdv-fg3)) 12%,var(--pdv-bg));color:var(--c,var(--pdv-fg2))}
+.pdv-box h4 .extra{margin-left:auto}
+.pdv-box p{margin:0;white-space:pre-wrap;font-size:12.5px;line-height:1.68;color:var(--pdv-fg)}
+.pdv-sitem{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 8px;border-radius:7px;border:1px solid var(--pdv-line2);border-left:3px solid var(--c,var(--pdv-line));background:color-mix(in srgb,var(--c,var(--pdv-surface)) 5%,var(--pdv-bg));cursor:pointer;margin-bottom:6px;font-size:12px}
+.pdv-sitem:last-child{margin-bottom:0}
+.pdv-sitem:hover{background:color-mix(in srgb,var(--c,var(--pdv-fg3)) 11%,var(--pdv-bg))}
+.pdv-sitem.closed{opacity:.55}
+.pdv-sitem.closed .sttl{text-decoration:line-through}
+.pdv-sitem .pdv-id{font-weight:700;color:var(--c,var(--pdv-fg2));flex:none}
+.pdv-sitem .sttl{flex:1;min-width:120px;font-weight:600;color:var(--pdv-fg);line-height:1.4}
+.pdv-layer-files{display:flex;flex-direction:column;gap:6px}
+.pdv-layer-file-grp{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.pdv-layer-tag{flex:none;min-width:68px;text-align:center;font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:5px;background:var(--pdv-surface);border:1px solid var(--pdv-line2);color:var(--pdv-fg2);margin-top:2px}
+.pdv-layer-pills{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:4px}
+.pdv-code-tok{font-family:var(--dsw-font-mono,ui-monospace,Consolas,monospace);font-size:11.5px;padding:0 4px;border-radius:4px;background:color-mix(in srgb,var(--pdv-accent) 9%,var(--pdv-surface));color:var(--pdv-fg)}
+.pdv-impl-trace{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.pdv-impl-trace li{display:flex;align-items:baseline;gap:8px;font-size:12px;line-height:1.5;color:var(--pdv-fg2);padding-left:10px;border-left:2px solid var(--pdv-ok)}
+.pdv-impl-trace .dt{flex:none;font-family:var(--dsw-font-mono,ui-monospace,Consolas,monospace);font-size:11px;color:var(--pdv-fg3)}
+.pdv-impl-trace .op{flex:none;font-size:11px;font-weight:600;color:var(--pdv-ok)}
+/* ---------- 轻量缩放平移画布 ---------- */
+.pdv-zc-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:59;backdrop-filter:blur(2px)}
+.pdv-zc{position:relative;border:1px solid var(--pdv-line);border-radius:12px;background:radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--pdv-line2) 75%,transparent) 1px,transparent 0) 0 0 / 18px 18px,var(--pdv-bg);overflow:hidden;display:flex;flex-direction:column}
+.pdv-zc.is-full{position:fixed;inset:14px;z-index:60;border-radius:14px;box-shadow:0 18px 48px rgba(15,23,42,.32);height:auto!important;min-height:0!important;max-height:none!important}
+.pdv-zc-bar{position:absolute;top:8px;right:10px;z-index:6;display:inline-flex;align-items:center;gap:3px;padding:3px 5px;border-radius:8px;border:1px solid var(--pdv-line);background:color-mix(in srgb,var(--pdv-bg) 90%,transparent);backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(15,23,42,.08);font-size:11.5px}
+.pdv-zc-bar button{border:0;background:transparent;padding:2px 6px;border-radius:5px;color:var(--pdv-fg2);font-weight:600;line-height:18px;white-space:nowrap}
+.pdv-zc-bar button:hover{background:var(--pdv-hover);color:var(--pdv-fg)}
+.pdv-zc-bar .pct{min-width:44px;text-align:center;font-family:var(--dsw-font-mono,ui-monospace,Consolas,monospace);font-size:11px;color:var(--pdv-fg)}
+.pdv-zc-bar .sep{width:1px;height:14px;background:var(--pdv-line2);margin:0 2px}
+.pdv-zc-hint{position:absolute;left:10px;bottom:8px;z-index:5;font-size:11px;color:var(--pdv-fg3);padding:2px 7px;border-radius:6px;background:color-mix(in srgb,var(--pdv-bg) 82%,transparent);pointer-events:none}
+.pdv-zc-vp{flex:1;position:relative;overflow:hidden;cursor:grab;min-height:inherit;touch-action:none}
+.pdv-zc-vp.panning{cursor:grabbing}
+.pdv-zc-stage{display:inline-block;width:max-content}
+.pdv-zc-zoom{display:inline-block;width:max-content;padding:36px 24px 28px}
+.pdv-zc .pdv-rflow{width:max-content;min-width:720px;border:0;box-shadow:none;background:transparent;overflow:visible;padding:6px}
+.pdv-zc .pdv-map{min-width:780px}
 /* ---------- 全貌 ---------- */
-.pdv-sec{margin-bottom:20px;border:1px solid var(--pdv-line);border-radius:10px;padding:12px 14px}
-.pdv-sec>h3{font-size:14px;margin:0 0 10px;color:var(--pdv-fg);font-weight:700;display:flex;align-items:center;gap:8px}
+.pdv-sec{margin-bottom:16px;border:1px solid var(--pdv-line2);border-radius:12px;padding:14px 16px;background:var(--pdv-bg);box-shadow:0 1px 2px rgba(15,23,42,.03)}
+.pdv-sec>h3{font-size:14px;margin:0 0 12px;color:var(--pdv-fg);font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .pdv-sec>h3:before{content:"";width:4px;height:14px;border-radius:2px;background:var(--pdv-accent)}
-.pdv-life{display:flex;align-items:stretch;overflow-x:auto;padding-bottom:6px}
-.pdv-state{flex:none;min-width:180px;max-width:250px;border:1px solid var(--pdv-line);border-top:4px solid var(--c,var(--pdv-accent));border-radius:10px;padding:10px;background:var(--pdv-surface)}
-.pdv-state h5{margin:0 0 2px;font-size:14px;font-weight:700}
-.pdv-state small{display:block;color:var(--pdv-fg3);margin-bottom:8px}
-.pdv-gap{flex:none;width:130px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 6px;gap:4px}
-.pdv-gap .arr{width:100%;border-top:2px solid var(--pdv-fg2);position:relative}
-.pdv-gap .arr:after{content:"";position:absolute;right:-1px;top:-6px;border:5px solid transparent;border-left:8px solid var(--pdv-fg2)}
+.pdv-sec>h3 .sub{font-size:12px;font-weight:400;color:var(--pdv-fg3)}
+.pdv-life{display:flex;align-items:stretch;overflow-x:auto;padding:4px 2px 10px;gap:0}
+.pdv-state{flex:none;width:230px;border:1px solid var(--pdv-line);border-top:3px solid var(--c,var(--pdv-accent));border-radius:10px;padding:10px 12px;background:var(--pdv-bg);box-shadow:0 1px 3px rgba(15,23,42,.04);display:flex;flex-direction:column}
+.pdv-state .shd{display:flex;align-items:center;gap:7px;margin-bottom:4px}
+.pdv-state .sno{flex:none;width:20px;height:20px;border-radius:6px;background:color-mix(in srgb,var(--pdv-accent) 12%,var(--pdv-bg));color:var(--pdv-accent);font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;font-family:var(--dsw-font-mono,ui-monospace,Consolas,monospace)}
+.pdv-state h5{margin:0;font-size:13.5px;font-weight:700;color:var(--pdv-fg);line-height:1.3}
+.pdv-state small{display:block;color:var(--pdv-fg3);font-size:11.5px;line-height:1.45;margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed var(--pdv-line2)}
+.pdv-state-list{display:flex;flex-direction:column;gap:4px}
+.pdv-state-item{display:flex;align-items:flex-start;gap:6px;padding:4px 6px;border-radius:6px;background:var(--pdv-surface);border:1px solid transparent;cursor:pointer;font-size:12px;line-height:1.35;transition:border-color .12s,background .12s}
+.pdv-state-item:hover{border-color:var(--pdv-line);background:var(--pdv-bg)}
+.pdv-state-item.is-done{background:color-mix(in srgb,var(--pdv-ok) 8%,var(--pdv-bg));border-color:color-mix(in srgb,var(--pdv-ok) 25%,transparent)}
+.pdv-state-item .pdv-id{color:var(--pdv-accent);font-weight:700;flex:none}
+.pdv-state-item.is-done .pdv-id{color:var(--pdv-ok)}
+.pdv-state-item .nm{flex:1;min-width:0;color:var(--pdv-fg)}
+.pdv-state-item .okm{color:var(--pdv-ok);font-weight:700;flex:none}
+.pdv-gap{flex:none;width:88px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 6px;gap:6px}
+.pdv-gap .gtag{font-size:11px;color:var(--pdv-fg2);text-align:center;line-height:1.35;background:var(--pdv-surface);border:1px solid var(--pdv-line2);border-radius:6px;padding:3px 6px;max-width:100%;word-break:break-word}
+.pdv-gap .gtag.back{color:var(--pdv-warn);border-color:color-mix(in srgb,var(--pdv-warn) 35%,transparent);background:color-mix(in srgb,var(--pdv-warn) 7%,var(--pdv-bg))}
+.pdv-gap .arr{width:100%;border-top:2px solid var(--pdv-accent);position:relative;opacity:.75}
+.pdv-gap .arr:after{content:"";position:absolute;right:-1px;top:-5px;border:4px solid transparent;border-left:7px solid var(--pdv-accent)}
 .pdv-gap .arr.back{border-top-style:dashed;border-top-color:var(--pdv-warn)}
-.pdv-gap .arr.back:after{right:auto;left:-1px;border-left:5px solid transparent;border-right:8px solid var(--pdv-warn)}
+.pdv-gap .arr.back:after{right:auto;left:-1px;border-left:4px solid transparent;border-right:7px solid var(--pdv-warn)}
+.pdv-life-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin-top:10px}
+.pdv-life-pill{border:1px solid var(--pdv-line2);border-radius:8px;padding:8px 10px;background:var(--pdv-surface);font-size:12px}
+.pdv-life-pill .lh{font-size:11.5px;font-weight:700;color:var(--pdv-fg2);margin-bottom:5px}
 .pdv-txt{font-size:12px;color:var(--pdv-fg2);margin-bottom:4px}
-.pdv-chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px}
-.pdv-chain>b{min-width:120px}
-.pdv-chain .sep{color:var(--pdv-fg3)}
-.pdv-map{width:100%;height:auto;border-radius:8px;background:var(--pdv-surface)}
-.pdv-map .n rect{fill:var(--pdv-bg);stroke:var(--pdv-line);stroke-width:1.2}
-.pdv-map .n.own rect{fill:color-mix(in srgb,var(--pdv-accent) 16%,var(--pdv-bg));stroke:var(--pdv-accent);stroke-width:2}
-.pdv-map .n text{fill:var(--pdv-fg);font-size:13px;font-weight:600}
-.pdv-map .n text.sub{fill:var(--pdv-fg3);font-size:11px;font-weight:400}
+.pdv-chain-card{border:1px solid var(--pdv-line2);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:color-mix(in srgb,var(--pdv-surface) 50%,var(--pdv-bg))}
+.pdv-chain-card:last-child{margin-bottom:0}
+.pdv-chain-card .chd{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px;font-weight:700;color:var(--pdv-fg)}
+.pdv-chain-card .chd .cnt{font-size:11px;font-weight:500;color:var(--pdv-fg3);padding:0 6px;border-radius:999px;background:var(--pdv-bg);border:1px solid var(--pdv-line2)}
+.pdv-chain-steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.pdv-chain-step{position:relative;border:1px solid var(--pdv-line2);border-radius:8px;padding:7px 9px;background:var(--pdv-bg);display:flex;flex-direction:column;gap:4px;cursor:pointer;transition:border-color .12s}
+.pdv-chain-step:hover{border-color:var(--pdv-accent)}
+.pdv-chain-step .top{display:flex;align-items:center;gap:6px}
+.pdv-chain-step .idx{width:18px;height:18px;border-radius:50%;background:var(--pdv-surface);color:var(--pdv-fg2);font-size:10.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.pdv-chain-step .desc{font-size:12px;line-height:1.45;color:var(--pdv-fg2)}
+.pdv-map-legend{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:8px;font-size:11.5px;color:var(--pdv-fg2)}
+.pdv-map-legend span{display:inline-flex;align-items:center;gap:5px}
+.pdv-map-legend i{width:12px;height:8px;border-radius:3px;display:inline-block;border:1.5px solid var(--pdv-line);background:var(--pdv-bg)}
+.pdv-map-wrap{overflow:hidden;border:1px solid var(--pdv-line2);border-radius:10px;background:color-mix(in srgb,var(--pdv-surface) 60%,var(--pdv-bg));padding:0}
+.pdv-map{width:100%;min-width:720px;height:auto;display:block}
+.pdv-map .n rect.box{fill:var(--pdv-bg);stroke:var(--pdv-line);stroke-width:1.4;filter:drop-shadow(0 1px 2px rgba(15,23,42,.06))}
+.pdv-map .n.own rect.box{fill:color-mix(in srgb,var(--pdv-accent) 9%,var(--pdv-bg));stroke:var(--pdv-accent);stroke-width:1.8}
+.pdv-map .n text.title{fill:var(--pdv-fg);font-size:12.5px;font-weight:700}
+.pdv-map .n text.sub{fill:var(--pdv-fg3);font-size:10.5px;font-weight:400}
 .pdv-map .n{cursor:pointer}
-.pdv-map .e line{stroke:var(--pdv-fg3);stroke-width:1.2}
-.pdv-map .e text{fill:var(--pdv-fg2);font-size:11px}
-.pdv-map .need-change rect{stroke:var(--pdv-warn);stroke-width:2.2;fill:color-mix(in srgb,var(--pdv-warn) 9%,var(--pdv-bg))}
-.pdv-map .need-new rect{stroke:var(--pdv-accent);stroke-width:2.2;fill:color-mix(in srgb,var(--pdv-accent) 9%,var(--pdv-bg))}
-.pdv-map .need-confirm rect,.pdv-map .need-pending rect{stroke:var(--pdv-violet);stroke-dasharray:4 3;stroke-width:1.8}
-.pdv-map g.dim{opacity:.22}
-.pdv-map g.rel rect{stroke-width:3.2}
+.pdv-map .e line{stroke:var(--pdv-fg3);stroke-width:1.35;opacity:.75}
+.pdv-map .e.rel line{stroke:var(--pdv-accent);stroke-width:2.1;opacity:1}
+.pdv-map .e rect.elbl{fill:var(--pdv-bg);stroke:var(--pdv-line2);stroke-width:1}
+.pdv-map .e text{fill:var(--pdv-fg2);font-size:10.5px;font-weight:500}
+.pdv-map .need-change rect.box{stroke:var(--pdv-warn);stroke-width:1.8;fill:color-mix(in srgb,var(--pdv-warn) 7%,var(--pdv-bg))}
+.pdv-map .need-new rect.box{stroke:var(--pdv-accent);stroke-width:1.8;stroke-dasharray:4 2;fill:color-mix(in srgb,var(--pdv-accent) 6%,var(--pdv-bg))}
+.pdv-map .need-confirm rect.box,.pdv-map .need-pending rect.box{stroke:var(--pdv-violet);stroke-dasharray:4 3;stroke-width:1.6}
+.pdv-map g.dim{opacity:.18}
+.pdv-map g.rel rect.box{stroke-width:2.6}
 /* ---------- 抽屉 ---------- */
-.pdv-dh{position:sticky;top:-14px;z-index:2;display:flex;align-items:flex-start;gap:6px;margin:-14px -16px 12px;padding:14px 16px 12px;border-bottom:1px solid var(--pdv-line);background:var(--pdv-bg);border-top:4px solid var(--k,var(--pdv-line))}
+.pdv-dh{position:sticky;top:-12px;z-index:2;display:flex;align-items:flex-start;gap:6px;margin:-12px -14px 10px;padding:12px 14px 10px;border-bottom:1px solid var(--pdv-line);background:var(--pdv-bg);border-top:4px solid var(--k,var(--pdv-line))}
 .pdv-dh .t{font-weight:700;font-size:15px;flex:1;line-height:1.4}
 .pdv-dh .t .pdv-id{color:var(--k);font-size:13px;margin-right:4px}
 .pdv-kv{margin:0 0 10px}
@@ -619,7 +964,7 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
 .pdv-hist{list-style:none;margin:0;padding:0;font-size:12px}
 .pdv-hist li{border-left:2px solid var(--pdv-line);padding:0 0 8px 10px;color:var(--pdv-fg2)}
 .pdv-hist li b{color:var(--pdv-fg);font-weight:600}
-.pdv-toast{position:absolute;right:16px;bottom:16px;max-height:30vh;overflow:auto;z-index:20;background:var(--dsw-alias-toast-bg,#333);color:var(--dsw-alias-toast-label,#fff);border-radius:8px;padding:8px 12px;max-width:440px;box-shadow:0 4px 16px rgba(0,0,0,.15);font-size:12px;white-space:pre-wrap}
+.pdv-toast{position:absolute;right:16px;bottom:16px;max-height:30vh;overflow:auto;z-index:70;background:var(--dsw-alias-toast-bg,#333);color:var(--dsw-alias-toast-label,#fff);border-radius:8px;padding:8px 12px;max-width:440px;box-shadow:0 4px 16px rgba(0,0,0,.15);font-size:12px;white-space:pre-wrap}
 .pdv-toast.err{background:var(--pdv-err);color:#fff}
 /* ---------- 设置页 ---------- */
 .pdvs{color:var(--pdv-fg);font-size:13px;padding:4px 2px 24px;background:transparent;display:block;height:auto}
@@ -642,6 +987,68 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
 .pdv-switch[aria-checked="true"]:after{left:16px}
 .pdvs .msg{font-size:12px;margin-top:6px;color:var(--pdv-fg2)}
 .pdvs .msg.err{color:var(--pdv-err)}
+/* ---------- 智能抽屉模式与响应式覆盖（置底保证层叠优先级不被基础规则覆盖） ---------- */
+/* 浮层/底部抽屉采用非模态无遮罩设计：不灰暗主画布、不拦截双击与连续切换节点 */
+.pdv-backdrop{display:none!important}
+.pdv.drawer-float .pdv-drawer{position:absolute;top:0;right:0;bottom:0;width:min(410px,88%);z-index:64;box-shadow:-10px 0 28px rgba(15,23,42,.2)}
+.pdv.drawer-bottom .pdv-drawer{position:absolute;left:0;right:0;bottom:0;top:auto;width:100%;height:min(62vh,460px);z-index:64;border-left:0;border-top:1px solid var(--pdv-strong);border-radius:14px 14px 0 0;box-shadow:0 -10px 28px rgba(15,23,42,.2)}
+.pdv.drawer-bottom .pdv-dh{border-radius:14px 14px 0 0}
+/* 关系卡片横向锁定画布（非全屏固定 100% 清晰比例，仅横向拖拽/滚动） */
+.pdv-zc.is-horiz:not(.is-full){min-height:0!important}
+.pdv-zc.is-horiz:not(.is-full) .pdv-zc-vp{overflow-x:auto;overflow-y:visible;touch-action:pan-x}
+.pdv-zc.is-horiz:not(.is-full) .pdv-zc-zoom{padding:14px 14px 32px}
+.pdv-zc.is-horiz:not(.is-full) .pdv-rflow{min-width:0}
+@media (max-width:1380px){
+  .pdv-head .pdv-sub-meta{display:none}
+}
+@media (max-width:1220px){
+  .pdv:not(.drawer-dock):not(.drawer-bottom) .pdv-drawer{position:absolute;top:0;right:0;bottom:0;width:min(410px,88%);z-index:64;box-shadow:-10px 0 28px rgba(15,23,42,.2)}
+}
+@media (max-width:1120px){
+  .pdv-matrix td.rowh{min-width:102px;max-width:122px;padding:7px 8px}
+  .pdv-matrix td.rowh small{display:none}
+  .pdv-matrix td{min-width:146px;padding:6px}
+  .pdv-bar .pdv-input.search{width:168px}
+}
+@media (max-width:940px){
+  .pdv-head{padding:2px 8px;gap:2px 6px}
+  .pdv-title-text{max-width:135px;font-size:13.5px}
+  .pdv-pick.compact{max-width:145px}
+  .pdv-pick.compact select{max-width:132px;font-size:13.5px}
+  .pdv-tab{padding:5px 6px;font-size:12px}
+  .pdv-tab .n{margin-left:3px;padding:0 4px}
+  .pdv-head-actions .pdv-btn{padding:2px 6px;font-size:11.5px}
+}
+@media (max-width:860px){
+  .pdv-head .pdv-sub{display:none}
+  .pdv-main{padding:10px 10px 14px}
+  .pdv-crumb,.pdv-sticky-bar{top:-10px;margin:-10px -10px 10px;padding:7px 10px}
+  .pdv-kpis.big{gap:8px;margin-bottom:12px}
+  .pdv-kpis.big .pdv-kpi{min-width:96px;padding:8px 10px;flex:1 1 calc(33% - 8px)}
+  .pdv-kpis.big .pdv-kpi .v{font-size:22px}
+  .pdv-table th:nth-child(2),.pdv-table td:nth-child(2),.pdv-table th:nth-child(8),.pdv-table td:nth-child(8){display:none}
+  .pdv-table th,.pdv-table td{padding:6px 7px}
+  .pdv-simple{grid-template-columns:minmax(0,1fr)}
+  .pdv-doc-layout{grid-template-columns:minmax(0,1fr)}
+  .pdv-doc-toc{position:static;max-height:170px}
+}
+@media (max-width:680px){
+  .pdv:not(.drawer-dock):not(.drawer-float) .pdv-drawer{position:absolute;left:0;right:0;bottom:0;top:auto;width:100%;height:min(62vh,460px);z-index:64;border-left:0;border-top:1px solid var(--pdv-strong);border-radius:14px 14px 0 0;box-shadow:0 -10px 28px rgba(15,23,42,.2)}
+  .pdv:not(.drawer-dock):not(.drawer-float) .pdv-dh{border-radius:14px 14px 0 0}
+}
+/* 节点旁紧凑气泡卡（探索类视图单击就地弹出：鼠标零移动、不遮挡整图连线、可一键开完整侧栏） */
+.pdv .pdv-drawer.is-popover{position:fixed!important;width:min(360px,calc(100vw - 20px))!important;height:auto!important;max-height:268px!important;z-index:66;padding:10px 12px;border:1px solid var(--pdv-strong);border-left:4px solid var(--k,var(--pdv-accent));border-radius:10px;background:color-mix(in srgb,var(--pdv-bg) 97%,transparent);backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(15,23,42,.2);overflow:hidden;display:flex;flex-direction:column;gap:6px}
+.pdv-pop-hd{display:flex;align-items:flex-start;gap:6px;min-width:0}
+.pdv-pop-title{flex:1;min-width:0}
+.pdv-pop-title .t{font-weight:700;font-size:13px;line-height:1.35;color:var(--pdv-fg);word-break:break-word}
+.pdv-pop-title .t .pdv-id{color:var(--k,var(--pdv-accent));margin-right:4px}
+.pdv-pop-badges{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:3px}
+.pdv-pop-acts{display:inline-flex;align-items:center;gap:3px;flex:none}
+.pdv-pop-acts .pdv-btn{padding:1px 7px;font-size:11.5px;line-height:20px}
+.pdv-pop-desc{font-size:12px;line-height:1.55;color:var(--pdv-fg2);overflow:auto;max-height:105px;white-space:pre-wrap;word-break:break-word}
+.pdv-pop-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-top:4px;border-top:1px dashed var(--pdv-line2)}
+.pdv-pop-foot .pdv-file-pill{width:auto;margin:0;max-width:100%;padding:2px 7px}
+.pdv-pop-foot .pdv-btn{padding:2px 8px;font-size:11.5px}
 `
     function Style() { return h('style', null, CSS) }
 
@@ -653,6 +1060,29 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
     const oname = o => (o && typeof o === 'object' ? (o.name ?? o.id) : o)
     const osub = o => (o && typeof o === 'object' ? o.sub : undefined)
     const shortDate = iso => (iso ? String(iso).slice(5, 10) : '')
+    const parseViewBranches = meta => {
+      const out = []
+      const push = v => {
+        for (const part of String(v ?? '').split(/[,，;\r\n]+/)) {
+          const s = part.trim()
+          if (s && !out.includes(s)) out.push(s)
+        }
+      }
+      push(meta?.branch)
+      if (Array.isArray(meta?.branches)) meta.branches.forEach(push)
+      return out
+    }
+    const anchorOf = ev => {
+      const r = ev?.currentTarget?.getBoundingClientRect?.()
+      if (r && (r.width || r.height)) {
+        const cx = r.width > 360 && ev?.clientX ? ev.clientX : r.left + r.width / 2
+        return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, cx, cy: ev?.clientY || (r.top + r.height / 2) }
+      }
+      if (ev?.clientX || ev?.clientY) {
+        return { left: ev.clientX, right: ev.clientX, top: ev.clientY, bottom: ev.clientY, cx: ev.clientX, cy: ev.clientY }
+      }
+      return null
+    }
     const CLOSED = { issue: ['resolved', 'wontfix', 'superseded'], adjustment: ['done', 'verified', 'dropped', 'superseded'] }
 
     function makeApi(rpc) {
@@ -752,8 +1182,28 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
         resetCreation(sid) { const c = cell(sid); c.taskSeq++; c.task = null; c.form = { mode: 'new' }; c.draftResult = null; c.intentSignature = undefined; c.requestId = undefined; c.hideTasks = true; publish(c) },
         patchForm(sid, patch) { Object.assign(cell(sid).form, patch); publish(cell(sid)) },
         setDraftResult(sid, result) { const c = cell(sid); c.draftResult = result; c.draftTaskId = c.task?.id; publish(c) },
-        notice(sid, project) { const c = cell(sid); c.notices ??= new Map(); if (!c.notices.has(project)) c.notices.set(project, {}); return c.notices.get(project) },
-        patchNotice(sid, project, patch) { Object.assign(this.notice(sid, project), patch); publish(cell(sid)) },
+        notice(sid, project) {
+          const c = cell(sid); c.notices ??= new Map()
+          if (!c.notices.has(project)) {
+            let stored = null
+            try { stored = globalThis.localStorage?.getItem(`pdv:notice:hidden:${sid}:${project}`) ?? null } catch { stored = null }
+            c.notices.set(project, stored ? { hidden: stored, persisted: true } : {})
+          }
+          return c.notices.get(project)
+        },
+        patchNotice(sid, project, patch) {
+          const entry = this.notice(sid, project)
+          Object.assign(entry, patch)
+          if ('hidden' in patch) {
+            entry.persisted = false
+            try {
+              const key = `pdv:notice:hidden:${sid}:${project}`
+              if (patch.hidden) globalThis.localStorage?.setItem(key, patch.hidden)
+              else globalThis.localStorage?.removeItem(key)
+            } catch { /* 无持久化存储环境时忽略 */ }
+          }
+          publish(cell(sid))
+        },
         dispose() { disposed = true; for (const c of cells.values()) { clearInterval(c.timer); c.seq++; c.listeners.clear() } },
         async retry(sid) { const c = cell(sid); c.taskSeq++; c.task = await api('retryCreation', { id: c.task.id }); publish(c) },
         refresh,
@@ -804,9 +1254,9 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
       const tip = value.project
         ? `${t('bind.tipBound', { title: value.project.title })}\n${value.project.relPath ?? value.project.dataFile}${value.source === 'default' ? '\n' + t('bind.tipDefault') : ''}`
         : t('bind.tipNone')
-      return h('label', { className: cx('pdv-pick', !cur && 'none', fail && 'err'), title: fail ?? tip },
+      return h('label', { className: cx('pdv-pick', props.compact && 'compact', !cur && 'none', fail && 'err'), title: fail ?? tip },
         h(PickStyle),
-        h('span', { className: 'lbl' }, t('bind.label')),
+        props.compact ? null : h('span', { className: 'lbl' }, t('bind.label')),
         props.store.get(props.sessionId).task ? h('span', { role: 'status', title: t('create.working') },
           t('create.' + (props.store.get(props.sessionId).task.status === 'failed' ? 'failedStatus' : props.store.get(props.sessionId).task.status)),
           Number.isFinite(props.store.get(props.sessionId).task.progress?.total) ? ' ' + (props.store.get(props.sessionId).task.progress.completed ?? 0) + '/' + props.store.get(props.sessionId).task.progress.total : '') : null,
@@ -825,6 +1275,9 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
 
     const PICK_CSS = `
 .pdv-pick{display:inline-flex;align-items:center;gap:4px;height:26px;min-width:0;flex:0 1 auto;padding:0 2px 0 8px;margin-right:4px;border:1px solid var(--dsw-alias-border-l3,rgba(0,0,0,.12));border-radius:6px;font-size:12px;color:var(--dsw-alias-label-secondary,#555);background:var(--dsw-alias-bg-base,#fff);max-width:260px;cursor:pointer}
+.pdv-pick.compact{height:28px;padding:0 4px;margin-right:0;border-color:transparent;background:transparent;max-width:210px}
+.pdv-pick.compact:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(0,0,0,.05));border-color:var(--dsw-alias-border-l3,rgba(0,0,0,.12))}
+.pdv-pick.compact select{font-size:14.5px;font-weight:700;max-width:196px;padding:1px 2px}
 .pdv-pick:hover{border-color:var(--dsw-alias-border-l4,rgba(0,0,0,.2))}
 .pdv-pick .lbl{flex:none;color:var(--dsw-alias-label-tertiary,#888)}
 @media (max-width:900px){.pdv-pick .lbl{display:none}}
@@ -912,8 +1365,10 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
       const text = task?.created ? t('bind.draft', { title: task.created.title, prd: task.created.prdFile ?? task.form?.prdPath ?? '' }) : ''
       const draftResult = c.draftTaskId === task?.id ? c.draftResult : null
       const pendingDraft = task && text && !reported && (!target || current?.state?.phase === 'pending') && !error
+      // 成熟视图静态完成回报（含 quiet 标记或无详细进度的静态 complete）不常驻挂顶
+      const quiet = Boolean(!task && !error && (state?.quiet || (state?.phase === 'complete' && !state?.detail && state?.total == null)))
       const signature = JSON.stringify([task?.id, state?.startedAt, state?.phase, state?.error, error])
-      const hidden = notice.hidden === signature
+      const hidden = quiet || notice.hidden === signature || Boolean(!state && !error && notice.persisted && notice.hidden)
       const expanded = !hidden && notice.expanded === signature
       useEffect(() => {
         let active = true, timer
@@ -940,7 +1395,15 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
       }, [api, target, scope, sessionId, task?.id, store])
       useEffect(() => {
         // Clear earlier dismissal on transitions, including a return to the same phase.
-        if (notice.signature !== signature) store.patchNotice(sessionId, scope, { signature, hidden: null, expanded: null })
+        // 首次挂载恢复本地已关闭记录时，等待真实状态到达且仅在签名变化后才重新弹出。
+        if (notice.signature !== signature) {
+          const keepPersisted = Boolean(notice.persisted && notice.hidden && (!state || notice.hidden === signature))
+          if (keepPersisted) {
+            store.patchNotice(sessionId, scope, state ? { signature, expanded: null, persisted: false } : { signature, expanded: null })
+          } else {
+            store.patchNotice(sessionId, scope, { signature, hidden: null, expanded: null })
+          }
+        }
       }, [store, sessionId, scope, signature])
       useEffect(() => {
         // Wait for this view's receipt before touching a draft. A completed creation
@@ -1027,6 +1490,7 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
       const [p, setP] = useState('')
       const [ok, setOk] = useState(null)
       const busy = ctx.prdBusy
+      if (ctx.readOnly && !meta) return null
       const submit = async () => { if (await ctx.changePrd(p.trim())) { setOpen(false); setP(''); setOk(null) } }
       return h('div', { className: 'pdv-prdbar' },
         h('div', { className: 'row' },
@@ -1038,14 +1502,15 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
                 ' · ' + shortDate(meta.updatedAt)),
               ctx.prdMissing ? h('small', null, t('prd.fileGone')) : null)
             : h('span', { className: 'prd none' }, t('prd.missing')),
-          meta && src ? h('button', {
+          meta && ctx.hasPrd ? h('button', { className: 'pdv-btn', onClick: () => { ctx.goView('prd'); void ctx.ensurePrdDoc() } }, t('nav.prd')) : null,
+          !ctx.readOnly && meta && src ? h('button', {
             className: 'pdv-btn', disabled: busy || !src.exists, onClick: () => { void ctx.changePrd(null) },
             title: src.exists ? t('prd.refreshTip', { path: src.path }) : t('prd.sourceGone', { path: src.path }),
           }, busy ? t('prd.updating') : t('prd.refresh')) : null,
-          h('button', { className: 'pdv-btn', disabled: busy, 'aria-expanded': open ? 'true' : 'false', onClick: () => setOpen(!open) }, meta ? t('prd.replace') : t('prd.attach'))),
-        meta && src ? h('div', { className: cx('src', !src.exists && 'gone') }, src.exists ? t('prd.sourceAt', { path: src.path }) : t('prd.sourceGone', { path: src.path })) : null,
-        meta && !src ? h('div', { className: 'src' }, t('prd.sourceUnknown')) : null,
-        open ? h('div', { className: 'pdv-prdform' },
+          !ctx.readOnly ? h('button', { className: 'pdv-btn', disabled: busy, 'aria-expanded': open ? 'true' : 'false', onClick: () => setOpen(!open) }, meta ? t('prd.replace') : t('prd.attach')) : null),
+        !ctx.readOnly && meta && src ? h('div', { className: cx('src', !src.exists && 'gone') }, src.exists ? t('prd.sourceAt', { path: src.path }) : t('prd.sourceGone', { path: src.path })) : null,
+        !ctx.readOnly && meta && !src ? h('div', { className: 'src' }, t('prd.sourceUnknown')) : null,
+        !ctx.readOnly && open ? h('div', { className: 'pdv-prdform' },
           h(PrdPathField, { t, api: ctx.api, value: p, onChange: setP, onResult: setOk, disabled: busy, autoFocus: true }),
           h('div', { className: 'row' },
             h('button', { className: 'pdv-btn pri', disabled: busy || !ok, onClick: () => { void submit() } }, busy ? t('prd.updating') : (meta ? t('prd.doReplace') : t('prd.doAttach'))),
@@ -1076,14 +1541,35 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
       }, [Boolean(projectId), Boolean(error && !payload)])
       const [sel, setSel] = useState(null) // { id } 或 { local: node, fid }
       const [card, setCard] = useState(null) // 功能编号
+      const [cardInit, setCardInit] = useState(null) // { fid, layout, n }
+      const [drawerState, setDrawerState] = useState('closed')
+      const [selAnchor, setSelAnchor] = useState(null)
+      const selectTimerRef = useRef(null)
+      useEffect(() => () => { clearTimeout(selectTimerRef.current) }, [])
+      const clearSelection = useCallback(() => {
+        clearTimeout(selectTimerRef.current)
+        setSel(null)
+        setDrawerState('closed')
+        setSelAnchor(null)
+      }, [])
+      const openCard = useCallback((fid, layout) => {
+        clearTimeout(selectTimerRef.current)
+        setCard(fid)
+        setCardInit(layout ? { fid, layout, n: Date.now() } : null)
+        setSel(null); setDrawerState('closed'); setSelAnchor(null)
+      }, [])
       const [searches, setSearches] = useState({})
       const search = !card && ['features', 'list', 'rules'].includes(view) ? (searches[view] ?? '') : ''
-      const setSearch = value => { setSearches(prev => ({ ...prev, [view]: value })); setSel(null) }
+      const setSearch = value => { setSearches(prev => ({ ...prev, [view]: value })); clearSelection() }
       const [code, setCode] = useState(null)
+      const [prdDoc, setPrdDoc] = useState(null)
+      const [prdLoading, setPrdLoading] = useState(false)
+      const [prdTarget, setPrdTarget] = useState(null)
+      const prdReqRef = useRef('')
       const [toast, setToast] = useState(null)
       const [recent, setRecent] = useState(() => new Set())
       const [preset, setPreset] = useState({ kpi: 'none', n: 0 })
-      const openList = useCallback((kpi) => { if (kpi !== 'none') setSearches(prev => ({ ...prev, list: '' })); setCard(null); setSel(null); setView('list'); setPreset(p => ({ kpi, n: p.n + 1 })) }, [])
+      const openList = useCallback((kpi) => { if (kpi !== 'none') setSearches(prev => ({ ...prev, list: '' })); setCard(null); clearSelection(); setView('list'); setPreset(p => ({ kpi, n: p.n + 1 })) }, [clearSelection])
       const revRef = useRef(-1)
       const toastTimer = useRef(null)
 
@@ -1120,41 +1606,135 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
         try { setCode(await api('codeStatus', { project: pid })) } catch (e) { setCode({ error: e.message }) }
       }, [api])
 
-      useEffect(() => {
-        revRef.current = -1; setPayload(null); setSel(null); setCard(null); setError(null)
+      const ensurePrdDoc = useCallback(async (force) => {
         if (!projectId) return
-        void loadData(projectId); void loadCode(projectId)
-      }, [projectId, loadData, loadCode])
+        if (!force && (prdDoc || prdReqRef.current === projectId)) return
+        prdReqRef.current = projectId
+        setPrdLoading(true)
+        try {
+          const doc = await api('prdContent', { project: projectId })
+          if (prdReqRef.current === projectId) setPrdDoc(doc)
+        } catch (e) {
+          if (prdReqRef.current === projectId) {
+            setPrdDoc({ available: false, reason: `读取 PRD 原文失败：${e.message}（若刚更新插件，请重启 DSH 或重新加载插件）` })
+          }
+        } finally {
+          if (prdReqRef.current === projectId) setPrdLoading(false)
+        }
+      }, [api, projectId, prdDoc])
 
-      // 轮询修订号：模型或其他页面修改后自动刷新
       useEffect(() => {
+        revRef.current = -1; prdReqRef.current = ''
+        setPayload(null); clearSelection(); setCard(null); setCardInit(null); setError(null); setPrdDoc(null); setPrdLoading(false); setPrdTarget(null)
         if (!projectId) return undefined
+        void loadData(projectId)
+        // 首屏优先渲染主数据，Git 状态延迟 350ms 后台拉取，PRD 原文改为按需懒加载
+        const codeTimer = setTimeout(() => { void loadCode(projectId) }, 350)
+        return () => clearTimeout(codeTimer)
+      }, [projectId, loadData, loadCode, clearSelection])
+
+      useEffect(() => {
+        if (view === 'prd' && projectId && !prdDoc && !prdLoading) void ensurePrdDoc()
+      }, [view, projectId, prdDoc, prdLoading, ensurePrdDoc])
+
+      useEffect(() => {
+        const onKey = (ev) => {
+          if (ev.key === 'Escape' && sel) { clearSelection() }
+        }
+        window.addEventListener('keydown', onKey)
+        return () => window.removeEventListener('keydown', onKey)
+      }, [sel, clearSelection])
+
+      // 轮询修订号：模型或其他页面修改后自动刷新数据与 Git 代码状态（只读离线快照跳过轮询）
+      useEffect(() => {
+        if (!projectId || props.readOnly) return undefined
         let alive = true
         const tick = async () => {
           try {
             const s = await api('status', { project: projectId })
-            if (alive && s.revision !== revRef.current) await loadData(projectId, true)
+            if (alive && s.revision !== revRef.current) {
+              await loadData(projectId, true)
+              void loadCode(projectId)
+            }
           } catch { /* 下次再试 */ }
         }
         const a = setInterval(tick, 3000)
         const b = setInterval(() => { void loadCode(projectId) }, 30000)
         return () => { alive = false; clearInterval(a); clearInterval(b) }
-      }, [projectId, api, loadData, loadCode])
+      }, [projectId, props.readOnly, api, loadData, loadCode])
 
       const index = useMemo(() => buildIndex(payload), [payload])
 
-      // 会话里其他位置请求定位到某个条目
+      // 会话里其他位置（如 AI 调用 open_prd_view）请求定位到指定条目或直达功能卡片
       useEffect(() => {
         const req = props.viewRequest
-        if (!req || req.view !== VIEW_ID || !index) return
-        const id = String(req.focus || '')
-        if (index.byId.has(id)) {
-          setSel({ id })
-          const e = index.byId.get(id)
-          if (e.kind === 'issue' || e.kind === 'adjustment') { setCard(null); setView('list') }
+        if (!req || req.view !== VIEW_ID) return
+        // 若请求指定了目标视图，等待目标视图的 payload 加载完成后再消费，避免提前丢弃焦点
+        if (req.targetProject && payload?.project?.id !== req.targetProject) return
+        if (!index) return
+        const id = String(req.focus || '').trim()
+        const e = id ? index.byId.get(id) : null
+        if (e) {
+          if (e.kind === 'feature') {
+            if (req.openCard) {
+              setView('features')
+              openCard(id, req.layout || null)
+            } else {
+              setCard(null)
+              setView('features')
+              setSel({ id })
+              setSelAnchor(null)
+              setDrawerState('open')
+            }
+          } else if (e.kind === 'issue' || e.kind === 'adjustment') {
+            setCard(null); setView('list'); setSel({ id }); setSelAnchor(null); setDrawerState('open')
+          } else if (e.kind === 'rule') {
+            setCard(null); setView('rules'); setSel({ id }); setSelAnchor(null); setDrawerState('open')
+          } else if (e.kind === 'module' || e.kind === 'object') {
+            setCard(null); setView('overview'); setSel({ id }); setSelAnchor(null); setDrawerState('open')
+          } else {
+            setSel({ id }); setSelAnchor(null); setDrawerState('open')
+          }
+        } else if (req.layout && card) {
+          setCardInit({ fid: card, layout: req.layout, n: Date.now() })
         }
         props.completeViewRequest?.()
-      }, [props.viewRequest, index])
+      }, [props.viewRequest, index, payload, card, openCard])
+
+      // 被动焦点同步：面板切换页签/卡片/选中节点时自动将轻量上下文同步给对话模型
+      useEffect(() => {
+        if (!props.onFocusChange || !index) return
+        const meta = index.data.meta ?? {}
+        const viewTitle = meta.title || projectId
+        const viewNames = { summary: '总览', features: '功能', list: '清单', overview: '全貌', rules: '规则', prd: 'PRD 原文' }
+        const lines = [`视图：${viewTitle}（修订 ${index.data.revision ?? 0}）`]
+        let label = viewNames[view] || view
+        if (card) {
+          const cf = index.byId.get(card)?.item
+          label = `${card} 卡片`
+          lines.push(`位置：功能卡片 ${card}${cf?.name ? ' ' + cf.name : ''}`)
+        } else {
+          lines.push(`位置：${viewNames[view] || view}页签`)
+        }
+        if (sel?.local) {
+          const n = sel.local, it = n.item ?? {}
+          const loc = it.file ? `（${it.file}${it.lines ? ':' + it.lines : ''}）` : ''
+          label = `${sel.fid || ''} ${n.id}`.trim()
+          lines.push(`选中节点：${sel.fid || ''} ${n.id} ${it.label ?? it.name ?? it.t ?? it.cond ?? ''}${loc}`)
+        } else if (sel?.id) {
+          const e = index.byId.get(sel.id)
+          if (e) {
+            const it = e.item
+            const st = e.kind === 'feature' ? t('fs.' + it.status) : (it.progress ? t('p.' + it.progress) : '')
+            const rv = it.review?.state === 'pending' ? ' · 待复核' : ''
+            const ev = arr(it.evidence).slice(0, 3).map(x => `${x.path}${x.lines ? ':' + x.lines : ''}`).join(', ')
+            label = it.id
+            lines.push(`选中条目：${it.id} ${it.title ?? it.name ?? ''}${st ? '（' + st + rv + '）' : ''}`)
+            if (ev) lines.push(`关联代码：${ev}`)
+          }
+        }
+        props.onFocusChange({ viewTitle, label, detail: lines.join('\n') })
+      }, [props.onFocusChange, index, projectId, view, card, sel, t])
 
       const apply = useCallback(async (ops, reason) => {
         const r = await api('apply', { project: projectId, ops, reason, expectRevision: payload?.data?.revision })
@@ -1165,12 +1745,46 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
 
       const doSync = async () => {
         try {
-          const r = await api('sync', { project: projectId })
+          let force = false
+          if (code?.branchMismatch) {
+            if (!window.confirm(t('sync.confirmBranch', { cur: code.currentBranch, exp: code.expectedBranch }))) return
+            force = true
+          }
+          const r = await api('sync', { project: projectId, force })
           notify(r.note ? t('toast.baselineSet') : t('toast.synced', { files: r.files, n: r.newlyMarked }))
           await loadData(projectId, true); await loadCode(projectId)
         } catch (e) { notify(e.message, true) }
       }
+      const doAdvanceBaseline = async () => {
+        try {
+          const st = code?.head ? code : await api('codeStatus', { project: projectId })
+          if (!st?.head) { notify(st?.error || t('top.noRepo'), true); return }
+          const pendingRev = payload?.derived?.counts?.review ?? 0
+          if (pendingRev > 0 && !window.confirm(t('code.advanceConfirm', { n: pendingRev }))) return
+          await apply([{ op: 'baseline', commit: st.head, force: pendingRev > 0 }], t('code.advanced'))
+          await loadCode(projectId)
+        } catch (e) { notify(e.message, true) }
+      }
+      const doSaveBranches = async (list) => {
+        const clean = [...new Set(arr(list).map(s => String(s ?? '').trim()).filter(Boolean))]
+        await apply([{ op: 'set', kind: 'meta', fields: { branch: clean[0] ?? '', branches: clean } }], t('code.branchSaved'))
+        await loadCode(projectId)
+      }
       const [prdBusy, setPrdBusy] = useState(false)
+      const [drawerMode, setDrawerMode] = useState(() => {
+        try {
+          const saved = globalThis.localStorage?.getItem('pdv:drawerMode')
+          return ['auto', 'float', 'bottom', 'dock'].includes(saved) ? saved : 'auto'
+        } catch { return 'auto' }
+      })
+      const cycleDrawerMode = useCallback(() => {
+        const order = ['auto', 'float', 'bottom', 'dock']
+        setDrawerMode(cur => {
+          const next = order[(order.indexOf(cur) + 1) % order.length]
+          try { globalThis.localStorage?.setItem('pdv:drawerMode', next) } catch { /* 忽略 */ }
+          return next
+        })
+      }, [])
       /** 关联/更换（给路径）或从原文件更新（path 为 null）。成功返回 true。 */
       const changePrd = async (newPath) => {
         const cur = payload?.data?.meta?.prd
@@ -1187,6 +1801,7 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
             notify(parts.join('\n'), p.missing.length > 0)
           }
           await loadData(projectId, true)
+          prdReqRef.current = ''; setPrdDoc(null)
           return true
         } catch (e) { notify(e.message, true); return false } finally { setPrdBusy(false) }
       }
@@ -1194,16 +1809,72 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
         try { const r = await api('export', { project: projectId }); notify(t('toast.exported', { file: r.file })) } catch (e) { notify(e.message, true) }
       }
 
-      const quote = useCallback(async (text) => {
-        const ok = props.insertDraft ? props.insertDraft(text, true) : 'blocked'
-        if (ok === 'applied') notify(t('drawer.quoted'))
-        else notify(t('create.draftKept'), true)
-      }, [props.insertDraft, notify, t])
+      const quote = useCallback(async (text, meta) => {
+        const ok = props.insertDraft ? props.insertDraft(text, true, meta) : 'blocked'
+        if (ok === 'applied') {
+          const cnt = props.getAttachedCount?.()
+          if (cnt && cnt > 0) notify(t('drawer.attached', { n: cnt }))
+          else notify(props.quoteLabel === '复制引用' ? t('drawer.quoteFallback') : t('drawer.quoted'))
+        } else notify(t('create.draftKept'), true)
+      }, [props.insertDraft, props.getAttachedCount, props.quoteLabel, notify, t])
 
-      const select = useCallback((next) => {
-        setSel(cur => (cur && next && cur.id && cur.id === next.id) || (cur && next && cur.local && next.local && cur.local.id === next.local.id && cur.fid === next.fid) ? null : next)
-      }, [])
-      const openCard = useCallback(fid => { setCard(fid); setSel(null) }, [])
+      const askAi = useCallback(async (text) => {
+        if (!props.sendChat) { await quote(text); return }
+        try {
+          const r = await props.sendChat(text)
+          if (r && r.cooldown) return
+          if (r && r.ok === false) notify(t('drawer.sendFail', { msg: r.error || '未知错误' }), true)
+          else notify(t('drawer.sent'))
+        } catch (e) {
+          notify(t('drawer.sendFail', { msg: e?.message || String(e) }), true)
+        }
+      }, [props.sendChat, quote, notify, t])
+
+      const isGraphView = Boolean(card || view === 'overview' || view === 'rules')
+      const isFeatureView = Boolean(!card && view === 'features')
+      const selRef = useRef(null)
+      selRef.current = sel
+      const select = useCallback((next, opts) => {
+        clearTimeout(selectTimerRef.current)
+        if (!next) { clearSelection(); return }
+        const cur = selRef.current
+        const same = Boolean((cur && next.id && cur.id === next.id) || (cur && next.local && cur.local && cur.local.id === next.local.id && cur.fid === next.fid))
+        if (same) { clearSelection(); return }
+        setSel(next)
+        setSelAnchor(opts?.anchor ?? null)
+        if (opts?.expand === true) { setDrawerState('open'); return }
+        if (isFeatureView) {
+          // 功能页单击直接展开侧栏；真实鼠标点击做 210ms 防抖让双击进卡片完全不受遮挡
+          if (opts?.delayDrawer) {
+            setDrawerState('closed')
+            selectTimerRef.current = setTimeout(() => { setDrawerState('open') }, 210)
+          } else {
+            setDrawerState('open')
+          }
+          return
+        }
+        if (isGraphView && drawerMode !== 'dock') {
+          setDrawerState('popover')
+          return
+        }
+        setDrawerState('open')
+      }, [isGraphView, isFeatureView, drawerMode, clearSelection])
+      const readOnly = Boolean(props.readOnly)
+      const openFileSafe = useMemo(() => {
+        if (!props.openFile) return undefined
+        return async (rawPath, lineRange) => {
+          const r = await props.openFile(rawPath, lineRange)
+          if (r === 'copied') notify(`已复制路径：${rawPath}${lineRange ? ':' + lineRange : ''}`)
+        }
+      }, [props.openFile, notify])
+      const openPrdAt = useCallback((refStr) => {
+        const ranges = parsePrdRanges(refStr)
+        setCard(null)
+        setView('prd')
+        if (window.innerWidth <= 1220 || drawerMode === 'float' || drawerMode === 'bottom') clearSelection()
+        setPrdTarget({ ranges, key: Date.now() })
+        void ensurePrdDoc()
+      }, [ensurePrdDoc, drawerMode, clearSelection])
 
       if (error && !payload) {
         return h('div', { className: 'pdv' }, h(Style), h('div', { className: 'pdv-empty' }, h('h3', null, t('error')), h('p', null, error), h('button', { className: 'pdv-btn', onClick: () => { setError(null); void loadProjects(); void loadData(projectId) } }, t('retry'))))
@@ -1220,49 +1891,65 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
       const counts = payload?.derived?.counts
       const selId = sel?.id
       const related = sel?.id ? relatedOf(index, sel.id) : new Set()
-      const ctx = { t, index, sel, selId, related, select, openCard, openList, goView: v => { setCard(null); setSel(null); setView(v) }, recent, search: search.trim().toLowerCase(), searchInput: h('input', { type: 'search', className: 'pdv-input search', 'aria-label': t('top.search'), placeholder: t('top.search'), value: search, onChange: e => setSearch(e.target.value) }), doSync, changePrd, prdBusy, api, prdFile: payload?.prdFile ?? null, prdMissing: Boolean(payload?.prdMissing), prdSource: payload?.prdSource ?? null, projectId, code, apply, quote, notify }
+      const hasPrd = Boolean(prdDoc?.available || (payload?.data?.meta?.prd?.file && !payload?.prdMissing))
+      const ctx = { t, index, sel, selId, related, select, openCard, openList, goView: v => { setCard(null); clearSelection(); setView(v) }, recent, search: search.trim().toLowerCase(), searchInput: h('input', { type: 'search', className: 'pdv-input search', 'aria-label': t('top.search'), placeholder: t('top.search'), value: search, onChange: e => setSearch(e.target.value) }), doSync, doAdvanceBaseline, doSaveBranches, drawerMode, cycleDrawerMode, isPopover: drawerState === 'popover', selAnchor, expandDrawer: () => setDrawerState('open'), collapseDrawer: () => setDrawerState('popover'), changePrd, prdBusy, api, prdFile: payload?.prdFile ?? null, prdMissing: Boolean(payload?.prdMissing), prdSource: payload?.prdSource ?? null, hasPrd, prdDoc, prdLoading, ensurePrdDoc, prdTarget, openPrdAt, projectId, code, apply, quote, notify, readOnly, openFile: openFileSafe, sendChat: !readOnly && props.sendChat ? askAi : undefined, quoteLabel: props.quoteLabel }
 
       let main
       if (!payload || !index) main = h('div', { className: 'pdv-empty' }, t('loading'))
-      else if (card) main = h(CardView, { ...ctx, fid: card, onBack: () => { setCard(null); setSel(null) } })
+      else if (card) main = h(CardView, { ...ctx, fid: card, cardInit, onBack: () => { setCard(null); clearSelection() } })
       else if (view === 'features') main = h(FeatureMatrix, ctx)
       else if (view === 'list') main = h(ChecklistView, { ...ctx, key: 'list-' + preset.n, preset })
       else if (view === 'summary') main = h(SummaryView, ctx)
       else if (view === 'overview') main = h(OverviewView, ctx)
+      else if (view === 'prd') main = h(PrdDocView, ctx)
       else main = h(RulesView, ctx)
 
+      const jumpSummary = () => { setCard(null); clearSelection(); setView('summary') }
+      const viewBranches = parseViewBranches(payload?.data?.meta)
       const codeBadge = (() => {
         if (!code) return null
-        if (code.configured === false) return h('span', { className: 'pdv-badge', title: t('top.noRepo') }, t('top.noRepo'))
-        if (code.error) return h('span', { className: 'pdv-badge err', title: code.error }, 'git ⚠')
-        if (!code.baseline) return h('span', { className: 'pdv-badge warn' }, t('top.noBaseline'))
+        if (code.configured === false) return readOnly ? null : h('span', { className: 'pdv-badge', title: t('top.noRepo') }, t('top.noRepo'))
+        if (code.error) return h('span', { className: 'pdv-badge err click', title: code.error, onClick: jumpSummary }, 'git ⚠')
+        if (code.branchMismatch) {
+          const msg = t('top.branchMismatch', { cur: code.currentBranch, exp: code.expectedBranch })
+          return h('span', { className: 'pdv-badge err click', title: `${msg}\n${t('code.branchHint')}`, onClick: jumpSummary }, '⚠ ' + msg)
+        }
+        if (!code.baseline) return readOnly ? null : h('span', { className: 'pdv-badge warn click', title: t('code.advanceTip'), onClick: jumpSummary }, t('top.noBaseline'))
         const changed = code.changedFiles > 0
-        return h('span', { className: cx('pdv-badge', changed && 'warn'), title: `${t('top.baseline')} ${code.baseline}` },
-          `${t('top.baseline')} ${String(code.baseline).slice(0, 7)}`, changed ? ' · ' + t('top.codeChanged', { n: code.changedFiles }) : '')
+        const fullTip = `${t('top.baseline')} ${code.baseline}${changed ? ' · ' + t('top.codeChanged', { n: code.changedFiles }) : ''}${readOnly ? '' : '\n' + t('code.advanceTip')}`
+        return h('span', { className: cx('pdv-badge click', changed && 'warn'), title: fullTip, onClick: jumpSummary },
+          `${String(code.baseline).slice(0, 7)}`, changed ? ' · ' + t('top.codeChangedShort', { n: code.changedFiles }) : '')
       })()
 
-      return h('div', { ref: rootRef, className: cx('pdv', (selId || sel?.local) && 'has-sel') },
+      const hasPrdTab = Boolean(prdDoc?.available || payload?.data?.meta?.prd?.file)
+      const navTabs = hasPrdTab ? ['summary', 'features', 'list', 'overview', 'rules', 'prd'] : ['summary', 'features', 'list', 'overview', 'rules']
+
+      return h('div', { ref: rootRef, className: cx('pdv', (selId || sel?.local) && 'has-sel', drawerMode !== 'auto' && 'drawer-' + drawerMode) },
         h(Style),
-        h(GenerationNotices, { t, api, project: projectId, store: props.store, sessionId: props.sessionId, insertDraft: props.insertDraft }),
+        !readOnly ? h(GenerationNotices, { t, api, project: projectId, store: props.store, sessionId: props.sessionId, insertDraft: props.insertDraft }) : null,
         h('header', { className: 'pdv-head' },
           h('div', { className: 'pdv-title' },
-            h('h2', { className: 'pdv-title-text', title: `${binding.project.title}\n${binding.project.relPath ?? binding.project.dataFile}` }, payload?.data?.meta?.title ?? binding.project.title)),
+            props.headerLeading ?? h('h2', { className: 'pdv-title-text', title: `${binding.project.title}\n${binding.project.relPath ?? binding.project.dataFile}` }, payload?.data?.meta?.title ?? binding.project.title)),
           h('nav', { className: 'pdv-nav' },
-            ['summary', 'features', 'list', 'overview', 'rules'].map(v => h('button', { key: v, className: cx('pdv-tab', !card && view === v && 'on'), onClick: () => { if (v === 'list') { openList('none'); return } setCard(null); setView(v); setSel(null) } },
+            navTabs.map(v => h('button', { key: v, className: cx('pdv-tab', !card && view === v && 'on'), onClick: () => { if (v === 'list') { openList('none'); return } setCard(null); setView(v); clearSelection() } },
               t('nav.' + v),
               counts && v === 'features' ? h('span', { className: 'n' }, counts.features) : null,
               counts && v === 'list' ? h('span', { className: 'n' }, counts.issuesOpen + counts.adjustmentsOpen) : null,
               counts && v === 'summary' && counts.issuesBlockOpen ? h('span', { className: 'n alert' }, counts.issuesBlockOpen) : null))),
           h('div', { className: 'pdv-sub' },
-            payload ? h('span', null, `${t('top.rev')} ${payload.data.revision}`) : null,
-            payload?.data?.meta?.branch ? h(Fragment, null, h('span', { className: 'dot' }), h('span', { className: 'branch', title: payload.data.meta.branch }, payload.data.meta.branch)) : null,
-            h('span', { className: 'dot' }), codeBadge),
+            h('span', { className: 'pdv-sub-meta' },
+              payload ? h('span', null, `${t('top.rev')} ${payload.data.revision}`) : null,
+              viewBranches.length ? h(Fragment, null, h('span', { className: 'dot' }), h('span', { className: 'branch', style: { cursor: 'pointer' }, title: `${t('code.branchTitle')}\n${viewBranches.join('\n')}`, onClick: jumpSummary }, viewBranches.length > 1 ? `${viewBranches[0]} +${viewBranches.length - 1}` : viewBranches[0])) : null,
+              codeBadge ? h('span', { className: 'dot' }) : null),
+            codeBadge),
           h('div', { className: 'pdv-head-actions' },
-            h('button', { className: 'pdv-btn', onClick: () => { void loadProjects(); void loadData(projectId); void loadCode(projectId) } }, t('top.refresh')),
-            h('button', { className: 'pdv-btn', onClick: doExport, disabled: !projectId }, t('top.export')))),
+            props.headerTrailing ?? (readOnly ? null : h(Fragment, null,
+              h('button', { className: 'pdv-btn', onClick: () => { void loadProjects(); void loadData(projectId); void loadCode(projectId); if (prdDoc) void ensurePrdDoc(true) } }, t('top.refresh')),
+              h('button', { className: 'pdv-btn', onClick: doExport, disabled: !projectId }, t('top.export')))))),
         h('div', { className: 'pdv-body' },
-          h('div', { className: cx('pdv-main', !card && view === 'features' && 'matrix-page'), onClick: e => { if (e.target === e.currentTarget) setSel(null) } }, main),
-          sel && index ? h(Drawer, { ...ctx, fid: card, onClose: () => setSel(null) }) : null),
+          h('div', { className: cx('pdv-main', !card && view === 'features' && 'matrix-page'), onClick: e => { if (e.target === e.currentTarget) clearSelection() } }, main),
+          sel && index && drawerState !== 'closed' ? h('div', { className: 'pdv-backdrop', onClick: clearSelection }) : null,
+          sel && index && drawerState !== 'closed' ? h(Drawer, { ...ctx, fid: card, onClose: clearSelection }) : null),
         h(Toast, { toast }))
     }
 
@@ -1307,63 +1994,139 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
     }
 
     // ------------------------------------------------------------ 功能矩阵
+    /** 按关联的改造项（Axx）和问题（Qxx）自动推导功能开发进度，保持单一事实来源。 */
+    function featureProgress(index, f) {
+      const adjs = arr(index.derived.featureAdj[f.id]).map(id => index.byId.get(id)?.item).filter(Boolean)
+      const qs = arr(index.derived.featureQs[f.id]).map(id => index.byId.get(id)?.item).filter(Boolean)
+      const adjTotal = adjs.length
+      const adjDone = adjs.filter(a => index.closed(a.id)).length
+      const qTotal = qs.length
+      const qDone = qs.filter(q => index.closed(q.id)).length
+      const total = adjTotal + qTotal
+      const done = adjDone + qDone
+      if (f.status === 'ok') return { state: 'ok', adjDone, adjTotal, qDone, qTotal, adjs }
+      if (total > 0 && done === total) return { state: 'done', adjDone, adjTotal, qDone, qTotal, adjs }
+      if (adjs.some(a => a.progress === 'doing') || (adjDone > 0 && adjDone < adjTotal)) return { state: 'doing', adjDone, adjTotal, qDone, qTotal, adjs }
+      if (total > 0) return { state: 'todo', adjDone, adjTotal, qDone, qTotal, adjs }
+      return { state: 'none', adjDone: 0, adjTotal: 0, qDone: 0, qTotal: 0, adjs }
+    }
+
     function FeatureMatrix(ctx) {
       const { t, index } = ctx
       const { data, derived } = index
       const [statusFilter, setStatusFilter] = useState(null)
+      const [progFilter, setProgFilter] = useState('all')
       const [blockOnly, setBlockOnly] = useState(false)
       const [reviewOnly, setReviewOnly] = useState(false)
+      const [viewMode, setViewMode] = useState(() => {
+        try {
+          const saved = globalThis.localStorage?.getItem('pdv:featView')
+          return saved === 'list' || saved === 'matrix' ? saved : 'matrix'
+        } catch { return 'matrix' }
+      })
+      const [showExtra, setShowExtra] = useState(() => (typeof window === 'undefined' ? true : window.innerWidth >= 1260))
+      const switchView = mode => {
+        setViewMode(mode)
+        try { globalThis.localStorage?.setItem('pdv:featView', mode) } catch { /* 忽略 */ }
+      }
       const blockFeatures = useMemo(() => new Set(arr(data.issues).filter(q => q.sev === 'block' && !index.closed(q.id)).flatMap(q => arr(q.features))), [data])
-      const visible = f => (!ctx.search || matchText(ctx, f.id, f.name, f.goal, ...arr(derived.featureQs[f.id]), ...arr(derived.featureAdj[f.id]))) && (!statusFilter || f.status === statusFilter) && (!blockOnly || blockFeatures.has(f.id)) && (!reviewOnly || f.review?.state === 'pending' || arr(derived.featureQs[f.id]).concat(arr(derived.featureAdj[f.id])).some(id => index.byId.get(id)?.item.review?.state === 'pending'))
+      const matchProg = f => {
+        if (progFilter === 'all') return true
+        const fp = featureProgress(index, f)
+        if (progFilter === 'done') return fp.state === 'done'
+        if (progFilter === 'doing') return fp.state === 'doing'
+        return fp.state !== 'done' && fp.state !== 'ok'
+      }
+      const visible = f => (!ctx.search || matchText(ctx, f.id, f.name, f.goal, ...arr(derived.featureQs[f.id]), ...arr(derived.featureAdj[f.id]))) && (!statusFilter || f.status === statusFilter) && matchProg(f) && (!blockOnly || blockFeatures.has(f.id)) && (!reviewOnly || f.review?.state === 'pending' || arr(derived.featureQs[f.id]).concat(arr(derived.featureAdj[f.id])).some(id => index.byId.get(id)?.item.review?.state === 'pending'))
       const objs = arr(data.objs), caps = arr(data.caps)
+      const capLabelById = new Map(caps.map(c => [oid(c), oname(c)]))
       const cellFeatures = (o, c) => arr(data.features).filter(f => f.obj === oid(o) && f.cap === oid(c) && visible(f))
-      const orphan = arr(data.features).filter(f => (!objs.some(o => oid(o) === f.obj) || !caps.some(c => oid(c) === f.cap)) && visible(f))
+      const objFeatures = o => arr(data.features).filter(f => f.obj === oid(o) && visible(f))
+      const orphan = arr(data.features).filter(f => (!objs.some(o => oid(o) === f.obj) || (viewMode === 'matrix' && !caps.some(c => oid(c) === f.cap))) && visible(f))
       const capCount = c => arr(data.features).filter(f => f.cap === oid(c) && visible(f)).length
       const objCount = o => arr(data.features).filter(f => f.obj === oid(o) && visible(f)).length
-      // 没有任何功能的能力列不显示，避免整列空白稀释信息
-      const shownCaps = caps.filter(c => arr(data.features).some(f => f.cap === oid(c)))
+      const hasFilter = Boolean(ctx.search || statusFilter || progFilter !== 'all' || blockOnly || reviewOnly)
+      const extraActiveCount = (statusFilter ? 1 : 0) + (blockOnly ? 1 : 0) + (reviewOnly ? 1 : 0)
+      // 没有任何功能的能力列不显示；筛选态下进一步折叠空列空行，减少窄屏横向滚动
+      const shownCaps = caps.filter(c => arr(data.features).some(f => f.cap === oid(c) && (!hasFilter || visible(f))))
+      const shownObjs = hasFilter ? objs.filter(o => objCount(o) > 0) : objs
+
       return h(Fragment, null,
         h('div', { className: 'pdv-bar' },
           ctx.searchInput,
-          h('span', { className: 'lbl' }, t('filter.status')),
+          h(Seg, { value: viewMode, onChange: switchView, options: [['matrix', t('feat.viewMatrix')], ['list', t('feat.viewList')]] }),
           h('div', { className: 'pdv-seg' },
-            h('button', { className: !statusFilter ? 'on' : '', onClick: () => setStatusFilter(null) }, t('filter.all')),
-            ['new', 'change', 'minor', 'ok', 'pending'].map(s => h('button', { key: s, className: statusFilter === s ? 'on' : '', onClick: () => setStatusFilter(statusFilter === s ? null : s) }, t('fs.' + s)))),
-          h('span', { className: 'sep' }),
-          h('label', { className: 'pdv-check' }, h('input', { type: 'checkbox', checked: blockOnly, onChange: e => setBlockOnly(e.target.checked) }), t('filter.blockOnly')),
-          h('label', { className: 'pdv-check' }, h('input', { type: 'checkbox', checked: reviewOnly, onChange: e => setReviewOnly(e.target.checked) }), t('filter.reviewOnly')),
-          h('span', { className: 'pdv-spacer' }),
-          h('div', { className: 'pdv-legend' },
-            ['new', 'change', 'minor', 'ok', 'pending'].map(s => h('span', { key: s, className: 'st-' + s }, h('i'), t('fs.' + s))),
-            h('span', { className: 'pdv-cnt q' }, 'Q'), h('span', null, t('legend.q')),
-            h('span', { className: 'pdv-cnt a' }, 'A'), h('span', null, t('legend.a')))),
-        h('div', { className: 'pdv-mwrap' },
-          h('table', { className: 'pdv-matrix' },
-            h('thead', null, h('tr', null,
-              h('th', { className: 'corner' }, t('matrix.corner')),
-              shownCaps.map(c => h('th', { key: oid(c) }, h('span', { className: 'cap' }, oname(c)), h('span', { className: 'cnt' }, t('matrix.count', { n: capCount(c) })))))),
-            h('tbody', null, objs.map(o => h('tr', { key: oid(o) },
-              h('td', { className: 'rowh' }, h('span', { className: 'obj' }, oname(o)), osub(o) ? h('small', null, osub(o)) : null, h('span', { className: 'cnt' }, t('matrix.count', { n: objCount(o) }))),
-              shownCaps.map(c => { const fs = cellFeatures(o, c); return h('td', { key: oid(c), className: fs.length ? '' : 'empty' }, fs.map(f => h(FeatureChip, { key: f.id, ctx, f, blk: blockFeatures.has(f.id) }))) })))))),
-        orphan.length ? h('div', { style: { marginTop: 10 } }, orphan.map(f => h(FeatureChip, { key: f.id, ctx, f }))) : null,
-        h('div', { className: 'pdv-hint', style: { marginTop: 8 } }, t('matrix.hint')))
+            [['all', t('filter.all')], ['open', t('fp.open')], ['doing', t('fp.doing')], ['done', t('fp.done')]].map(([v, lb]) =>
+              h('button', { key: v, className: progFilter === v ? 'on' : '', onClick: () => setProgFilter(v) }, lb))),
+          h('button', {
+            type: 'button',
+            className: cx('pdv-btn', (showExtra || extraActiveCount > 0) && 'pri'),
+            onClick: () => setShowExtra(v => !v),
+          }, `${t('feat.filters')}${extraActiveCount ? ` (${extraActiveCount})` : ''} ${showExtra ? '▴' : '▾'}`),
+          showExtra ? h('div', { className: 'pdv-fbar-extra' },
+            h('span', { className: 'lbl' }, t('filter.status')),
+            h('div', { className: 'pdv-seg' },
+              h('button', { className: !statusFilter ? 'on' : '', onClick: () => setStatusFilter(null) }, t('filter.all')),
+              ['new', 'change', 'minor', 'ok', 'pending'].map(s => h('button', { key: s, className: statusFilter === s ? 'on' : '', onClick: () => setStatusFilter(statusFilter === s ? null : s) }, t('fs.' + s)))),
+            h('span', { className: 'sep' }),
+            h('label', { className: 'pdv-check' }, h('input', { type: 'checkbox', checked: blockOnly, onChange: e => setBlockOnly(e.target.checked) }), t('filter.blockOnly')),
+            h('label', { className: 'pdv-check' }, h('input', { type: 'checkbox', checked: reviewOnly, onChange: e => setReviewOnly(e.target.checked) }), t('filter.reviewOnly')),
+            h('span', { className: 'pdv-spacer' }),
+            h('div', { className: 'pdv-legend' },
+              ['new', 'change', 'minor', 'ok', 'pending'].map(s => h('span', { key: s, className: 'st-' + s }, h('i'), t('fs.' + s))),
+              h('span', { className: 'pdv-cnt done' }, '✓ ' + t('fp.done')),
+              h('span', { className: 'pdv-cnt q' }, 'Q'), h('span', null, t('legend.q')),
+              h('span', { className: 'pdv-cnt a' }, 'A'), h('span', null, t('legend.a')))) : null),
+        viewMode === 'list'
+          ? h('div', { className: 'pdv-mwrap', style: { border: 0, background: 'transparent' } },
+            h('div', { className: 'pdv-flist' },
+              shownObjs.map(o => {
+                const list = objFeatures(o)
+                return h('section', { key: oid(o), className: 'pdv-fgroup' },
+                  h('div', { className: 'pdv-fgroup-hd' },
+                    h('span', { className: 'obj' }, oname(o)),
+                    osub(o) ? h('small', null, osub(o)) : null,
+                    h('span', { className: 'cnt' }, t('matrix.count', { n: list.length }))),
+                  h('div', { className: 'pdv-fgrid' },
+                    list.map(f => h(FeatureChip, { key: f.id, ctx, f, blk: blockFeatures.has(f.id), capLabel: capLabelById.get(f.cap) || f.cap }))))
+              }),
+              orphan.length ? h('section', { className: 'pdv-fgroup' },
+                h('div', { className: 'pdv-fgrid' },
+                  orphan.map(f => h(FeatureChip, { key: f.id, ctx, f, blk: blockFeatures.has(f.id), capLabel: capLabelById.get(f.cap) || f.cap })))) : null,
+              !shownObjs.length && !orphan.length ? h('div', { className: 'pdv-hint', style: { padding: 20, textAlign: 'center' } }, t('list.empty')) : null))
+          : h(Fragment, null,
+            h('div', { className: 'pdv-mwrap' },
+              h('table', { className: 'pdv-matrix' },
+                h('thead', null, h('tr', null,
+                  h('th', { className: 'corner' }, t('matrix.corner')),
+                  shownCaps.map(c => h('th', { key: oid(c) }, h('span', { className: 'cap' }, oname(c)), h('span', { className: 'cnt' }, t('matrix.count', { n: capCount(c) })))))),
+                h('tbody', null, shownObjs.map(o => h('tr', { key: oid(o) },
+                  h('td', { className: 'rowh', title: osub(o) || oname(o) }, h('span', { className: 'obj' }, oname(o)), osub(o) ? h('small', null, osub(o)) : null, h('span', { className: 'cnt' }, t('matrix.count', { n: objCount(o) }))),
+                  shownCaps.map(c => { const fs = cellFeatures(o, c); return h('td', { key: oid(c), className: fs.length ? '' : 'empty' }, fs.map(f => h(FeatureChip, { key: f.id, ctx, f, blk: blockFeatures.has(f.id) }))) })))))),
+            orphan.length ? h('div', { style: { marginTop: 10 } }, orphan.map(f => h(FeatureChip, { key: f.id, ctx, f }))) : null),
+        h('div', { className: 'pdv-hint', style: { marginTop: 6 } }, t('matrix.hint')))
     }
 
-    function FeatureChip({ ctx, f, blk }) {
+    function FeatureChip({ ctx, f, blk, capLabel }) {
       const rem = ctx.index.derived.featureRemaining[f.id] ?? { qs: 0, adj: 0 }
+      const fp = featureProgress(ctx.index, f)
       const missing = !ctx.index.data.cards[f.id]
       const review = f.review?.state === 'pending'
+      const detailTip = ctx.t('fp.detail', { ad: fp.adjDone, at: fp.adjTotal, qd: fp.qDone, qt: fp.qTotal })
       return h('div', {
-        className: cx('pdv-chip', 'st-' + f.status, dimClass(ctx, f.id, matchText(ctx, f.id, f.name))),
-        title: `${f.id} ${f.name}`, tabIndex: 0, role: 'button',
+        className: cx('pdv-chip', 'st-' + f.status, fp.state === 'done' && 'is-done', dimClass(ctx, f.id, matchText(ctx, f.id, f.name))),
+        title: `${f.id} ${f.name}（${detailTip}）`, tabIndex: 0, role: 'button',
         onKeyDown: e => { if (e.key === 'Enter') { e.preventDefault(); ctx.openCard(f.id) } else if (e.key === ' ') { e.preventDefault(); ctx.select({ id: f.id }) } },
-        onClick: e => { e.stopPropagation(); ctx.select({ id: f.id }) },
+        onClick: e => { e.stopPropagation(); if (e.detail >= 2) return; ctx.select({ id: f.id }, { delayDrawer: e.detail === 1 }) },
         onDoubleClick: e => { e.stopPropagation(); ctx.openCard(f.id) },
       },
       h('button', { className: 'open', title: ctx.t('drawer.openCard'), onClick: e => { e.stopPropagation(); ctx.openCard(f.id) } }, '›'),
       h('span', { className: 'nm' }, h('span', { className: 'pdv-id' }, f.id), f.name),
       h('span', { className: 'meta' },
+        capLabel ? h('span', { className: 'cap-tag' }, capLabel) : null,
         h('span', { className: 'st' }, ctx.t('fs.' + f.status)),
+        fp.state === 'done' ? h('span', { className: 'pdv-cnt done', title: detailTip }, '✓ ' + ctx.t('fp.done')) : null,
+        fp.state === 'doing' ? h('span', { className: 'pdv-cnt doing', title: detailTip }, '● ' + ctx.t('fp.doing') + (fp.adjTotal ? ` ${fp.adjDone}/${fp.adjTotal}` : '')) : null,
         blk ? h('span', { className: 'pdv-cnt blk' }, ctx.t('stat.block')) : null,
         rem.qs ? h('span', { className: 'pdv-cnt q', title: ctx.t('legend.q') }, `Q ${rem.qs}`) : null,
         rem.adj ? h('span', { className: 'pdv-cnt a', title: ctx.t('legend.a') }, `A ${rem.adj}`) : null,
@@ -1420,7 +2183,7 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
           r.blockedBy && r.blockedBy.length ? h('span', { className: 'pdv-flag blk' }, t('flag.blocked', { ids: r.blockedBy.join('、') })) : null),
         h('td', { className: 'pdv-hint' }, shortDate(r.lastChange)))
       return h(Fragment, null,
-        h('div', { className: 'pdv-bar' },
+        h('div', { className: 'pdv-bar pdv-sticky-bar' },
           ctx.searchInput,
           h('span', { className: 'lbl' }, t('list.type')), h(Seg, { value: type, onChange: setType, options: [['all', t('list.typeAll')], ['issue', t('list.typeIssue')], ['adjustment', t('list.typeAdj')]] }),
           h('span', { className: 'sep' }),
@@ -1446,9 +2209,177 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
       return h('div', { className: 'pdv-seg' }, options.map(([v, label]) => h('button', { key: v, className: value === v ? 'on' : '', onClick: () => onChange(v) }, label)))
     }
 
+    /** 零依赖轻量交互画布：free 模式支持拖拽平移/缩放/适应/全屏；horizontal 模式锁定默认清晰尺寸、仅横向拖动、全屏自动放大。 */
+    function ZoomCanvas({ t, mode = 'free', minHeight = 320, className, onBgClick, children }) {
+      const vpRef = useRef(null)
+      const stageRef = useRef(null)
+      const [tf, setTf] = useState({ scale: 1, x: 0, y: 0 })
+      const scaleRef = useRef(1)
+      scaleRef.current = tf.scale
+      const [full, setFull] = useState(false)
+      const [panning, setPanning] = useState(false)
+      const dragRef = useRef(null)
+      const didDragRef = useRef(false)
+      const isHoriz = mode === 'horizontal'
+      const clamp = s => Math.round(Math.min(2.2, Math.max(0.3, s)) * 100) / 100
+
+      const zoomBy = useCallback((factor) => {
+        const vp = vpRef.current
+        setTf(prev => {
+          const nextScale = clamp(prev.scale * factor)
+          if (!vp) return { ...prev, scale: nextScale }
+          const cx = vp.clientWidth / 2, cy = vp.clientHeight / 2
+          const ratio = nextScale / prev.scale
+          return { scale: nextScale, x: Math.round(cx - (cx - prev.x) * ratio), y: Math.round(cy - (cy - prev.y) * ratio) }
+        })
+      }, [])
+
+      const measureRaw = useCallback(() => {
+        const st = stageRef.current
+        if (!st) return { rawW: 0, rawH: 0 }
+        const content = st.firstElementChild || st
+        const curScale = scaleRef.current || 1
+        let rawW = 0, rawH = 0
+        const isSvg = String(content.tagName || '').toLowerCase() === 'svg'
+        if (isSvg) {
+          rawW = parseFloat(content.style?.width) || content.viewBox?.baseVal?.width || 0
+          rawH = parseFloat(content.style?.height) || content.viewBox?.baseVal?.height || 0
+        } else {
+          rawW = content.scrollWidth || content.offsetWidth || 0
+          rawH = content.scrollHeight || content.offsetHeight || 0
+        }
+        if (!rawW || !rawH) {
+          const rect = content.getBoundingClientRect()
+          rawW = rect.width ? rect.width / curScale : 0
+          rawH = rect.height ? rect.height / curScale : 0
+        }
+        return { rawW, rawH }
+      }, [])
+
+      const fitView = useCallback((maxScale = 1, minScale = 0.3) => {
+        const vp = vpRef.current
+        if (!vp) { setTf({ scale: 1, x: 0, y: 0 }); return }
+        const vw = vp.clientWidth, vh = vp.clientHeight
+        const { rawW, rawH } = measureRaw()
+        if (!vw || !vh || !rawW || !rawH) return
+        const padX = 48, padY = 64
+        const cap = typeof maxScale === 'number' ? maxScale : 1
+        const floor = typeof minScale === 'number' ? minScale : 0.3
+        const s = clamp(Math.max(floor, Math.min(cap, Math.min((vw - padX) / rawW, (vh - padY) / rawH))))
+        const visW = (rawW + padX) * s
+        const visH = (rawH + padY) * s
+        const x = visW > vw ? 12 : Math.round((vw - visW) / 2)
+        const y = Math.round(Math.max(12, (vh - visH) / 2))
+        setTf({ scale: s, x, y })
+      }, [measureRaw])
+
+      const resetView = useCallback(() => { setTf({ scale: 1, x: 0, y: 0 }) }, [])
+
+      useEffect(() => {
+        if (!full) {
+          if (isHoriz) setTf({ scale: 1, x: 0, y: 0 })
+          return undefined
+        }
+        // 横向锁定模式进入全屏后默认清晰显示（至少 100%，小图自动放大至最高 135%），且全屏支持自由缩放平移
+        let rafId
+        if (isHoriz) {
+          rafId = requestAnimationFrame(() => fitView(1.35, 1))
+        }
+        const onKey = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); setFull(false) } }
+        window.addEventListener('keydown', onKey, true)
+        return () => {
+          if (rafId) cancelAnimationFrame(rafId)
+          window.removeEventListener('keydown', onKey, true)
+        }
+      }, [full, isHoriz, fitView])
+
+      useEffect(() => {
+        const vp = vpRef.current
+        if (!vp || (isHoriz && !full)) return undefined
+        const onWheel = ev => {
+          if (!ev.ctrlKey && !ev.metaKey && !full) return
+          ev.preventDefault()
+          const rect = vp.getBoundingClientRect()
+          const mx = ev.clientX - rect.left, my = ev.clientY - rect.top
+          const factor = ev.deltaY < 0 ? 1.12 : 1 / 1.12
+          setTf(prev => {
+            const nextScale = clamp(prev.scale * factor)
+            const ratio = nextScale / prev.scale
+            return { scale: nextScale, x: Math.round(mx - (mx - prev.x) * ratio), y: Math.round(my - (my - prev.y) * ratio) }
+          })
+        }
+        vp.addEventListener('wheel', onWheel, { passive: false })
+        return () => vp.removeEventListener('wheel', onWheel)
+      }, [full, isHoriz])
+
+      const onMouseDown = ev => {
+        if (ev.button !== 0 && ev.button !== 1) return
+        if (ev.target.closest?.('button,input,textarea,select,a,.pdv-zc-bar')) return
+        const vp = vpRef.current
+        const horizOnly = isHoriz && !full
+        dragRef.current = { sx: ev.clientX, sy: ev.clientY, ox: horizOnly ? (vp?.scrollLeft ?? 0) : tf.x, oy: tf.y }
+        didDragRef.current = false
+        const onMove = me => {
+          const d = dragRef.current
+          if (!d) return
+          const dx = me.clientX - d.sx, dy = me.clientY - d.sy
+          if (!didDragRef.current && (horizOnly ? Math.abs(dx) > 4 : Math.hypot(dx, dy) > 4)) {
+            didDragRef.current = true
+            setPanning(true)
+          }
+          if (!didDragRef.current) return
+          if (horizOnly) {
+            if (vp) vp.scrollLeft = Math.max(0, d.ox - dx)
+          } else {
+            setTf(prev => ({ ...prev, x: Math.round(d.ox + dx), y: Math.round(d.oy + dy) }))
+          }
+        }
+        const onUp = () => {
+          dragRef.current = null
+          setPanning(false)
+          window.removeEventListener('mousemove', onMove)
+          window.removeEventListener('mouseup', onUp)
+        }
+        window.addEventListener('mousemove', onMove)
+        window.addEventListener('mouseup', onUp)
+      }
+
+      const onClickCapture = ev => {
+        if (didDragRef.current) { didDragRef.current = false; ev.stopPropagation(); ev.preventDefault() }
+      }
+
+      const lockNormal = isHoriz && !full
+      const panStyle = !lockNormal && (tf.x || tf.y) ? { transform: `translate(${tf.x}px, ${tf.y}px)` } : undefined
+      const zoomStyle = !lockNormal && tf.scale !== 1 ? { zoom: tf.scale } : undefined
+
+      return h(Fragment, null,
+        full ? h('div', { className: 'pdv-zc-backdrop', onClick: () => setFull(false) }) : null,
+        h('div', { className: cx('pdv-zc', isHoriz && 'is-horiz', full && 'is-full', className), style: full || isHoriz ? undefined : { minHeight } },
+          h('div', { className: 'pdv-zc-bar', onClick: e => e.stopPropagation() },
+            (!isHoriz || full) ? h(Fragment, null,
+              h('button', { type: 'button', title: '缩小', onClick: () => zoomBy(1 / 1.18) }, '−'),
+              h('button', { type: 'button', className: 'pct', title: t('zc.reset'), onClick: resetView }, `${Math.round(tf.scale * 100)}%`),
+              h('button', { type: 'button', title: '放大', onClick: () => zoomBy(1.18) }, '+'),
+              h('span', { className: 'sep' }),
+              h('button', { type: 'button', onClick: () => fitView(1) }, t('zc.fit'))) : null,
+            h('button', { type: 'button', onClick: () => setFull(v => !v) }, full ? '✕ ' + t('zc.exitFull') : '⤢ ' + t('zc.full'))),
+          h('div', {
+            ref: vpRef,
+            className: cx('pdv-zc-vp', panning && 'panning'),
+            onMouseDown,
+            onClickCapture,
+            onClick: ev => { if (ev.target === vpRef.current || ev.target === stageRef.current) onBgClick?.() },
+          },
+          h('div', { className: 'pdv-zc-stage', style: panStyle },
+            h('div', { ref: stageRef, className: 'pdv-zc-zoom', style: zoomStyle }, children))),
+          h('div', { className: 'pdv-zc-hint' }, isHoriz ? (full ? t('zc.horizFullHint') : t('zc.horizHint')) : (full ? t('zc.fullHint') : t('zc.hint')))))
+    }
+
     const natural = (a, b) => String(a).localeCompare(String(b), 'zh', { numeric: true })
 
     // ------------------------------------------------------------ 完整卡片
+    const normRel = x => (typeof x === 'string' ? { id: x } : (x && typeof x === 'object' && x.id ? x : null))
+
     function cardModel(card) {
       const stages = arr(card.stages)
       const nodes = new Map()
@@ -1459,7 +2390,10 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
       for (const x of arr(card.adj)) put(x.id, 'adj', x)
       for (const x of arr(card.qs)) put(x.id, 'qs', x)
       for (const x of arr(card.compat)) put(x.id, 'compat', x)
-      for (const x of arr(card.related)) put(x.id, 'related', x)
+      for (const raw of arr(card.related)) {
+        const x = normRel(raw)
+        if (x) put(x.id, 'related', x)
+      }
       // 关联：links + 步骤上的 rules，双向
       const rel = new Map()
       const link = (a, b) => { if (!a || !b || a === b) return; if (!rel.has(a)) rel.set(a, new Set()); if (!rel.has(b)) rel.set(b, new Set()); rel.get(a).add(b); rel.get(b).add(a) }
@@ -1475,37 +2409,74 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
       const { t, index, fid } = ctx
       const f = index.byId.get(fid)?.item
       const card = index.data.cards[fid]
+      const fp = f ? featureProgress(index, f) : null
+      const hasImpl = Boolean(card?.impl || fp?.state === 'done' || fp?.state === 'doing' || fp?.adjs?.some(a => a.progress !== 'todo'))
+      const defaultLayout = (fp?.state === 'done' || Boolean(card?.impl)) ? 'mind' : 'flow'
       const [mode, setMode] = useState('full')
+      const [layout, setLayout] = useState(defaultLayout)
+      const [leadOpen, setLeadOpen] = useState(false)
       const [layers, setLayers] = useState({ steps: true, adj: true, qs: true, compat: true, related: true })
+      useEffect(() => {
+        setLeadOpen(false)
+        const initLay = ctx.cardInit?.fid === fid ? ctx.cardInit.layout : null
+        if (initLay === 'simple') { setMode('simple') }
+        else if (initLay === 'mind' || initLay === 'flow') { setMode('full'); setLayout(initLay) }
+        else { setMode('full'); setLayout(defaultLayout) }
+      }, [fid, defaultLayout, ctx.cardInit?.n])
       if (!f) return h('div', { className: 'pdv-empty' }, fid)
+      const activeLayout = hasImpl ? layout : 'flow'
+      const rem = index.derived.featureRemaining[fid] ?? { qs: 0, adj: 0 }
+      const relatedItems = arr(card?.related).map(normRel).filter(Boolean)
+      const layerCounts = {
+        steps: arr(card?.pre).length + Object.values(card?.steps ?? {}).reduce((s, a) => s + arr(a).length, 0),
+        adj: arr(card?.adj).length,
+        qs: arr(card?.qs).length,
+        compat: arr(card?.compat).length,
+        related: relatedItems.length,
+      }
       const header = h(Fragment, null,
         h('div', { className: 'pdv-crumb' },
           h('button', { className: 'pdv-btn', onClick: ctx.onBack }, '← ' + t('card.back')),
           h('span', { className: 'pdv-hint' }, t('nav.features') + ' › '), h('b', null, `${fid} ${f.name}`),
           h('span', { className: 'pdv-spacer' }),
+          ctx.hasPrd && (f.prdRef || f.prd) ? h('button', { className: 'pdv-btn', onClick: () => ctx.openPrdAt(f.prdRef || f.prd) }, t('prdDoc.locate')) : null,
           h(Seg, { value: mode, onChange: setMode, options: [['full', t('card.full')], ['simple', t('card.simple')]] })),
         h('div', { className: cx('pdv-chead', 'st-' + f.status) },
-          h('div', null, h('span', { className: 'pdv-id' }, fid), h('span', { className: 't' }, card?.title ?? f.name), h('span', { className: cx('pdv-pill', 'st-' + f.status) }, t('fs.' + f.status)),
-            ' ', (index.derived.featureRemaining[fid]?.qs ? h('span', { className: 'pdv-cnt q' }, `Q ${index.derived.featureRemaining[fid].qs}`) : null),
-            ' ', (index.derived.featureRemaining[fid]?.adj ? h('span', { className: 'pdv-cnt a' }, `A ${index.derived.featureRemaining[fid].adj}`) : null)),
-          card?.meta ? h('div', { className: 'meta' }, arr(card.meta).map((m, i) => h('span', { key: i }, Array.isArray(m) ? h(Fragment, null, m[0], ' ', h('b', null, m[1])) : String(m)))) : null,
-          card?.lead ? h('div', { className: 'lead' }, card.lead) : null,
+          h('div', { className: 'top' },
+            h('span', { className: 'pdv-id' }, fid),
+            h('span', { className: 't' }, card?.title ?? f.name),
+            h('span', { className: cx('pdv-pill', 'st-' + f.status) }, t('fs.' + f.status)),
+            fp.state === 'done' ? h('span', { className: 'pdv-cnt done' }, '✓ ' + t('fp.done')) : null,
+            fp.state === 'doing' ? h('span', { className: 'pdv-cnt doing' }, '● ' + t('fp.doing') + (fp.adjTotal ? ` ${fp.adjDone}/${fp.adjTotal}` : '')) : null,
+            rem.qs ? h('span', { className: 'pdv-cnt q' }, `Q ${rem.qs}`) : null,
+            rem.adj ? h('span', { className: 'pdv-cnt a' }, `A ${rem.adj}`) : null,
+            f.review?.state === 'pending' ? h('span', { className: 'pdv-cnt rv' }, '⟳ ' + t('flag.review')) : null),
+          card?.meta ? h('div', { className: 'meta' }, arr(card.meta).map((m, i) => h('span', { key: i }, Array.isArray(m) ? h(Fragment, null, m[0], h('b', null, m[1])) : String(m)))) : null,
+          card?.lead ? h('div', { className: cx('lead', !leadOpen && card.lead.length > 72 && 'clamped'), title: !leadOpen ? t('drawer.expand') : undefined, onClick: () => setLeadOpen(v => !v) }, card.lead) : null,
           card?.banner ? h('div', { className: cx('pdv-banner', dimClass(ctx, card.banner.adj)), onClick: e => { e.stopPropagation(); ctx.select({ id: card.banner.adj }) } }, h('span', { className: 'pdv-id' }, card.banner.adj), ' ', card.banner.text) : null))
       if (mode === 'simple' || !card) {
         return h(Fragment, null, header, !card ? h('div', { className: 'pdv-hint', style: { marginBottom: 8 } }, t('card.missing')) : null, h(SimpleCard, { ctx, f }))
       }
       return h(Fragment, null, header,
         h('div', { className: 'pdv-bar' },
-          ['steps', 'adj', 'qs', 'compat', 'related'].map(k => h('label', { key: k, className: cx('pdv-check', 'L-' + k), style: { color: 'var(--L)', fontWeight: 600 } }, h('input', { type: 'checkbox', checked: layers[k], onChange: e => setLayers({ ...layers, [k]: e.target.checked }) }), t('layer.' + k))),
-          h('span', { className: 'pdv-spacer' }), h('span', { className: 'pdv-hint' }, t('card.lineHint'))),
-        h(FullCard, { ctx, fid, card, layers }))
+          hasImpl ? h(Seg, { value: activeLayout, onChange: v => { ctx.select(null); setLayout(v) }, options: [['mind', t('card.layoutMind')], ['flow', t('card.layoutBoard')]] }) : null,
+          hasImpl && activeLayout === 'flow' ? h('span', { className: 'sep' }) : null,
+          activeLayout === 'flow' ? ['steps', 'adj', 'qs', 'compat', 'related'].map(k => h('label', { key: k, className: cx('pdv-check', 'L-' + k), style: { color: 'var(--L)', fontWeight: 600, opacity: layerCounts[k] ? 1 : 0.45 } },
+            h('input', { type: 'checkbox', checked: layers[k], onChange: e => setLayers({ ...layers, [k]: e.target.checked }) }),
+            t('layer.' + k),
+            layerCounts[k] ? h('span', { className: 'pdv-hint', style: { fontWeight: 400 } }, `(${layerCounts[k]})`) : null)) : null,
+          h('span', { className: 'pdv-spacer' }),
+          h('span', { className: 'pdv-hint' }, activeLayout === 'mind' ? t('card.mindHint') : t('card.flowHint'))),
+        activeLayout === 'mind'
+          ? h(MindMapView, { ctx, fid, f, card })
+          : h(FullCard, { ctx, fid, card, layers }))
     }
 
+    /** 精简去文字的关系流程图：阶段横向推进 + 下方紧凑治理区 + 点击绘制真实 SVG 关系连线。 */
     function FullCard({ ctx, fid, card, layers }) {
       const { t, index } = ctx
       const model = useMemo(() => cardModel(card), [card])
       const { stages } = model
-      const n = stages.length
       const wrapRef = useRef(null)
       const gridRef = useRef(null)
       const [lines, setLines] = useState([])
@@ -1514,9 +2485,11 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
       const relLocal = selLocal ? (model.rel.get(selLocal) ?? new Set()) : new Set()
       const pick = node => ev => {
         ev.stopPropagation()
+        if (!node) return
+        const anchor = anchorOf(ev)
         const globalKinds = { adj: true, qs: true, related: true }
-        if (globalKinds[node.kind] && index.byId.has(node.id)) ctx.select({ id: node.id, cardLocal: node.id })
-        else ctx.select({ local: node, fid })
+        if (globalKinds[node.kind] && index.byId.has(node.id)) ctx.select({ id: node.id, cardLocal: node.id }, { anchor })
+        else ctx.select({ local: node, fid }, { anchor })
       }
       const nodeCls = id => cx('pdv-dimmable', selLocal === id && 'is-sel', relLocal.has(id) && 'is-rel', ctx.recent.has(id) && 'is-recent')
 
@@ -1526,11 +2499,13 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
         setSize({ w: grid.scrollWidth, h: grid.scrollHeight })
         if (!selLocal) { setLines([]); return }
         const base = grid.getBoundingClientRect()
+        const sx = base.width && grid.offsetWidth ? base.width / grid.offsetWidth : 1
+        const sy = base.height && grid.offsetHeight ? base.height / grid.offsetHeight : 1
         const esc = s => String(s).replace(/["\\]/g, '\\$&')
         const find = id => grid.querySelector(`[data-nid="${esc(id)}"]`) ?? grid.querySelector(`[data-nid^="${esc(id)}@"]`)
         const from = find(selLocal)
         if (!from) { setLines([]); return }
-        const box = el => { const r = el.getBoundingClientRect(); return { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height } }
+        const box = el => { const r = el.getBoundingClientRect(); return { x: (r.left - base.left) / sx, y: (r.top - base.top) / sy, w: r.width / sx, h: r.height / sy } }
         const a = box(from)
         const out = []
         for (const id of relLocal) {
@@ -1538,12 +2513,21 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
           if (!el) continue
           const b = box(el)
           const ax = a.x + a.w / 2, ay = a.y + a.h / 2, bx = b.x + b.w / 2, by = b.y + b.h / 2
-          const sx = bx >= ax ? a.x + a.w : a.x, ex = bx >= ax ? b.x : b.x + b.w
-          const sameCol = Math.abs(ax - bx) < Math.min(a.w, b.w) / 2
-          const p = sameCol
-            ? `M${a.x + a.w} ${ay} C${a.x + a.w + 40} ${ay} ${b.x + b.w + 40} ${by} ${b.x + b.w} ${by}`
-            : `M${sx} ${ay} C${(sx + ex) / 2} ${ay} ${(sx + ex) / 2} ${by} ${ex} ${by}`
-          out.push({ id, d: p, end: sameCol ? [b.x + b.w, by] : [ex, by] })
+          const vertGap = Math.abs(by - ay) > Math.max(a.h, b.h) * 0.9
+          let p, end
+          if (vertGap) {
+            const sy = by > ay ? a.y + a.h : a.y
+            const ey = by > ay ? b.y : b.y + b.h
+            const my = (sy + ey) / 2
+            p = `M${ax} ${sy} C${ax} ${my} ${bx} ${my} ${bx} ${ey}`
+            end = [bx, ey]
+          } else {
+            const sx = bx >= ax ? a.x + a.w : a.x, ex = bx >= ax ? b.x : b.x + b.w
+            const mx = (sx + ex) / 2
+            p = `M${sx} ${ay} C${mx} ${ay} ${mx} ${by} ${ex} ${by}`
+            end = [ex, by]
+          }
+          out.push({ id, d: p, end })
         }
         setLines(out)
       }, [selLocal, relLocal.size, layers])
@@ -1556,82 +2540,628 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
         return () => ro.disconnect()
       }, [recompute])
 
-      const cols = `140px repeat(${n}, minmax(230px, 1fr))`
-      const sub = `repeat(${n}, minmax(230px, 1fr))`
-      const spanCol = x => { const s = arr(x.span); const a = Math.max(0, s[0] ?? 0), b = Math.min(n - 1, s[1] ?? a); return `${a + 1} / ${b + 2}` }
       const globalItem = id => index.byId.get(id)?.item
       const rulesById = new Map(arr(card.rules).map(r => [r.id, r]))
+      const relatedList = arr(card.related).map(normRel).filter(Boolean)
 
-      const stepNode = (s) => h('div', { key: s.id, 'data-nid': s.id, className: cx('pdv-node', s.tag && 'tag-' + tagKey(s.tag), nodeCls(s.id)), onClick: pick(model.nodes.get(s.id)) },
+      const stepNode = s => h('div', { key: s.id, 'data-nid': s.id, className: cx('pdv-node', s.tag && 'tag-' + tagKey(s.tag), nodeCls(s.id)), title: s.d || s.t, onClick: pick(model.nodes.get(s.id)) },
         h('div', { className: 'hd' }, h('span', { className: 'pdv-id' }, s.id), h('b', null, s.t), s.tag ? h('span', { className: 'pdv-tagp' }, s.tag) : null),
         s.d ? h('div', { className: 'd' }, s.d) : null,
         arr(s.rules).length ? h('div', { className: 'rules' }, arr(s.rules).map(rid => {
           const r = rulesById.get(rid)
-          return h('span', { key: rid, 'data-nid': rid + '@' + s.id, className: cx('pdv-rule', nodeCls(rid)), title: r?.what ?? '', onClick: pick(model.nodes.get(rid) ?? { id: rid, kind: 'rule', item: r ?? { id: rid } }) },
+          return h('span', { key: rid, 'data-nid': rid + '@' + s.id, className: cx('pdv-rule', nodeCls(rid)), title: r?.what ?? r?.name ?? '', onClick: pick(model.nodes.get(rid) ?? { id: rid, kind: 'rule', item: r ?? { id: rid } }) },
             h('span', { className: 'pdv-id' }, rid), r ? truncate(r.name ?? '', 12) : '')
         })) : null)
-      const preNode = p => h('div', { key: p.id, 'data-nid': p.id, className: cx('pdv-node pre', nodeCls(p.id)), onClick: pick(model.nodes.get(p.id)) },
-        h('div', { className: 'hd' }, h('span', { className: 'pdv-id' }, p.id), h('b', null, p.cond)), p.act ? h('div', { className: 'd' }, '→ ' + p.act) : null)
+
+      const preNode = p => h('div', { key: p.id, 'data-nid': p.id, className: cx('pdv-node pre', nodeCls(p.id)), title: p.act ? `${p.cond}\n→ ${p.act}` : p.cond, onClick: pick(model.nodes.get(p.id)) },
+        h('div', { className: 'hd' }, h('span', { className: 'pdv-id' }, p.id), h('b', null, p.cond)))
 
       const spanEl = (x, kind) => {
         const g = globalItem(x.id)
         const closed = index.closed(x.id)
         const sevCls = kind === 'qs' && g ? 'sev-' + g.sev : kind === 'adj' && g ? 'st-' + (g.status === 'new' ? 'new' : g.status === 'ok' ? 'ok' : 'change') : kind === 'compat' ? 'st-pending' : ''
         const title = kind === 'compat' ? (x.name ?? x.id) : (g?.title ?? x.id)
-        return h('div', { key: x.id, 'data-nid': x.id, className: cx('pdv-span', sevCls, closed && 'closed', nodeCls(x.id), ctx.selId === x.id && 'is-sel', ctx.related.has(x.id) && 'is-rel'), style: { gridColumn: spanCol(x) }, onClick: pick(model.nodes.get(x.id)) },
-          h('div', null, h('span', { className: 'pdv-id' }, x.id), ' ', h('span', { className: 'tt' }, title), ' ',
+        return h('div', { key: x.id, 'data-nid': x.id, className: cx('pdv-span', sevCls, closed && 'closed', nodeCls(x.id), ctx.selId === x.id && 'is-sel', ctx.related.has(x.id) && 'is-rel'), title, onClick: pick(model.nodes.get(x.id)) },
+          h('div', { className: 'row' },
+            h('span', { className: 'pdv-id' }, x.id),
+            h('span', { className: 'tt' }, title),
             g && (kind === 'adj' || kind === 'qs') ? h(Prog, { ctx, kind, progress: g.progress }) : null,
-            g?.review?.state === 'pending' ? h('span', { className: 'pdv-flag', style: { display: 'inline', marginLeft: 6 } }, '⟳') : null),
-          arr(x.ends).length ? h('div', { className: 'ends' }, h('span', null, x.ends[0]), h('span', null, x.ends[1] ?? '')) : null)
+            g?.review?.state === 'pending' ? h('span', { className: 'pdv-flag', style: { display: 'inline' } }, '⟳') : null))
       }
 
-      const layerRow = (key, items, kind) => (layers[key] && items.length ? [
-        h('div', { key: key + '-h', className: cx('lh', 'L-' + key), style: { gridColumn: '1' } }, t('layer.' + key), h('div', { className: 'pdv-hint', style: { fontWeight: 400 } }, items.length)),
-        h('div', { key: key + '-l', className: cx('pdv-layer', 'L-' + key), style: { gridColumn: `2 / ${n + 2}`, gridTemplateColumns: sub } }, items.map(x => spanEl(x, kind))),
-      ] : [])
+      const relChip = r => {
+        const fRef = index.byId.get(r.id)?.item
+        const fp = fRef ? featureProgress(index, fRef) : null
+        const node = model.nodes.get(r.id) ?? { id: r.id, kind: 'related', item: r }
+        return h('span', {
+          key: r.id, 'data-nid': r.id,
+          className: cx('pdv-rel-chip', fRef && 'st-' + fRef.status, fp?.state === 'done' && 'is-done', nodeCls(r.id), ctx.selId === r.id && 'is-sel', ctx.related.has(r.id) && 'is-rel'),
+          title: `${r.id} ${fRef?.name ?? ''}（${t('card.dblOpen')}）`,
+          onClick: pick(node),
+          onDoubleClick: e => { e.stopPropagation(); ctx.openCard(r.id) },
+        },
+        h('span', { className: 'pdv-id' }, r.id),
+        h('span', { className: 'nm' }, fRef?.name ?? r.id),
+        fp?.state === 'done' ? h('span', { className: 'okm', title: t('fp.done') }, '✓') : null)
+      }
 
-      return h('div', { className: 'pdv-cgrid-wrap', ref: wrapRef },
-        h('div', { className: 'pdv-cgrid', ref: gridRef, style: { gridTemplateColumns: cols }, onClick: () => ctx.select(null) },
-          h('div', { className: 'sh corner', style: { gridColumn: '1' } }, h('span', { className: 'pdv-hint' }, t('card.stage'))),
-          stages.map((st, i) => h('div', { key: st.id, className: cx('sh', i === 0 && 'pre'), title: st.desc ?? '' }, h('span', { className: 'no' }, i === 0 ? '·' : i), h('div', null, st.name, st.sub ? h('small', null, st.sub) : null))),
-          layers.steps ? [
-            h('div', { key: 'steps-h', className: 'lh L-steps' }, t('layer.steps')),
-            ...stages.map((st, i) => h('div', { key: 'c' + st.id, className: cx('cell', i === 0 && 'pre') },
-              i === 0 ? arr(card.pre).map(preNode) : arr(card.steps?.[st.id]).map(stepNode))),
-          ] : null,
-          ...layerRow('adj', arr(card.adj), 'adj'),
-          ...layerRow('qs', arr(card.qs), 'qs'),
-          ...layerRow('compat', arr(card.compat), 'compat'),
-          layers.related && arr(card.related).length ? [
-            h('div', { key: 'rel-h', className: 'lh L-related' }, t('layer.related')),
-            h('div', { key: 'rel-l', className: 'pdv-layer L-related', style: { gridColumn: `2 / ${n + 2}`, display: 'flex', flexWrap: 'wrap', padding: '8px' } },
-              arr(card.related).map(r => h('span', { key: r.id, 'data-nid': r.id, className: cx('pdv-mini', 'k-feature', nodeCls(r.id)), onClick: pick(model.nodes.get(r.id)), onDoubleClick: e => { e.stopPropagation(); ctx.openCard(r.id) } },
-                h('span', { className: 'pdv-id' }, r.id), ' ', index.byId.get(r.id)?.item.name ?? ''))),
-          ] : null,
-          h('svg', { className: 'pdv-lines', width: size.w, height: size.h },
-            lines.map(l => h('g', { key: l.id }, h('path', { d: l.d }), h('circle', { cx: l.end[0], cy: l.end[1], r: 3 }))))))
+      const govRows = [
+        layers.adj && arr(card.adj).length ? { key: 'adj', cls: 'L-adj', items: arr(card.adj).map(x => spanEl(x, 'adj')) } : null,
+        layers.qs && arr(card.qs).length ? { key: 'qs', cls: 'L-qs', items: arr(card.qs).map(x => spanEl(x, 'qs')) } : null,
+        layers.compat && arr(card.compat).length ? { key: 'compat', cls: 'L-compat', items: arr(card.compat).map(x => spanEl(x, 'compat')) } : null,
+        layers.related && relatedList.length ? { key: 'related', cls: 'L-steps', items: relatedList.map(relChip) } : null,
+      ].filter(Boolean)
+
+      return h('div', { className: 'pdv-cgrid-wrap is-canvas', ref: wrapRef },
+        h(ZoomCanvas, { t, mode: 'horizontal', onBgClick: () => ctx.select(null) },
+          h('div', { className: 'pdv-cgrid pdv-rflow', ref: gridRef, onClick: () => ctx.select(null) },
+            layers.steps ? h('div', { className: 'pdv-rflow-stages' }, stages.map((st, i) => h(Fragment, { key: st.id },
+              i > 0 ? h('div', { className: 'pdv-rflow-sep' }, '→') : null,
+              h('div', { className: cx('pdv-rflow-col', i === 0 && 'pre') },
+                h('div', { className: cx('sh', i === 0 && 'pre'), title: st.desc ?? st.name },
+                  h('span', { className: 'no' }, i === 0 ? '·' : i),
+                  h('span', { className: 'st-ttl' }, st.name)),
+                h('div', { className: 'pdv-rflow-body' },
+                  i === 0
+                    ? (arr(card.pre).length ? arr(card.pre).map(preNode) : h('div', { className: 'pdv-hint' }, '—'))
+                    : (arr(card.steps?.[st.id]).length ? arr(card.steps?.[st.id]).map(stepNode) : h('div', { className: 'pdv-hint' }, '—'))))))) : null,
+            govRows.length ? h('div', { className: 'pdv-rflow-lanes' }, govRows.map(gr => h('div', { key: gr.key, className: cx('pdv-rflow-row', gr.cls) },
+              h('div', { className: 'pdv-rflow-rlbl' }, t('layer.' + gr.key), h('span', { className: 'n' }, `(${gr.items.length})`)),
+              h('div', { className: 'pdv-rflow-items' }, gr.items)))) : null,
+            h('svg', { className: 'pdv-lines', width: size.w, height: size.h },
+              lines.map(l => h('g', { key: l.id }, h('path', { className: 'halo', d: l.d }), h('path', { className: 'main', d: l.d }), h('circle', { cx: l.end[0], cy: l.end[1], r: 3.5 })))))))
     }
+
+    /** 按文件路径粗分架构层级，方便代码改动一览。 */
+    function classifyCodeLayer(filePath) {
+      const p = String(filePath || '').replace(/\\/g, '/').toLowerCase()
+      if (p.includes('/controller/') || p.endsWith('controller.java')) return 'Controller'
+      if (p.includes('/service/') || p.endsWith('service.java') || p.endsWith('serviceimpl.java')) return 'Service'
+      if (p.includes('/model/value/') || p.endsWith('value.java') || p.endsWith('dto.java') || p.endsWith('vo.java')) return 'DTO/Value'
+      if (p.includes('/model/') || p.endsWith('entity.java') || p.endsWith('model.java')) return 'Model'
+      if (p.includes('/constant/') || p.includes('/enum') || p.endsWith('constant.java')) return 'Constant'
+      if (p.endsWith('.xml') || p.endsWith('.sql')) return 'SQL/XML'
+      if (p.endsWith('.vue') || p.endsWith('.ts') || p.endsWith('.tsx') || p.endsWith('.js') || p.endsWith('.jsx')) return '前端/脚本'
+      return '其他'
+    }
+
+    /** 轻量高亮文本中的接口路径与大写表/枚举常量。 */
+    function renderCodeAwareText(text) {
+      const s = String(text || '')
+      const re = /((?:GET|POST|PUT|DELETE)\s+\/[A-Za-z0-9_/{}.-]+|[A-Z][A-Z0-9_]{4,}|[A-Za-z0-9_]+\.[A-Z][A-Z0-9_]+)/g
+      const out = []
+      let last = 0, m, k = 0
+      while ((m = re.exec(s))) {
+        if (m.index > last) out.push(s.slice(last, m.index))
+        out.push(h('code', { key: k++, className: 'pdv-code-tok' }, m[0]))
+        last = m.index + m[0].length
+      }
+      if (last < s.length) out.push(s.slice(last))
+      return out.length ? out : s
+    }
+
+    /** 构造「新完整大逻辑 + 变更影响雷达」交互式思维脑图数据树。 */
+    function buildMindTree({ t, index, f, card, scope }) {
+      const fp = featureProgress(index, f)
+      const d = index.derived
+      const impl = card?.impl && typeof card.impl === 'object' ? card.impl : null
+      const adjs = fp.adjs
+
+      // 1. 构造「新完整大逻辑」分支：优先用 card.impl.logicTree，否则从 methods / f.now 精简自动合成
+      const normLogicNode = (n, fallbackId) => {
+        if (typeof n === 'string') {
+          const s = n.trim()
+          return { id: fallbackId, label: truncate(s, 28) || fallbackId, tone: 'accent', kind: 'mind', detail: s, children: [] }
+        }
+        const obj = n && typeof n === 'object' ? n : {}
+        const detail = obj.detail || obj.logic || obj.desc || obj.text || ''
+        return {
+          id: obj.id || fallbackId,
+          label: obj.label || obj.title || obj.name || (detail ? truncate(detail, 28) : fallbackId),
+          tag: obj.tag,
+          tone: obj.tone || 'accent',
+          kind: 'mind',
+          detail,
+          symbol: obj.symbol,
+          file: obj.file,
+          lines: obj.lines,
+          target: obj.target,
+          children: arr(obj.children).map((c, idx) => normLogicNode(c, `${obj.id || fallbackId}-${idx + 1}`)),
+        }
+      }
+
+      let logicChildren = []
+      if (arr(impl?.logicTree).length) {
+        logicChildren = arr(impl.logicTree).map((n, i) => normLogicNode(n, `L${i + 1}`))
+      } else if (arr(impl?.methods).length) {
+        logicChildren = arr(impl.methods).map((m, i) => {
+          const steps = Array.isArray(m.logic) ? m.logic : String(m.logic || '').split(/[；\n]+/).map(x => x.trim()).filter(Boolean)
+          return {
+            id: `M${i + 1}`,
+            label: m.symbol || m.file?.split(/[\\/]/).pop() || `方法 ${i + 1}`,
+            tag: m.action === 'new' ? t('card.actionNew') : m.action === 'change' ? t('card.actionChange') : undefined,
+            tone: 'accent',
+            kind: 'mind',
+            symbol: m.symbol,
+            file: m.file,
+            lines: m.lines,
+            detail: steps.join('\n'),
+            children: steps.slice(0, 5).map((st, j) => ({ id: `M${i + 1}-${j + 1}`, label: truncate(st, 26), tone: 'ok', kind: 'mind', detail: st, symbol: m.symbol, file: m.file, lines: m.lines, children: [] })),
+          }
+        })
+      } else {
+        const rawText = impl?.summary || f.now || adjs.find(a => a.now)?.now || ''
+        const segs = rawText.split(/[；。\n]+/).map(s => s.trim()).filter(Boolean)
+        logicChildren = segs.slice(0, 6).map((s, i) => ({
+          id: `LN${i + 1}`,
+          label: truncate(s.replace(/^已完成[^：:]+[：:]/, ''), 26),
+          tone: i === 0 ? 'accent' : 'ok',
+          kind: 'mind',
+          detail: s,
+          children: [],
+        }))
+      }
+
+      // 2. 构造「变更影响雷达」分支：显式影响（兼容对象与字符串数组）+ 模块/对象 + 共用规则 + 兼容红线 + 牵连上下游功能
+      const normImpactNode = (im, i) => {
+        const fallbackId = `IM${i + 1}`
+        if (typeof im === 'string') {
+          const raw = im.trim()
+          const m = raw.match(/^([^：:]{1,14})[：:]\s*(.+)$/)
+          const prefix = m ? m[1].trim() : ''
+          const body = m ? m[2].trim() : raw
+          const hitTarget = prefix && index.byId.has(prefix) ? prefix : undefined
+          const highRisk = /高风险|破坏|拦截|必改|失败|严禁|阻塞|封堵/.test(raw)
+          return {
+            id: fallbackId,
+            label: truncate(body, 28) || `影响 ${i + 1}`,
+            tag: prefix || undefined,
+            tone: highRisk ? 'err' : 'warn',
+            kind: 'mind',
+            detail: raw,
+            target: hitTarget,
+            children: [],
+          }
+        }
+        const obj = im && typeof im === 'object' ? im : {}
+        const detail = obj.detail || obj.desc || obj.text || obj.summary || ''
+        return {
+          id: obj.id || fallbackId,
+          label: obj.label || obj.title || obj.name || (detail ? truncate(detail, 28) : `影响 ${i + 1}`),
+          tag: obj.scope || (obj.level === 'high' ? '高影响' : undefined),
+          tone: obj.level === 'high' ? 'err' : obj.level === 'mid' ? 'warn' : 'accent',
+          kind: 'mind',
+          detail,
+          file: obj.file,
+          lines: obj.lines,
+          target: obj.target,
+          children: [],
+        }
+      }
+      const impactChildren = []
+      if (arr(impl?.impacts).length) {
+        impactChildren.push({
+          id: 'imp-core',
+          label: t('card.mmImpCore'),
+          tag: String(impl.impacts.length),
+          tone: 'err',
+          kind: 'group',
+          children: arr(impl.impacts).map(normImpactNode),
+        })
+      }
+
+      const modIds = arr(d.featureMods?.[f.id])
+      const objIds = d.featureObjects?.[f.id]
+        ? arr(d.featureObjects[f.id])
+        : arr(index.data.objects).filter(o => arr(o.features).includes(f.id)).map(o => o.id)
+      const modObjNodes = [
+        ...modIds.map(id => {
+          const it = index.byId.get(id)?.item
+          return { id: `mo-${id}`, entityId: id, label: `${id} ${truncate(it?.name ?? id, 18)}`, tag: it?.need ? t('need.' + it.need) : '模块', tone: it?.need === 'new' || it?.need === 'change' ? 'warn' : 'idle', children: [] }
+        }),
+        ...objIds.map(id => {
+          const it = index.byId.get(id)?.item
+          return { id: `ob-${id}`, entityId: id, label: `${id} ${truncate(it?.name ?? id, 18)}`, tag: '对象', tone: 'ok', children: [] }
+        }),
+      ]
+      if (modObjNodes.length) {
+        impactChildren.push({ id: 'imp-mo', label: t('card.mmImpMod'), tag: String(modObjNodes.length), tone: 'warn', kind: 'group', children: modObjNodes })
+      }
+
+      const ruleIds = Object.keys(d.featureRules?.[f.id] ?? {})
+      if (ruleIds.length) {
+        impactChildren.push({
+          id: 'imp-rule',
+          label: t('card.mmImpRule'),
+          tag: String(ruleIds.length),
+          tone: 'violet',
+          kind: 'group',
+          children: ruleIds.map(id => {
+            const g = index.byId.get(id)?.item
+            const otherCnt = Math.max(0, Object.keys(g?.uses ?? {}).length - 1)
+            return { id: `rl-${id}`, entityId: id, label: `${id} ${truncate(g?.name ?? id, 20)}`, tag: otherCnt ? `波及${otherCnt}项` : undefined, tone: 'violet', children: [] }
+          }),
+        })
+      }
+
+      const compatItems = arr(card?.compat)
+      if (compatItems.length) {
+        impactChildren.push({
+          id: 'imp-compat',
+          label: t('card.mmImpCompat'),
+          tag: String(compatItems.length),
+          tone: 'err',
+          kind: 'group',
+          children: compatItems.map(c => ({ id: `cp-${c.id}`, compatItem: c, label: `${c.id} ${truncate(c.name ?? c.id, 22)}`, tone: 'err', children: [] })),
+        })
+      }
+
+      const relIds = [...new Set([...arr(f.rel), ...arr(card?.related).map(r => normRel(r)?.id).filter(Boolean)])]
+      if (relIds.length) {
+        impactChildren.push({
+          id: 'imp-feat',
+          label: t('card.mmImpFeat'),
+          tag: String(relIds.length),
+          tone: 'accent',
+          kind: 'group',
+          children: relIds.map(id => {
+            const rf = index.byId.get(id)?.item
+            const rfp = rf ? featureProgress(index, rf) : null
+            return { id: `rf-${id}`, entityId: id, isFeature: true, label: `${id} ${truncate(rf?.name ?? id, 20)}`, tag: rfp?.state === 'done' ? '✓ 已完成' : undefined, tone: rfp?.state === 'done' ? 'ok' : 'accent', children: [] }
+          }),
+        })
+      }
+
+      const wings = []
+      if ((scope === 'all' || scope === 'logic') && logicChildren.length) {
+        wings.push({ id: 'wing-logic', label: t('card.mmWingLogic'), tag: String(logicChildren.length), tone: 'accent', isWing: true, children: logicChildren })
+      }
+      if ((scope === 'all' || scope === 'impact') && impactChildren.length) {
+        wings.push({ id: 'wing-impact', label: t('card.mmWingImpact'), tag: String(impactChildren.length), tone: 'warn', isWing: true, children: impactChildren })
+      }
+      return {
+        id: 'root-' + f.id,
+        label: `${f.id} ${card?.title ?? f.name}`,
+        sub: fp.state === 'done' ? '✓ ' + t('fp.done') : fp.state === 'doing' ? '● ' + t('fp.doing') : '',
+        tone: fp.state === 'done' ? 'ok' : 'accent',
+        isRoot: true,
+        entityId: f.id,
+        children: wings,
+      }
+    }
+
+    /** 交互式思维脑图：SVG 贝塞尔曲线连接 + 分支折叠 + 路径高亮 + 点击右抽屉看方法逻辑/代码/影响。 */
+    function MindMapView({ ctx, fid, f, card }) {
+      const { t, index } = ctx
+      const fp = featureProgress(index, f)
+      const impl = card?.impl && typeof card.impl === 'object' ? card.impl : null
+      const adjs = fp.adjs
+      const [scope, setScope] = useState('all')
+      const [collapsed, setCollapsed] = useState(() => new Set())
+      const [activeMmId, setActiveMmId] = useState(null)
+      const canvasRef = useRef(null)
+      const [edges, setEdges] = useState([])
+      const [svgSize, setSvgSize] = useState({ w: 0, h: 0 })
+
+      useEffect(() => { setCollapsed(new Set()); setActiveMmId(null); setScope('all') }, [fid])
+      const tree = useMemo(() => buildMindTree({ t, index, f, card, scope }), [t, index, f, card, scope])
+
+      // 收集祖先与后代集合，点击节点时高亮整条因果/影响链路
+      const { parentOf, descOf } = useMemo(() => {
+        const pMap = new Map(), dMap = new Map()
+        const walk = (node, parentId) => {
+          if (parentId) pMap.set(node.id, parentId)
+          const set = new Set([node.id])
+          for (const ch of arr(node.children)) {
+            walk(ch, node.id)
+            for (const x of dMap.get(ch.id) ?? []) set.add(x)
+          }
+          dMap.set(node.id, set)
+        }
+        walk(tree, null)
+        return { parentOf: pMap, descOf: dMap }
+      }, [tree])
+
+      const activePath = useMemo(() => {
+        if (!activeMmId) return null
+        const set = new Set(descOf.get(activeMmId) ?? [])
+        let cur = activeMmId
+        while (cur) { set.add(cur); cur = parentOf.get(cur) }
+        return set
+      }, [activeMmId, parentOf, descOf])
+
+      const toneColor = tone => ({
+        accent: 'var(--pdv-accent)',
+        ok: 'var(--pdv-ok)',
+        warn: 'var(--pdv-warn)',
+        err: 'var(--pdv-err)',
+        violet: 'var(--pdv-violet)',
+        idle: 'var(--pdv-fg3)',
+      }[tone] ?? 'var(--pdv-accent)')
+
+      const recompute = useCallback(() => {
+        const boxEl = canvasRef.current
+        if (!boxEl) return
+        setSvgSize({ w: boxEl.scrollWidth, h: boxEl.scrollHeight })
+        const base = boxEl.getBoundingClientRect()
+        const scaleX = base.width && boxEl.offsetWidth ? base.width / boxEl.offsetWidth : 1
+        const scaleY = base.height && boxEl.offsetHeight ? base.height / boxEl.offsetHeight : 1
+        const pairs = []
+        const walk = node => {
+          if (collapsed.has(node.id)) return
+          for (const ch of arr(node.children)) {
+            pairs.push([node.id, ch.id, ch.tone || node.tone || 'accent'])
+            walk(ch)
+          }
+        }
+        walk(tree)
+        const esc = s => String(s).replace(/["\\]/g, '\\$&')
+        const out = []
+        for (const [pid, cid, tone] of pairs) {
+          const pe = boxEl.querySelector(`[data-mm-id="${esc(pid)}"]`)
+          const ce = boxEl.querySelector(`[data-mm-id="${esc(cid)}"]`)
+          if (!pe || !ce) continue
+          const pr = pe.getBoundingClientRect(), cr = ce.getBoundingClientRect()
+          const sx = (pr.right - base.left) / scaleX, sy = (pr.top + pr.height / 2 - base.top) / scaleY
+          const ex = (cr.left - base.left) / scaleX, ey = (cr.top + cr.height / 2 - base.top) / scaleY
+          const mx = sx + (ex - sx) * 0.52
+          out.push({ key: `${pid}->${cid}`, pid, cid, tone, d: `M${sx} ${sy} C${mx} ${sy} ${mx} ${ey} ${ex} ${ey}` })
+        }
+        setEdges(out)
+      }, [tree, collapsed])
+
+      useLayoutEffect(() => { recompute() }, [recompute])
+      useEffect(() => {
+        const el = canvasRef.current
+        if (!el || typeof ResizeObserver === 'undefined') return undefined
+        const ro = new ResizeObserver(() => recompute())
+        ro.observe(el)
+        return () => ro.disconnect()
+      }, [recompute])
+
+      const toggleFold = (id, ev) => {
+        ev.stopPropagation()
+        setCollapsed(prev => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n })
+      }
+      const collapseLevel2 = () => {
+        const next = new Set()
+        for (const w of arr(tree.children)) for (const c of arr(w.children)) if (arr(c.children).length) next.add(c.id)
+        setCollapsed(next)
+      }
+
+      const onNodeClick = (node, ev) => {
+        ev.stopPropagation()
+        if (node.kind === 'group' && arr(node.children).length) { toggleFold(node.id, ev); return }
+        const anchor = anchorOf(ev)
+        setActiveMmId(cur => (cur === node.id ? null : node.id))
+        if (node.compatItem) { ctx.select({ local: { id: node.compatItem.id, kind: 'compat', item: node.compatItem }, fid }, { anchor }); return }
+        if (node.entityId && index.byId.has(node.entityId)) { ctx.select({ id: node.entityId }, { anchor }); return }
+        if (node.kind === 'mind') { ctx.select({ local: { id: node.id, kind: 'mind', item: node }, fid }, { anchor }); return }
+      }
+
+      const renderBranch = node => {
+        const kids = arr(node.children)
+        const isFolded = collapsed.has(node.id)
+        const on = activePath ? activePath.has(node.id) : false
+        const dim = activePath ? !on : false
+        return h('div', { key: node.id, className: 'pdv-mm-branch' },
+          h('div', {
+            'data-mm-id': node.id,
+            className: cx('pdv-mm-node', 'pdv-mm-t-' + (node.tone || 'accent'), node.isRoot && 'root', node.isWing && 'wing', !kids.length && !node.isRoot && 'leaf', on && 'is-on', dim && 'is-dim'),
+            title: node.detail || node.label,
+            onClick: ev => onNodeClick(node, ev),
+            onDoubleClick: node.isFeature ? ev => { ev.stopPropagation(); ctx.openCard(node.entityId) } : undefined,
+          },
+          node.isRoot ? h(Fragment, null,
+            h('span', { className: 'lbl' }, node.label),
+            node.sub ? h('span', { className: 'sub' }, node.sub) : null) : h(Fragment, null,
+            node.tag ? h('span', { className: 'tag' }, node.tag) : null,
+            h('span', { className: 'lbl' }, node.label),
+            kids.length ? h('button', { type: 'button', className: 'fold', onClick: ev => toggleFold(node.id, ev) }, isFolded ? `+${kids.length}` : '−') : null)),
+          kids.length && !isFolded ? h('div', { className: 'pdv-mm-children' }, kids.map(renderBranch)) : null)
+      }
+
+      // 合并已开发功能的改动文件与执行轨迹（收束在底部折叠栏，不挤占画布）
+      const mergedFiles = useMemo(() => {
+        const seen = new Set(), byPath = new Map(), list = []
+        const add = x => {
+          const rawPath = x?.path || x?.file
+          if (!rawPath) return
+          const norm = String(rawPath).replace(/\\/g, '/')
+          const lines = String(x.lines ?? '').trim()
+          const key = `${norm}|${lines}`
+          if (seen.has(key)) return
+          // 同文件已有带行号的条目时，跳过无行号的重复项；反之若先收集到无行号项则就地补齐行号
+          const prev = byPath.get(norm)
+          if (prev && !lines) return
+          if (prev && !prev.lines && lines) {
+            prev.lines = lines
+            if (!prev.symbol && x.symbol) prev.symbol = x.symbol
+            seen.add(key)
+            return
+          }
+          seen.add(key)
+          const item = { path: norm, lines, symbol: x.symbol }
+          if (!prev) byPath.set(norm, item)
+          list.push(item)
+        }
+        const walkTree = nodes => {
+          for (const n of arr(nodes)) {
+            if (!n || typeof n !== 'object') continue
+            add(n)
+            if (arr(n.children).length) walkTree(n.children)
+          }
+        }
+        arr(impl?.files).forEach(add)
+        walkTree(impl?.logicTree)
+        arr(impl?.impacts).forEach(im => { if (im && typeof im === 'object') add(im) })
+        arr(f.evidence).forEach(add)
+        adjs.forEach(a => arr(a.evidence).forEach(add))
+        return list
+      }, [impl, f.evidence, adjs])
+
+      const traces = useMemo(() => {
+        const out = []
+        for (const a of adjs) {
+          for (const hItem of arr(a.history)) {
+            if (hItem.op === 'progress' || hItem.op === 'update' || hItem.op === 'review') out.push({ id: a.id, ...hItem })
+          }
+        }
+        return out.sort((a, b) => String(b.at ?? '').localeCompare(String(a.at ?? ''))).slice(0, 6)
+      }, [adjs])
+
+      const layerOrder = ['Controller', 'Service', 'Model', 'DTO/Value', 'Constant', 'SQL/XML', '前端/脚本', '其他']
+      const byLayer = new Map()
+      for (const fl of mergedFiles) {
+        const ly = classifyCodeLayer(fl.path)
+        if (!byLayer.has(ly)) byLayer.set(ly, [])
+        byLayer.get(ly).push(fl)
+      }
+      const orderedLayers = layerOrder.filter(l => byLayer.has(l))
+
+      return h('div', { className: 'pdv-mm-wrap' },
+        impl?.summary ? h('div', { className: 'pdv-mm-summary' }, h('span', { className: 'tag' }, '✓ 方案结论'), h('span', null, renderCodeAwareText(impl.summary))) : null,
+        h('div', { className: 'pdv-mm-bar' },
+          h(Seg, { value: scope, onChange: setScope, options: [['all', t('card.mmAll')], ['logic', t('card.mmLogic')], ['impact', t('card.mmImpact')]] }),
+          h('button', { type: 'button', className: 'pdv-btn', onClick: () => setCollapsed(new Set()) }, t('card.mmExpand')),
+          h('button', { type: 'button', className: 'pdv-btn', onClick: collapseLevel2 }, t('card.mmCollapse')),
+          h('span', { className: 'pdv-spacer' }),
+          h('span', { className: 'pdv-hint' }, `${mergedFiles.length} 个代码文件 · ${traces.length} 条执行记录`)),
+        h(ZoomCanvas, { t, minHeight: 380, onBgClick: () => { setActiveMmId(null); ctx.select(null) } },
+          h('div', { className: 'pdv-mm-canvas', ref: canvasRef, onClick: () => { setActiveMmId(null); ctx.select(null) } },
+            h('svg', { className: 'pdv-mm-svg', width: svgSize.w, height: svgSize.h },
+              edges.map(ed => {
+                const isOn = activePath ? (activePath.has(ed.pid) && activePath.has(ed.cid)) : false
+                const isDim = activePath ? !isOn : false
+                return h('path', { key: ed.key, d: ed.d, stroke: toneColor(ed.tone), className: cx(isOn && 'is-on', isDim && 'is-dim') })
+              })),
+            renderBranch(tree))),
+        h('div', { className: 'pdv-mm-foot' },
+          impl?.verify ? h('div', { className: 'pdv-mm-verify' },
+            Array.isArray(impl.verify)
+              ? h(Fragment, null,
+                h('div', null, '✓ ' + t('card.implVerify') + '：'),
+                h('ul', { className: 'pdv-mm-vlist' }, impl.verify.filter(Boolean).map((v, idx) => h('li', { key: idx }, renderCodeAwareText(v)))))
+              : h(Fragment, null, '✓ ' + t('card.implVerify') + '：', renderCodeAwareText(impl.verify))) : null,
+          orderedLayers.length ? h('details', { className: 'pdv-fold' },
+            h('summary', null, `${t('card.implFiles')}（${mergedFiles.length}）`),
+            h('div', { className: 'pdv-layer-files' }, orderedLayers.map(ly => h('div', { key: ly, className: 'pdv-layer-file-grp' },
+              h('span', { className: 'pdv-layer-tag' }, ly),
+              h('div', { className: 'pdv-layer-pills' }, byLayer.get(ly).map((fl, i) => {
+                const fname = fl.path.split('/').pop() || fl.path
+                const clickable = Boolean(ctx.openFile)
+                return h(clickable ? 'button' : 'span', {
+                  key: fl.path + i, type: clickable ? 'button' : undefined,
+                  className: cx('pdv-file-pill', clickable && 'clickable'),
+                  style: { width: 'auto', margin: 0 },
+                  title: `${fl.path}${fl.lines ? ':' + fl.lines : ''}`,
+                  onClick: clickable ? e => { e.stopPropagation(); ctx.openFile(fl.path, fl.lines) } : undefined,
+                }, h('span', { className: 'fn' }, fname), fl.lines ? h('span', { className: 'ln' }, 'L' + fl.lines) : null)
+              })))))) : null,
+          traces.length ? h('details', { className: 'pdv-fold' },
+            h('summary', null, `${t('card.implTrace')}（${traces.length}）`),
+            h('ul', { className: 'pdv-impl-trace' }, traces.map((tr, i) => h('li', { key: i },
+              h('span', { className: 'dt' }, String(tr.at ?? '').slice(5, 16).replace('T', ' ')),
+              h('span', { className: 'op' }, tr.op === 'progress' ? `${tr.id} ${t('p.' + tr.from)}→${t('p.' + tr.to)}` : `${tr.id} ${tr.op}`),
+              h('span', null, tr.reason ?? tr.note ?? ''))))) : null))
+    }
+
     const i0 = x => x
     const tagKey = tag => ({ 沿用: 'keep', 调整: 'adjust', 缺口: 'gap', 需改: 'need' }[tag] ?? 'keep')
 
     function SimpleCard({ ctx, f }) {
       const { t, index } = ctx
       const d = index.derived
-      const box = (title, body, c) => h('div', { className: 'pdv-box', style: c ? { '--c': c } : undefined }, h('h4', null, title), body)
-      const list = ids => (arr(ids).length ? h('div', null, arr(ids).map(id => h(Mini, { key: id, ctx, id, onDouble: index.byId.get(id)?.kind === 'feature' ? ctx.openCard : undefined }))) : h('span', { className: 'pdv-hint' }, '—'))
+      const card = index.data.cards?.[f.id]
+      const fp = featureProgress(index, f)
+      const hasImpl = Boolean(card?.impl || fp.state === 'done' || fp.state === 'doing' || fp.adjs.some(a => a.progress !== 'todo'))
+      const box = (title, body, c, empty, count, extra) => h('div', { className: cx('pdv-box', empty && 'empty-box'), style: c ? { '--c': c } : undefined },
+        h('h4', null, h('span', null, title), count ? h('span', { className: 'cnt' }, count) : null, extra ? h('span', { className: 'extra' }, extra) : null), body)
+      const proseBox = (title, text, c, extra) => {
+        const s = String(text || '').trim()
+        const segs = s.length > 85 && !s.includes('\n') ? s.split(/；+/).map(x => x.trim()).filter(Boolean) : null
+        const body = !s
+          ? h('span', { className: 'pdv-hint' }, '—')
+          : segs && segs.length > 1
+            ? h('ul', { className: 'pdv-prose-list' }, segs.map((x, i) => h('li', { key: i }, renderCodeAwareText(x))))
+            : h('p', null, renderCodeAwareText(s))
+        return box(title, body, c, !s, 0, extra)
+      }
+      const richList = (ids, kind) => {
+        const items = arr(ids)
+        if (!items.length) return h('span', { className: 'pdv-hint' }, '—')
+        return h('div', null, items.map(id => {
+          const entry = index.byId.get(id)
+          const item = entry?.item
+          const closed = index.closed(id)
+          const c = kind === 'qs' ? 'var(--pdv-err)' : kind === 'adj' ? 'var(--pdv-warn)' : kind === 'rule' ? 'var(--pdv-violet)' : 'var(--pdv-fg2)'
+          return h('div', {
+            key: id,
+            className: cx('pdv-sitem', closed && 'closed', dimClass(ctx, id)),
+            style: { '--c': c },
+            onClick: e => { e.stopPropagation(); ctx.select({ id }) },
+          },
+          h('span', { className: 'pdv-id' }, id),
+          h('span', { className: 'sttl' }, item?.title ?? item?.name ?? id),
+          item && (kind === 'qs' || kind === 'adj') ? h(Prog, { ctx, kind: kind === 'qs' ? 'issue' : 'adjustment', progress: item.progress }) : null)
+        }))
+      }
+      const modList = ids => (arr(ids).length ? h('div', null, arr(ids).map(id => h(Mini, { key: id, ctx, id }))) : h('span', { className: 'pdv-hint' }, '—'))
+      const relIds = [...new Set([...arr(f.rel), ...arr(card?.related).map(r => normRel(r)?.id).filter(Boolean)])]
+      const relBody = relIds.length
+        ? h('div', { className: 'pdv-rel-list' }, relIds.map(id => {
+          const rf = index.byId.get(id)?.item
+          const rfp = rf ? featureProgress(index, rf) : null
+          return h('span', {
+            key: id,
+            className: cx('pdv-rel-chip', rf && 'st-' + rf.status, rfp?.state === 'done' && 'is-done', dimClass(ctx, id)),
+            title: `${id} ${rf?.name ?? ''}（${t('card.dblOpen')}）`,
+            onClick: e => { e.stopPropagation(); ctx.select({ id }) },
+            onDoubleClick: e => { e.stopPropagation(); ctx.openCard(id) },
+          }, h('span', { className: 'pdv-id' }, id), h('span', { className: 'nm' }, rf?.name ?? id), rfp?.state === 'done' ? h('span', { className: 'okm' }, '✓') : null)
+        }))
+        : h('span', { className: 'pdv-hint' }, '—')
+      const seenEv = new Set()
+      const evItems = []
+      const pushEv = x => {
+        const rawPath = x?.path || x?.file
+        if (!rawPath) return
+        const norm = String(rawPath).replace(/\\/g, '/')
+        const k = `${norm}|${x.lines ?? ''}`
+        if (seenEv.has(k)) return
+        seenEv.add(k)
+        evItems.push({ ...x, path: norm })
+      }
+      arr(card?.impl?.files).forEach(pushEv)
+      arr(f.evidence).forEach(pushEv)
+      if (hasImpl) arr(d.featureAdj[f.id]).forEach(aid => arr(index.byId.get(aid)?.item?.evidence).forEach(pushEv))
+      const codeBody = evItems.length
+        ? h('div', null, evItems.map((x, i) => {
+          const segs = x.path.split('/')
+          const fname = segs.pop() || x.path
+          const dir = segs.length > 2 ? '…/' + segs.slice(-2).join('/') : segs.join('/')
+          const clickable = Boolean(ctx.openFile)
+          return h(clickable ? 'button' : 'div', {
+            key: x.path + i, type: clickable ? 'button' : undefined,
+            className: cx('pdv-file-pill', clickable && 'clickable'),
+            title: `${x.path}${x.lines ? ':' + x.lines : ''}`,
+            onClick: clickable ? () => ctx.openFile(x.path, x.lines) : undefined,
+          }, h('span', { className: 'fn' }, fname), x.lines ? h('span', { className: 'ln' }, 'L' + x.lines) : null, dir ? h('span', { className: 'dir' }, dir) : null)
+        }))
+        : (codeText(f.code) ? h('div', { className: 'pdv-code' }, codeText(f.code)) : h('span', { className: 'pdv-hint' }, '—'))
+      const qIds = arr(d.featureQs[f.id]), aIds = arr(d.featureAdj[f.id]), rIds = Object.keys(d.featureRules[f.id] ?? {}), mIds = arr(d.featureMods[f.id])
       return h(Fragment, null,
         h('div', { className: 'pdv-simple' },
-          box(t('card.prd'), h('p', null, f.prd ?? '—'), 'var(--pdv-accent)'),
-          box(t('card.now'), h('p', null, f.now ?? '—'), 'var(--pdv-fg2)'),
-          box(t('card.todo'), h('p', null, f.todo ?? '—'), 'var(--pdv-warn)')),
-        h('div', { className: 'pdv-simple' },
-          box(t('card.issues'), list(d.featureQs[f.id]), 'var(--pdv-err)'),
-          box(t('card.adjs'), list(d.featureAdj[f.id]), 'var(--pdv-warn)'),
-          box(t('card.rules'), list(Object.keys(d.featureRules[f.id] ?? {})), 'var(--pdv-violet)')),
-        h('div', { className: 'pdv-simple' },
-          box(t('card.mods'), list(d.featureMods[f.id])),
-          box(t('card.related'), list(f.rel), 'var(--pdv-accent)'),
-          box(t('drawer.code'), h('div', { className: 'pdv-code' }, codeText(f.code) || '—'))))
+          proseBox(t('card.prd'), f.prd, 'var(--pdv-accent)', ctx.hasPrd && (f.prdRef || f.prd) ? h('button', { type: 'button', className: 'pdv-btn', onClick: () => ctx.openPrdAt(f.prdRef || f.prd) }, t('prdDoc.locate')) : null),
+          proseBox(t('card.now'), f.now, 'var(--pdv-ok)'),
+          proseBox(t('card.todo'), f.todo, 'var(--pdv-warn)')),
+        h('div', { className: 'pdv-simple sub' },
+          box(t('card.issues'), richList(qIds, 'qs'), 'var(--pdv-err)', !qIds.length, qIds.length),
+          box(t('card.adjs'), richList(aIds, 'adj'), 'var(--pdv-warn)', !aIds.length, aIds.length),
+          box(t('card.rules'), richList(rIds, 'rule'), 'var(--pdv-violet)', !rIds.length, rIds.length),
+          box(t('card.mods'), modList(mIds), undefined, !mIds.length, mIds.length),
+          box(t('card.related'), relBody, 'var(--pdv-accent)', !relIds.length, relIds.length, relIds.length ? h('span', { className: 'pdv-hint', style: { fontWeight: 400 } }, t('card.dblOpen')) : null),
+          box(hasImpl ? t('card.changedCode') : t('card.refCode'), codeBody, undefined, !evItems.length && !codeText(f.code), evItems.length)))
     }
 
     const codeText = c => (Array.isArray(c) ? c.join('\n') : c ?? '')
@@ -1640,26 +3170,89 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
     function OverviewView(ctx) {
       const { t, index } = ctx
       const { data } = index
+      const [section, setSection] = useState('all')
       const lc = data.lifecycle ?? {}
       const states = arr(lc.states)
-      const itemEl = (it, i) => (it.f ? h('div', { key: i }, h(Mini, { ctx, id: it.f, onDouble: ctx.openCard }), it.label ? h('span', { className: 'pdv-hint' }, it.label) : null) : h('div', { key: i, className: 'pdv-txt' }, it.text))
+      const show = k => section === 'all' || section === k
+      const stateItemEl = (it, i) => {
+        if (!it.f) return h('div', { key: i, className: 'pdv-txt' }, it.text)
+        const f = index.byId.get(it.f)?.item
+        const fp = f ? featureProgress(index, f) : null
+        return h('div', {
+          key: i,
+          className: cx('pdv-state-item', fp?.state === 'done' && 'is-done', dimClass(ctx, it.f)),
+          title: `${it.f} ${f?.name ?? ''}${it.label ? ' · ' + it.label : ''}`,
+          onClick: e => { e.stopPropagation(); ctx.select({ id: it.f }, { anchor: anchorOf(e) }) },
+          onDoubleClick: e => { e.stopPropagation(); ctx.openCard(it.f) },
+        },
+        h('span', { className: 'pdv-id' }, it.f),
+        h('span', { className: 'nm' }, it.label ? `${f?.name ?? ''}（${it.label}）` : (f?.name ?? it.f)),
+        fp?.state === 'done' ? h('span', { className: 'okm', title: t('fp.done') }, '✓') : null)
+      }
+      const gapTag = (it, i, back) => h('div', {
+        key: i,
+        className: cx('gtag', back && 'back'),
+        style: it.f ? { cursor: 'pointer' } : undefined,
+        onClick: it.f ? e => { e.stopPropagation(); ctx.select({ id: it.f }, { anchor: anchorOf(e) }) } : undefined,
+      }, it.f ? h('b', null, it.f + ' ') : null, it.label ?? it.text ?? '')
+
       return h(Fragment, null,
-        h('div', { className: 'pdv-sec' },
-          h('h3', null, t('overview.lifecycle'), lc.title ? ' · ' + lc.title : ''),
-          arr(lc.start).length ? h('div', { className: 'pdv-bar' }, t('overview.start'), arr(lc.start).map((s, i) => h(Mini, { key: i, ctx, id: s.f, onDouble: ctx.openCard }))) : null,
+        h('div', { className: 'pdv-bar pdv-sticky-bar' },
+          h(Seg, { value: section, onChange: setSection, options: [
+            ['all', t('ov.all')],
+            ['lifecycle', t('overview.lifecycle')],
+            ['chain', t('overview.chain')],
+            ['map', t('overview.map')],
+          ] }),
+          h('span', { className: 'pdv-spacer' }),
+          h('span', { className: 'pdv-hint' }, t('matrix.hint'))),
+        show('lifecycle') ? h('div', { className: 'pdv-sec' },
+          h('h3', null, t('overview.lifecycle'), lc.title ? h('span', { className: 'sub' }, lc.title) : null),
           h('div', { className: 'pdv-life' }, states.map((st, i) => h(Fragment, { key: i },
-            h('div', { className: 'pdv-state' }, h('h5', null, st.name), st.note ? h('small', null, st.note) : null, arr(st.items).map(itemEl)),
+            h('div', { className: 'pdv-state' },
+              h('div', { className: 'shd' }, h('span', { className: 'sno' }, String(i + 1).padStart(2, '0')), h('h5', null, st.name)),
+              st.note ? h('small', null, st.note) : null,
+              h('div', { className: 'pdv-state-list' }, arr(st.items).map(stateItemEl))),
             i < states.length - 1 ? h('div', { className: 'pdv-gap' },
-              h('div', null, arr(lc.gaps?.[i]?.fwd).map(itemEl)),
+              arr(lc.gaps?.[i]?.fwd).map((x, j) => gapTag(x, 'f' + j, false)),
               h('div', { className: 'arr' }),
-              arr(lc.gaps?.[i]?.back).length ? h(Fragment, null, h('div', { className: 'arr back' }), h('div', null, arr(lc.gaps[i].back).map(itemEl))) : null,
-              arr(lc.gaps?.[i]?.extra).map(itemEl)) : null))),
-          arr(lc.loops).length ? h('div', { className: 'pdv-bar', style: { marginTop: 8 } }, t('overview.loops'),
-            arr(lc.loops).map((l, i) => h('span', { key: i }, `${states[l.from]?.name ?? l.from} ⇢ ${states[l.to]?.name ?? l.to} `, l.f ? h(Mini, { ctx, id: l.f, onDouble: ctx.openCard }) : null, l.label ? h('span', { className: 'pdv-hint' }, l.label) : null))) : null,
-          arr(lc.always).length ? h('div', { className: 'pdv-bar' }, t('overview.always'), arr(lc.always).map((s, i) => h(Mini, { key: i, ctx, id: s.f, onDouble: ctx.openCard }))) : null),
-        arr(data.chain).length ? h('div', { className: 'pdv-sec' }, h('h3', null, t('overview.chain')),
-          arr(data.chain).map((c, i) => h('div', { key: i, className: 'pdv-chain' }, h('b', null, c.name), arr(c.steps).map((s, j) => h(Fragment, { key: j }, j ? h('span', { className: 'sep' }, '→') : null, s.f ? h(Mini, { ctx, id: s.f, onDouble: ctx.openCard }) : null, h('span', { className: 'pdv-hint' }, s.t)))))) : null,
-        h('div', { className: 'pdv-sec' }, h('h3', null, t('overview.map')), h(ObjectMap, { ctx })))
+              arr(lc.gaps?.[i]?.back).length ? h(Fragment, null, h('div', { className: 'arr back' }), arr(lc.gaps[i].back).map((x, j) => gapTag(x, 'b' + j, true))) : null,
+              arr(lc.gaps?.[i]?.extra).map((x, j) => gapTag(x, 'e' + j, false))) : null))),
+          (arr(lc.start).length || arr(lc.loops).length || arr(lc.always).length) ? h('div', { className: 'pdv-life-meta' },
+            arr(lc.start).length ? h('div', { className: 'pdv-life-pill' }, h('div', { className: 'lh' }, '▶ ' + t('overview.start')),
+              arr(lc.start).map((s, i) => h('div', { key: i, style: { marginBottom: 4 } }, h(Mini, { ctx, id: s.f, onDouble: ctx.openCard }), s.label ? h('span', { className: 'pdv-hint' }, s.label) : null))) : null,
+            arr(lc.loops).length ? h('div', { className: 'pdv-life-pill' }, h('div', { className: 'lh' }, '↩ ' + t('overview.loops')),
+              arr(lc.loops).map((l, i) => h('div', { key: i, style: { marginBottom: 4 } }, `${states[l.from]?.name ?? l.from} ⇢ ${states[l.to]?.name ?? l.to} `, l.f ? h(Mini, { ctx, id: l.f, onDouble: ctx.openCard }) : null, l.label ? h('span', { className: 'pdv-hint' }, l.label) : null))) : null,
+            arr(lc.always).length ? h('div', { className: 'pdv-life-pill' }, h('div', { className: 'lh' }, '∞ ' + t('overview.always')),
+              h('div', null, arr(lc.always).map((s, i) => h(Mini, { key: i, ctx, id: s.f, onDouble: ctx.openCard })))) : null) : null) : null,
+        show('chain') && arr(data.chain).length ? h('div', { className: 'pdv-sec' },
+          h('h3', null, t('overview.chain')),
+          arr(data.chain).map((c, i) => h('div', { key: i, className: 'pdv-chain-card' },
+            h('div', { className: 'chd' }, h('span', null, c.name), h('span', { className: 'cnt' }, `${arr(c.steps).length} 步`)),
+            h('div', { className: 'pdv-chain-steps' }, arr(c.steps).map((s, j) => {
+              const f = s.f ? index.byId.get(s.f)?.item : null
+              const fp = f ? featureProgress(index, f) : null
+              return h('div', {
+                key: j,
+                className: cx('pdv-chain-step', s.f && dimClass(ctx, s.f)),
+                onClick: s.f ? e => { e.stopPropagation(); ctx.select({ id: s.f }, { anchor: anchorOf(e) }) } : undefined,
+                onDoubleClick: s.f ? e => { e.stopPropagation(); ctx.openCard(s.f) } : undefined,
+              },
+              h('div', { className: 'top' },
+                h('span', { className: 'idx' }, j + 1),
+                s.f ? h('span', { className: 'pdv-id', style: { color: fp?.state === 'done' ? 'var(--pdv-ok)' : 'var(--pdv-accent)', fontWeight: 700 } }, s.f) : null,
+                f ? h('b', { style: { fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 } }, f.name) : null,
+                fp?.state === 'done' ? h('span', { style: { color: 'var(--pdv-ok)', fontWeight: 700, fontSize: 11 } }, '✓') : null),
+              s.t ? h('div', { className: 'desc' }, s.t) : null)
+            }))))) : null,
+        show('map') ? h('div', { className: 'pdv-sec' },
+          h('h3', null, t('overview.map')),
+          h('div', { className: 'pdv-map-legend' },
+            h('span', null, h('i', { style: { borderColor: 'var(--pdv-accent)', background: 'color-mix(in srgb,var(--pdv-accent) 12%,var(--pdv-bg))' } }), t('ov.legendObj')),
+            h('span', null, h('i', { style: { borderColor: 'var(--pdv-accent)', borderStyle: 'dashed' } }), t('ov.legendNew')),
+            h('span', null, h('i', { style: { borderColor: 'var(--pdv-warn)', background: 'color-mix(in srgb,var(--pdv-warn) 10%,var(--pdv-bg))' } }), t('ov.legendChg')),
+            h('span', null, h('i'), t('ov.legendOk'))),
+          h(ObjectMap, { ctx })) : null)
     }
 
     function ObjectMap({ ctx }) {
@@ -1669,48 +3262,200 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
       if (!nodes.length) return h('div', { className: 'pdv-hint' }, '—')
       const W = map.width ?? 1000, H = map.height ?? 400
       const pos = Object.fromEntries(nodes.map(([id, v]) => [id, { x: v[0], y: v[1] }]))
-      const bw = 150, bh = 44
+      const bw = 158, bh = 48
+      // 将线段端点裁剪到节点矩形边缘，避免线条与箭头扎进文字中心
+      const clipEdge = (a, b) => {
+        const dx = b.x - a.x, dy = b.y - a.y
+        if (!dx && !dy) return { x1: a.x, y1: a.y, x2: b.x, y2: b.y }
+        const step = (cx, cy, vx, vy) => {
+          const sx = vx ? (bw / 2 + 2) / Math.abs(vx) : Infinity
+          const sy = vy ? (bh / 2 + 2) / Math.abs(vy) : Infinity
+          const k = Math.min(sx, sy, 0.45)
+          return [cx + vx * k, cy + vy * k]
+        }
+        const [x1, y1] = step(a.x, a.y, dx, dy)
+        const [x2, y2] = step(b.x, b.y, -dx, -dy)
+        return { x1, y1, x2, y2 }
+      }
       const cls = id => {
         const e = index.byId.get(id)
         const sel = ctx.selId === id, rel = ctx.related.has(id)
         return cx('n', e?.kind === 'object' && 'own', e?.kind === 'module' && 'need-' + e.item.need, ctx.selId && !sel && !rel && 'dim', (sel || rel) && 'rel')
       }
-      return h('svg', { className: 'pdv-map', viewBox: `0 0 ${W} ${H}` },
-        arr(map.edges).map((e, i) => {
-          const a = pos[e[0]], b = pos[e[1]]
-          if (!a || !b) return null
-          const dim = ctx.selId && ![e[0], e[1]].includes(ctx.selId)
-          return h('g', { key: i, className: cx('e', dim && 'dim') },
-            h('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y }),
-            e[2] ? h('text', { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - 4, textAnchor: 'middle' }, e[2]) : null)
-        }),
-        nodes.map(([id, v]) => h('g', { key: id, className: cls(id), onClick: ev => { ev.stopPropagation(); ctx.select({ id }) } },
-          h('rect', { x: v[0] - bw / 2, y: v[1] - bh / 2, width: bw, height: bh, rx: 8 }),
-          h('text', { x: v[0], y: v[1] - (v[3] ? 3 : -4), textAnchor: 'middle' }, truncate(v[2] ?? id, 12)),
-          v[3] ? h('text', { className: 'sub', x: v[0], y: v[1] + 14, textAnchor: 'middle' }, truncate(v[3], 16)) : null)))
+      return h(ZoomCanvas, { t: ctx.t, minHeight: 340, className: 'pdv-map-wrap', onBgClick: () => ctx.select(null) },
+        h('svg', { className: 'pdv-map', viewBox: `0 0 ${W} ${H}`, style: { width: W, height: H, minWidth: W } },
+          h('defs', null,
+            h('marker', { id: 'pdv-arr', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' },
+              h('path', { d: 'M 0 1.5 L 8.5 5 L 0 8.5 z', fill: 'var(--pdv-fg3)' })),
+            h('marker', { id: 'pdv-arr-on', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' },
+              h('path', { d: 'M 0 1.5 L 8.5 5 L 0 8.5 z', fill: 'var(--pdv-accent)' }))),
+          arr(map.edges).map((e, i) => {
+            const a = pos[e[0]], b = pos[e[1]]
+            if (!a || !b) return null
+            const isRel = Boolean(ctx.selId && [e[0], e[1]].includes(ctx.selId))
+            const dim = Boolean(ctx.selId && !isRel)
+            const { x1, y1, x2, y2 } = clipEdge(a, b)
+            const mx = (x1 + x2) / 2, my = (y1 + y2) / 2
+            const lbl = e[2] ? truncate(e[2], 12) : ''
+            const lw = lbl ? Math.max(46, lbl.length * 10 + 12) : 0
+            return h('g', { key: i, className: cx('e', dim && 'dim', isRel && 'rel') },
+              h('line', { x1, y1, x2, y2, markerEnd: isRel ? 'url(#pdv-arr-on)' : 'url(#pdv-arr)' }),
+              lbl ? h('rect', { className: 'elbl', x: mx - lw / 2, y: my - 9, width: lw, height: 18, rx: 9 }) : null,
+              lbl ? h('text', { x: mx, y: my + 3.5, textAnchor: 'middle' }, lbl) : null)
+          }),
+          nodes.map(([id, v]) => h('g', { key: id, className: cls(id), onClick: ev => { ev.stopPropagation(); ctx.select({ id }, { anchor: anchorOf(ev) }) } },
+            h('title', null, `${id} ${v[2] ?? ''}${v[3] ? ' — ' + v[3] : ''}`),
+            h('rect', { className: 'box', x: v[0] - bw / 2, y: v[1] - bh / 2, width: bw, height: bh, rx: 9 }),
+            h('text', { className: 'title', x: v[0], y: v[1] - (v[3] ? 4 : -4), textAnchor: 'middle' }, truncate(v[2] ?? id, 12)),
+            v[3] ? h('text', { className: 'sub', x: v[0], y: v[1] + 13, textAnchor: 'middle' }, truncate(v[3], 15)) : null))))
     }
 
     // ------------------------------------------------------------ 总览
     function SummaryView(ctx) {
       const { t, index } = ctx
       const { data, derived } = index
+      const savedBranches = parseViewBranches(data.meta)
+      const branchKey = savedBranches.join('\n')
+      const [branchOpen, setBranchOpen] = useState(false)
+      const [branchDraft, setBranchDraft] = useState(savedBranches)
+      const [branchInput, setBranchInput] = useState('')
+      const [branchBusy, setBranchBusy] = useState(false)
+      useEffect(() => { setBranchDraft(savedBranches) }, [branchKey])
+
+      const addBranchTokens = raw => {
+        const next = [...branchDraft]
+        for (const part of String(raw ?? '').split(/[,，;\r\n]+/)) {
+          const s = part.trim()
+          if (s && !next.includes(s)) next.push(s)
+        }
+        return next
+      }
+      const onAddBranch = () => {
+        const next = addBranchTokens(branchInput)
+        setBranchDraft(next)
+        setBranchInput('')
+      }
+      const onSaveBranches = async () => {
+        const finalList = branchInput.trim() ? addBranchTokens(branchInput) : branchDraft
+        setBranchBusy(true)
+        try {
+          await ctx.doSaveBranches(finalList)
+          setBranchInput('')
+          setBranchOpen(false)
+        } catch (e) {
+          ctx.notify?.(e.message, true)
+        } finally {
+          setBranchBusy(false)
+        }
+      }
+      const curBranch = ctx.code?.currentBranch || ''
       const counts = derived.counts
+      const feats = arr(data.features)
       const issues = arr(data.issues), adjs = arr(data.adjustments)
       const blocking = issues.filter(q => q.sev === 'block' && !index.closed(q.id))
-      const reviewing = [...arr(data.features), ...issues, ...adjs].filter(x => x.review?.state === 'pending')
+      const reviewing = [...feats, ...issues, ...adjs].filter(x => x.review?.state === 'pending')
       const recentLog = arr(data.log).slice(-8).reverse()
-      const statusCount = s => arr(data.features).filter(f => f.status === s).length
-      const total = Math.max(1, arr(data.features).length)
-      const remaining = arr(data.features).map(f => ({ f, r: derived.featureRemaining[f.id] ?? { qs: 0, adj: 0 } }))
-        .filter(x => x.r.qs + x.r.adj > 0).sort((a, b) => (b.r.qs + b.r.adj) - (a.r.qs + a.r.adj)).slice(0, 6)
-      const row = (id, title, tail) => h('div', { key: id, className: cx('pdv-lrow', dimClass(ctx, id)), tabIndex: 0, onClick: () => ctx.select({ id }), onKeyDown: e => { if (e.key === 'Enter') ctx.select({ id }) } },
-        h('span', { className: 'pdv-id' }, id), h('span', { className: 'ttl' }, title), tail ? h('span', { className: 'tail' }, tail) : null)
+      const statusCount = s => feats.filter(f => f.status === s).length
+      const total = Math.max(1, feats.length)
+      const progCounts = { done: 0, doing: 0, ok: 0, todo: 0 }
+      for (const f of feats) {
+        const st = featureProgress(index, f).state
+        if (st === 'done') progCounts.done++
+        else if (st === 'doing') progCounts.doing++
+        else if (st === 'ok') progCounts.ok++
+        else progCounts.todo++
+      }
+      const doneTotal = progCounts.done + progCounts.ok
+      const pct = Math.round((doneTotal / total) * 100)
+      const adjDone = counts.adjustments - counts.adjustmentsOpen
+      const remaining = feats.map(f => ({ f, r: derived.featureRemaining[f.id] ?? { qs: 0, adj: 0 }, fp: featureProgress(index, f) }))
+        .filter(x => x.r.qs + x.r.adj > 0).sort((a, b) => (b.r.qs + b.r.adj) - (a.r.qs + a.r.adj)).slice(0, 8)
+      const shortReviewFile = files => {
+        const list = arr(files)
+        if (!list.length) return { label: '', tip: '' }
+        const first = String(list[0]).replace(/\\/g, '/').split('/').pop()
+        return { label: list.length > 1 ? `${first} +${list.length - 1}` : first, tip: list.join('\n') }
+      }
+      const row = (id, title, tail, opts = {}) => h('div', {
+        key: id,
+        className: cx('pdv-lrow', dimClass(ctx, id)),
+        tabIndex: 0,
+        onClick: () => ctx.select({ id }),
+        onDoubleClick: opts.openCard ? e => { e.stopPropagation(); ctx.openCard(id) } : undefined,
+        onKeyDown: e => { if (e.key === 'Enter') ctx.select({ id }) },
+      },
+      h('span', { className: 'pdv-id' }, id),
+      h('span', { className: 'ttl', title }, title),
+      tail ? h('span', { className: cx('tail', opts.plainTail && 'plain'), title: opts.tailTip || tail }, tail) : null,
+      opts.openCard ? h('button', { type: 'button', className: 'pdv-btn go', onClick: e => { e.stopPropagation(); ctx.openCard(id) } }, t('sum.openCard') + ' ›') : null)
       const none = h('div', { className: 'pdv-hint' }, t('sum.none'))
+      const latestLog = recentLog[0]
+
+      const progressSection = full => h('section', { className: 'pdv-sec', style: full ? { gridColumn: '1 / -1' } : undefined },
+        h('h3', null, t('sum.progress'), h('span', { className: 'pdv-cnt done' }, `${pct}%`)),
+        h('div', { className: 'pdv-prog-track' },
+          progCounts.done ? h('span', { className: 'seg-done', style: { flex: progCounts.done }, title: `${t('fp.done')} ${progCounts.done}` }) : null,
+          progCounts.doing ? h('span', { className: 'seg-doing', style: { flex: progCounts.doing }, title: `${t('fp.doing')} ${progCounts.doing}` }) : null,
+          progCounts.ok ? h('span', { className: 'seg-ok', style: { flex: progCounts.ok }, title: `${t('fs.ok')} ${progCounts.ok}` }) : null,
+          progCounts.todo ? h('span', { className: 'seg-todo', style: { flex: progCounts.todo }, title: `${t('fp.todo')} ${progCounts.todo}` }) : null),
+        h('div', { className: 'pdv-legend' },
+          h('span', { style: { '--c': 'var(--pdv-ok)' } }, h('i'), `${t('fp.done')} ${progCounts.done}`),
+          h('span', { style: { '--c': 'var(--pdv-accent)' } }, h('i'), `${t('fp.doing')} ${progCounts.doing}`),
+          h('span', { style: { '--c': 'var(--pdv-idle)' } }, h('i'), `${t('fp.todo')} ${progCounts.todo}`),
+          progCounts.ok ? h('span', { style: { '--c': 'color-mix(in srgb,var(--pdv-ok) 45%,var(--pdv-surface))' } }, h('i'), `${t('fs.ok')} ${progCounts.ok}`) : null),
+        h('div', { className: 'pdv-sum-meta' },
+          h('span', null, t('sum.dist') + '：'),
+          ['new', 'change', 'minor', 'ok', 'pending'].filter(s => statusCount(s)).map(s => h('span', { key: s }, `${t('fs.' + s)} ${statusCount(s)}`))))
+
       return h(Fragment, null,
         h(PrdBar, { ctx, data }),
         h('div', { className: 'pdv-bar pdv-summary-tools' },
-          h('button', { className: 'pdv-btn', onClick: ctx.doSync, disabled: !ctx.projectId }, t('top.sync')),
-          h('span', { className: 'pdv-hint' }, ctx.code?.error ?? (ctx.code?.configured === false ? t('top.noRepo') : !ctx.code?.baseline ? t('top.noBaseline') : `${t('top.baseline')} ${String(ctx.code.baseline).slice(0, 7)}`))),
+          !ctx.readOnly ? h('button', { className: 'pdv-btn', onClick: ctx.doSync, disabled: !ctx.projectId }, t('top.sync')) : null,
+          !ctx.readOnly && ctx.code?.configured && ctx.code?.head
+            ? h('button', { type: 'button', className: 'pdv-btn', title: t('code.advanceTip'), onClick: ctx.doAdvanceBaseline, disabled: !ctx.projectId }, t('code.advance'))
+            : null,
+          !ctx.readOnly ? h('button', {
+            type: 'button',
+            className: cx('pdv-btn', ctx.code?.branchMismatch && 'danger'),
+            title: t('code.branchTitle'),
+            onClick: () => setBranchOpen(v => !v),
+            disabled: !ctx.projectId,
+          }, `${t('code.branches')}${savedBranches.length ? ` (${savedBranches.length})` : ''}`) : null,
+          h('span', { className: cx('pdv-hint', ctx.code?.branchMismatch && 'err') },
+            ctx.code?.error ?? (ctx.code?.configured === false
+              ? (ctx.readOnly ? (savedBranches.length ? `关联分支：${savedBranches.join(' · ')}` : `${t('top.rev')} ${data.revision}`) : t('top.noRepo'))
+              : ctx.code?.branchMismatch
+                ? t('top.branchMismatch', { cur: ctx.code.currentBranch, exp: ctx.code.expectedBranch })
+                : !ctx.code?.baseline
+                  ? t('top.noBaseline')
+                  : `${t('top.baseline')} ${String(ctx.code.baseline).slice(0, 7)}${ctx.code.changedFiles > 0 ? ' · ' + t('top.codeChanged', { n: ctx.code.changedFiles }) : ''}${ctx.readOnly && savedBranches.length ? ' · ' + savedBranches.join(', ') : ''}`)),
+          h('span', { className: 'pdv-spacer' }),
+          h('span', { className: 'pdv-badge ok' }, t('sum.progressDetail', { done: doneTotal, total: feats.length, pct, ad: adjDone, at: counts.adjustments }))),
+        !ctx.readOnly && branchOpen ? h('div', { className: 'pdv-branch-panel' },
+          h('div', { className: 'bhd' },
+            h('span', null, t('code.branchTitle')),
+            curBranch ? h('span', { className: 'pdv-badge' }, `当前 Git：${curBranch}`) : null,
+            curBranch && !branchDraft.includes(curBranch)
+              ? h('button', { type: 'button', className: 'pdv-btn', onClick: () => setBranchDraft(prev => [...prev, curBranch]) }, t('code.branchAddCur'))
+              : null),
+          h('div', { className: 'pdv-branch-chips' },
+            branchDraft.length
+              ? branchDraft.map(b => h('span', { key: b, className: 'pdv-branch-chip' },
+                h('span', null, b),
+                h('button', { type: 'button', 'aria-label': `移除 ${b}`, title: `移除 ${b}`, onClick: () => setBranchDraft(prev => prev.filter(x => x !== b)) }, '×')))
+              : h('span', { className: 'pdv-hint' }, t('code.branchEmpty'))),
+          h('div', { className: 'pdv-branch-add' },
+            h('input', {
+              type: 'text',
+              className: 'pdv-input',
+              placeholder: t('code.branchPh'),
+              value: branchInput,
+              onChange: e => setBranchInput(e.target.value),
+              onKeyDown: e => { if (e.key === 'Enter') { e.preventDefault(); onAddBranch() } },
+            }),
+            h('button', { type: 'button', className: 'pdv-btn', onClick: onAddBranch, disabled: !branchInput.trim() }, t('code.branchAdd')),
+            h('button', { type: 'button', className: 'pdv-btn primary', onClick: onSaveBranches, disabled: branchBusy }, t('code.branchSave'))),
+          h('div', { className: 'pdv-hint' }, t('code.branchHint'))) : null,
         h('div', { className: 'pdv-kpis big' },
           [['block', 'var(--pdv-err)', counts.issuesBlockOpen, undefined, 'stat.block'],
             ['issues', 'var(--pdv-err)', counts.issuesOpen, counts.issues, 'stat.issuesOpen'],
@@ -1718,21 +3463,31 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
             ['closed', 'var(--pdv-ok)', counts.closed, undefined, 'stat.closed'],
             ['review', 'var(--pdv-warn)', counts.review, undefined, 'stat.review']].map(([k, c, v, of, l]) =>
             h(Kpi, { key: k, c, v, of, l: t(l), onClick: () => ctx.openList(k) }))),
+        blocking.length ? h('section', { className: 'pdv-sec alert-sec', style: { marginBottom: 14 } },
+          h('h3', null, t('sum.block'), h('span', { className: 'pdv-cnt q' }, blocking.length),
+            h('button', { className: 'pdv-btn more', onClick: () => ctx.openList('block') }, t('sum.all'))),
+          blocking.map(q => row(q.id, q.title, arr(q.features).join(' · '), { plainTail: true }))) : null,
         h('div', { className: 'pdv-grid2' },
-          h('section', { className: 'pdv-sec' }, h('h3', null, t('sum.block'), h('span', { className: 'pdv-cnt q' }, blocking.length)),
-            blocking.length ? blocking.map(q => row(q.id, q.title, arr(q.features).join(' · '))) : none,
-            blocking.length ? h('button', { className: 'pdv-btn', style: { marginTop: 8 }, onClick: () => ctx.openList('block') }, t('sum.all')) : null),
-          h('section', { className: 'pdv-sec' }, h('h3', null, t('sum.review'), h('span', { className: 'pdv-cnt rv' }, reviewing.length)),
-            reviewing.length ? reviewing.slice(0, 8).map(x => row(x.id, x.title ?? x.name, arr(x.review.files).slice(0, 1).join(''))) : none),
-          h('section', { className: 'pdv-sec' }, h('h3', null, t('sum.dist')),
-            h('div', { className: 'pdv-dist' }, ['new', 'change', 'minor', 'ok', 'pending'].filter(s => statusCount(s)).map(s => h('span', { key: s, className: 'st-' + s, style: { flex: statusCount(s) / total }, title: `${t('fs.' + s)} ${statusCount(s)}` }))),
-            h('div', { className: 'pdv-legend', style: { marginTop: 8 } }, ['new', 'change', 'minor', 'ok', 'pending'].map(s => h('span', { key: s, className: 'st-' + s }, h('i'), `${t('fs.' + s)} ${statusCount(s)}`))),
-            h('div', { className: 'pdv-hint', style: { marginTop: 10 } }, t('sum.distNote', { n: arr(data.features).length }))),
-          h('section', { className: 'pdv-sec' }, h('h3', null, t('sum.top')),
-            remaining.length ? remaining.map(({ f, r }) => row(f.id, f.name, `Q ${r.qs} · A ${r.adj}`)) : none),
-          h('section', { className: 'pdv-sec', style: { gridColumn: '1 / -1' } }, h('h3', null, t('sum.recent')),
-            recentLog.length ? recentLog.map((l, i) => h('div', { key: i, className: 'pdv-logrow' },
-              h('span', { className: 'pdv-id' }, `${t('top.rev')} ${l.rev}`), h('span', { className: 'pdv-hint' }, String(l.at ?? '').slice(0, 16).replace('T', ' ')), h('span', { className: 'pdv-badge' }, l.actor ?? ''), h('span', { className: 'ttl' }, l.summary ?? ''))) : none)))
+          h('section', { className: 'pdv-sec' },
+            h('h3', null, t('sum.next'), h('span', { className: 'pdv-cnt a' }, remaining.length)),
+            remaining.length ? remaining.map(({ f, r }) => row(f.id, f.name, [r.qs ? `Q ${r.qs}` : '', r.adj ? `A ${r.adj}` : ''].filter(Boolean).join(' · '), { plainTail: true, openCard: true })) : none),
+          reviewing.length ? h('section', { className: 'pdv-sec' },
+            h('h3', null, t('sum.review'), h('span', { className: 'pdv-cnt a' }, reviewing.length),
+              h('button', { className: 'pdv-btn more', onClick: () => ctx.openList('review') }, t('sum.all'))),
+            reviewing.slice(0, 8).map(x => {
+              const sf = shortReviewFile(x.review.files)
+              return row(x.id, x.title ?? x.name, sf.label, { tailTip: sf.tip })
+            })) : progressSection(false),
+          reviewing.length ? progressSection(true) : null),
+        recentLog.length ? h('details', { className: 'pdv-log-fold' },
+          h('summary', null,
+            h('span', null, '▸ ' + t('sum.logToggle', { n: recentLog.length })),
+            latestLog ? h('span', { className: 'latest' }, `${t('top.rev')} ${latestLog.rev} · ${String(latestLog.at ?? '').slice(5, 16).replace('T', ' ')} · ${latestLog.summary ?? ''}`) : null),
+          h('div', { className: 'list' }, recentLog.map((l, i) => h('div', { key: i, className: 'pdv-logrow' },
+            h('span', { className: 'pdv-id' }, `${t('top.rev')} ${l.rev}`),
+            h('span', { className: 'pdv-hint' }, String(l.at ?? '').slice(0, 16).replace('T', ' ')),
+            h('span', { className: 'pdv-badge' }, l.actor ?? ''),
+            h('span', { className: 'ttl' }, l.summary ?? ''))))) : null)
     }
 
     // ------------------------------------------------------------ 共用规则
@@ -1759,7 +3514,7 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
         ? t('rules.focusFeature', { id: colFocus, name: index.byId.get(colFocus)?.item.name ?? '', n: arr(index.data.rules).filter(g => g.uses?.[colFocus]).length })
         : focusRule ? t('rules.focusRule', { id: focusRule.id, name: focusRule.name, n: Object.keys(focusRule.uses ?? {}).length }) : null
       return h(Fragment, null,
-        h('div', { className: 'pdv-bar' }, ctx.searchInput,
+        h('div', { className: 'pdv-bar pdv-sticky-bar' }, ctx.searchInput,
           h('span', { className: 'pdv-legend' }, ['ok', 'miss', 'q', 'new'].map(u => h('span', { key: u }, mk(u), ' ', t('rules.mk.' + u)))),
           h('span', { className: 'pdv-spacer' }),
           focusText
@@ -1768,12 +3523,12 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
         h('div', { className: 'pdv-rwrap' }, h('table', { className: cx('pdv-table', 'pdv-rtable', (rowFocus || colFocus) && 'focusing') },
           h('thead', null, h('tr', null, h('th', null, t('rules.col')), feats.map(f => h('th', {
             key: f.id, title: `${f.id} ${f.name}`, tabIndex: 0, scope: 'col', role: 'button', 'aria-pressed': colFocus === f.id ? 'true' : 'false', className: cx('fh', colOn(f) && 'col-on', colFade(f) && 'fade', colFocus === f.id && 'col-sel'),
-            onClick: () => ctx.select({ id: f.id }), onKeyDown: keys(f.id),
+            onClick: ev => ctx.select({ id: f.id }, { anchor: anchorOf(ev) }), onKeyDown: keys(f.id),
           }, h('span', { className: 'pdv-id' }, f.id), h('span', { className: 'fn' }, f.name))))),
           h('tbody', null,
             rules.map(g => {
               const c = tally(g)
-              return h('tr', { key: g.id, className: cx('row', rowFocus === g.id && 'row-sel', rowFade(g) && 'fade'), tabIndex: 0, 'aria-selected': rowFocus === g.id ? 'true' : 'false', onClick: () => ctx.select({ id: g.id }), onKeyDown: keys(g.id) },
+              return h('tr', { key: g.id, className: cx('row', rowFocus === g.id && 'row-sel', rowFade(g) && 'fade'), tabIndex: 0, 'aria-selected': rowFocus === g.id ? 'true' : 'false', onClick: ev => ctx.select({ id: g.id }, { anchor: anchorOf(ev) }), onKeyDown: keys(g.id) },
                 h('td', { className: 'rn' },
                   h('div', null, h('span', { className: 'pdv-id' }, g.id), ' ', h('b', null, g.name)),
                   g.desc ? h('div', { className: 'pdv-hint desc', title: g.desc }, g.desc) : null,
@@ -1786,6 +3541,145 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
     }
 
     // ------------------------------------------------------------ 详情抽屉
+    /** 语义卡片块：自动按分号/序号轻量分段，长内容默认折叠展开，避免文字墙。 */
+    function RichBlock({ t, label, text, tone }) {
+      const [expanded, setExpanded] = useState(false)
+      useEffect(() => { setExpanded(false) }, [text])
+      if (!text) return null
+      const str = String(text).trim()
+      if (!str) return null
+      // 按分号拆成清晰条目（仅在文本较长且分号分隔明确时拆分）
+      const segs = str.length > 90 && !str.includes('\n')
+        ? str.split(/；+/).map(s => s.trim()).filter(Boolean)
+        : null
+      const isLong = str.length > 180 || (segs && segs.length > 3)
+      return h('div', { className: cx('pdv-card-sec', tone && 'tone-' + tone) },
+        h('div', { className: 'hd' }, h('span', null, label)),
+        h('div', { className: cx(isLong && !expanded && 'pdv-clamp') },
+          segs && segs.length > 1
+            ? h('ul', { className: 'pdv-prose-list' }, segs.map((s, i) => h('li', { key: i }, s)))
+            : h('div', { className: 'pdv-prose' }, str)),
+        isLong ? h('button', { type: 'button', className: 'pdv-more-btn', onClick: () => setExpanded(v => !v) }, expanded ? t('drawer.collapse') : t('drawer.expand')) : null)
+    }
+
+    /** 抽屉内嵌：按 prdRef 行号截取 PRD 原文段落与原型图（默认紧凑折叠，展开时按需懒加载 PRD），一键跳转定位。 */
+    function PrdExcerptBox({ ctx, refText }) {
+      const { t, hasPrd, prdDoc, prdLoading, ensurePrdDoc, openPrdAt } = ctx
+      const ranges = useMemo(() => parsePrdRanges(refText), [refText])
+      const [open, setOpen] = useState(false)
+      useEffect(() => { setOpen(false) }, [refText])
+      if (!hasPrd || !ranges.length) return null
+      const rangeSummary = ranges.slice(0, 3).map(([s, e]) => (s === e ? `L${s}` : `L${s}-${e}`)).join(', ') + (ranges.length > 3 ? ` +${ranges.length - 3}` : '')
+      const chunks = open && prdDoc?.available ? ranges.slice(0, 4).map(([s, e]) => {
+        const start = Math.max(1, Math.min(s, prdDoc.lineCount))
+        const end = Math.max(start, Math.min(e, Math.min(start + 16, prdDoc.lineCount)))
+        const heading = [...arr(prdDoc.headings)].reverse().find(hd => hd.line <= start)
+        let sliceStart = start
+        if (/^\s*\|.*\|\s*$/.test(prdDoc.lines[sliceStart - 1] || '')) {
+          while (sliceStart > 1 && /^\s*\|.*\|\s*$/.test(prdDoc.lines[sliceStart - 2] || '') && start - sliceStart < 6) sliceStart--
+        }
+        const blocks = parseMdBlocks(prdDoc.lines.slice(sliceStart - 1, end), sliceStart)
+        return { start, end, heading, blocks }
+      }) : []
+      return h('div', { className: 'pdv-excerpt' },
+        h('div', { className: 'hd' },
+          h('span', null, '📄 ' + t('prdDoc.excerpt')),
+          h('span', { className: 'ranges' }, rangeSummary),
+          h('span', { className: 'acts' },
+            h('button', { type: 'button', className: 'pdv-btn', onClick: () => { const next = !open; setOpen(next); if (next && !prdDoc) void ensurePrdDoc() } }, open ? t('drawer.collapse') : t('drawer.expand')),
+            h('button', { type: 'button', className: 'pdv-btn', onClick: () => openPrdAt(refText) }, t('prdDoc.locate')))),
+        open ? h('div', { className: 'pdv-excerpt-body' },
+          !prdDoc || prdLoading
+            ? h('div', { className: 'pdv-hint', style: { padding: '6px 0' } }, t('prdDoc.loading'))
+            : chunks.map((ch, idx) => h('div', { key: idx, className: 'pdv-excerpt-chunk' },
+              h('div', { className: 'pdv-excerpt-meta' },
+                h('span', { className: 'pdv-id' }, ch.start === ch.end ? `L${ch.start}` : `L${ch.start}-${ch.end}`),
+                ch.heading ? h('span', null, ch.heading.text) : null),
+              h('div', { className: 'pdv-excerpt-lines' },
+                ch.blocks.map((blk, i) => h(MdBlockContent, { key: i, block: blk, images: prdDoc.images })))))) : null)
+    }
+
+    /** 按当前条目/节点类型生成高信息密度的结构化 AI 提示词（含状态、代码证据与 PRD 定位）。 */
+    function buildItemPrompt(ctx, target, mode = 'work') {
+      const { t, index } = ctx
+      const viewTitle = index?.data?.meta?.title || ''
+      const fmtEv = list => arr(list).slice(0, 4).map(x => `${x.path}${x.lines ? ':' + x.lines : ''}`).filter(Boolean)
+      if (!target) return { key: '', text: '' }
+      if (target.local) {
+        const n = target.local, it = n.item ?? {}, fid = target.fid || ''
+        if (n.kind === 'mind') {
+          const lines = [`请结合研发视图「${viewTitle}」功能 ${fid} 的逻辑/影响节点 ${n.id}（${it.label ?? ''}）进行分析与处理。`]
+          if (it.symbol) lines.push(`方法/符号：${it.symbol}`)
+          if (it.file) lines.push(`代码位置：${it.file}${it.lines ? ':' + it.lines : ''}`)
+          if (it.detail) lines.push(`节点说明：${truncate(it.detail, 260)}`)
+          return { key: `mind:${fid}:${n.id}`, text: lines.join('\n') }
+        }
+        const title = it.name ?? it.t ?? it.cond ?? ''
+        const desc = [it.d, it.what, it.act, it.fail ? `不满足：${it.fail}` : '', it.impact, it.need ? `需调整：${it.need}` : '', it.note].filter(Boolean).join('；')
+        const lines = [`请结合研发视图「${viewTitle}」功能 ${fid} 卡片节点 ${n.id}（${title}）进行分析与处理。`]
+        if (desc) lines.push(`详情：${truncate(desc, 260)}`)
+        if (it.prd) lines.push(`PRD 位置：${it.prd}`)
+        if (it.code) lines.push(`代码位置：${truncate(codeText(it.code), 180)}`)
+        return { key: `local:${fid}:${n.id}`, text: lines.join('\n') }
+      }
+      const e = index.byId.get(target.id)
+      if (!e) return { key: String(target.id || ''), text: '' }
+      const it = e.item
+      if (mode === 'review') {
+        const files = arr(it.review?.files)
+        const fileList = files.slice(0, 6).join('、') + (files.length > 6 ? ` 等 ${files.length} 个文件` : '')
+        return {
+          key: `review:${it.id}`,
+          text: `请复核研发视图「${viewTitle}」待复核条目 ${it.id}（${it.title ?? it.name ?? ''}）：基线后命中改动文件 ${fileList || '（无）'}。请对照当前代码变更核查该条目结论与逻辑脑图是否需要更新，并在确认后调用 prd_view_patch 标记已复核。`,
+        }
+      }
+      if (e.kind === 'feature') {
+        const fp = featureProgress(index, it)
+        const openA = fp.adjs.filter(a => !index.closed(a.id)).map(a => a.id)
+        const openQ = arr(index.derived.featureQs[it.id]).filter(id => !index.closed(id))
+        const progLabel = fp.state === 'done' ? t('fp.done') : fp.state === 'doing' ? t('fp.doing') : fp.state === 'ok' ? t('fs.ok') : t('fp.todo')
+        const lines = [`请处理研发视图「${viewTitle}」功能 ${it.id}（${it.name}，性质：${t('fs.' + it.status)}，进度：${progLabel}）。`]
+        if (openA.length) lines.push(`未完成改造：${openA.join('、')}`)
+        if (openQ.length) lines.push(`未关闭问题：${openQ.join('、')}`)
+        if (it.todo) lines.push(`需要做的事：${truncate(it.todo, 240)}`)
+        else if (it.now) lines.push(`当前情况：${truncate(it.now, 240)}`)
+        if (it.prdRef) lines.push(`PRD 位置：${it.prdRef}`)
+        const ev = fmtEv(it.evidence)
+        if (ev.length) lines.push(`代码依据：${ev.join('，')}`)
+        return { key: `feature:${it.id}`, text: lines.join('\n') }
+      }
+      if (e.kind === 'issue') {
+        const lines = [`请处理研发视图「${viewTitle}」问题 ${it.id}（${it.title}，${it.type ?? ''} · ${t('sev.' + it.sev)} · ${t('p.' + it.progress)}）。`]
+        if (it.where) lines.push(`冲突/缺失：${truncate(it.where, 220)}`)
+        if (it.suggest) lines.push(`处理建议：${truncate(it.suggest, 180)}`)
+        if (arr(it.features).length) lines.push(`关联功能：${it.features.join('、')}`)
+        if (it.prd) lines.push(`PRD 位置：${it.prd}`)
+        const ev = fmtEv(it.evidence)
+        if (ev.length) lines.push(`代码依据：${ev.join('，')}`)
+        return { key: `issue:${it.id}`, text: lines.join('\n') }
+      }
+      if (e.kind === 'adjustment') {
+        const lines = [`请推进研发视图「${viewTitle}」改造项 ${it.id}（${it.title}，${t('an.' + it.status)} · ${t('p.' + it.progress)}）。`]
+        if (it.now) lines.push(`当前：${truncate(it.now, 180)}`)
+        if (it.after) lines.push(`改后目标：${truncate(it.after, 220)}`)
+        if (arr(it.blocked).length) lines.push(`前置阻塞：${it.blocked.join('、')}`)
+        if (arr(it.features).length) lines.push(`关联功能：${it.features.join('、')}`)
+        const ev = fmtEv(it.evidence)
+        if (ev.length) lines.push(`代码依据：${ev.join('，')}`)
+        return { key: `adj:${it.id}`, text: lines.join('\n') }
+      }
+      if (e.kind === 'rule') {
+        const lines = [`请对照研发视图「${viewTitle}」共用规则 ${it.id}（${it.name}）核查相关代码实现。`]
+        if (it.desc) lines.push(`规则说明：${truncate(it.desc, 220)}`)
+        if (it.note) lines.push(`备注/PRD：${it.note}`)
+        return { key: `rule:${it.id}`, text: lines.join('\n') }
+      }
+      const lines = [`请结合研发视图「${viewTitle}」${e.kind === 'module' ? '模块' : '业务对象'} ${it.id}（${it.name}）进行分析。`]
+      if (it.sub) lines.push(`说明：${truncate(it.sub, 200)}`)
+      if (arr(it.features).length) lines.push(`关联功能：${it.features.join('、')}`)
+      return { key: `${e.kind}:${it.id}`, text: lines.join('\n') }
+    }
+
     function Drawer(ctx) {
       const { t, index, sel } = ctx
       const [reason, setReason] = useState('')
@@ -1799,50 +3693,282 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
         setBusy(true)
         try { await ctx.apply(ops, why) } catch (e) { ctx.notify(e.message, true) } finally { setBusy(false) }
       }
+      const modeKey = { auto: 'drawer.modeAuto', float: 'drawer.modeFloat', bottom: 'drawer.modeBottom', dock: 'drawer.modeDock' }[ctx.drawerMode || 'auto']
+      const modeLabel = t(modeKey)
       const head = (id, title, extra) => h('div', { className: 'pdv-dh' },
         h('div', { className: 't' }, h('span', { className: 'pdv-id' }, id), ' ', title, extra ? h('div', { style: { marginTop: 4 } }, extra) : null),
-        h('button', { className: 'pdv-btn ghost', onClick: ctx.onClose, title: t('drawer.close') }, '✕'))
+        h('div', { className: 'pdv-dh-acts' },
+          ctx.collapseDrawer ? h('button', { type: 'button', className: 'pdv-dh-mode', onClick: ctx.collapseDrawer, title: t('drawer.peekFoldTip') }, t('drawer.peekFold')) : null,
+          ctx.cycleDrawerMode ? h('button', { type: 'button', className: 'pdv-dh-mode', onClick: ctx.cycleDrawerMode, title: t('drawer.modeTip', { cur: modeLabel }) }, modeLabel) : null,
+          h('button', { className: 'pdv-btn ghost', onClick: ctx.onClose, title: t('drawer.close') }, '✕')))
       const kv = pairs => h('dl', { className: 'pdv-kv' }, pairs.filter(p => p[1] !== undefined && p[1] !== null && p[1] !== '' && !(Array.isArray(p[1]) && !p[1].length)).map(([k, v], i) => h(Fragment, { key: i }, h('dt', null, k), h('dd', null, v))))
       const chips = ids => h('div', null, arr(ids).map(id => h(Mini, { key: id, ctx, id, onDouble: index.byId.get(id)?.kind === 'feature' ? ctx.openCard : undefined })))
-      const codeEl = c => (c ? h('div', { className: 'pdv-code' }, codeText(c)) : null)
-      const quoteBtn = text => h('button', { className: 'pdv-btn', onClick: () => ctx.quote(text) }, t('drawer.quote'))
-      const history = list => (arr(list).length ? h('ul', { className: 'pdv-hist' }, arr(list).slice().reverse().slice(0, 12).map((x, i) => h('li', { key: i },
-        h('b', null, x.from && x.to ? `${t('p.' + x.from)} → ${t('p.' + x.to)}` : (x.op ?? '')), ' · ', shortDate(x.at), ' · ', x.actor ?? '',
-        x.reason ? h('div', null, x.reason) : null, x.commit ? h('div', { className: 'pdv-code' }, x.commit) : null, x.answer ? h('div', null, x.answer) : null))) : null)
-      const reviewBox = (kind, item) => (item.review?.state === 'pending' ? h('div', { className: 'pdv-review' },
-        h('b', null, '⟳ ' + t('drawer.reviewTitle')),
-        h('div', { className: 'pdv-code', style: { margin: '4px 0' } }, arr(item.review.files).join('\n')),
-        h('textarea', { className: 'pdv-textarea', placeholder: t('drawer.reviewNote'), value: note, onChange: e => setNote(e.target.value) }),
-        h('div', { className: 'pdv-actions' }, h('button', { className: 'pdv-btn', disabled: busy || !note.trim(), onClick: () => run([{ op: 'review', kind, id: item.id, note }], note) }, t('drawer.reviewOk')))) : null)
+      const extractPath = s => {
+        const m = String(s || '').trim().match(/^([^\s：:；;#]+?\.[a-zA-Z0-9]{1,8})(?:(?:#L|[:：]\s*L?)([\d\-–—~;；,L]+))?/i)
+        if (!m) return null
+        const lines = String(m[2] || '').replace(/L(?=\d)/gi, '').replace(/[–—~]/g, '-')
+        return { file: m[1], lines }
+      }
+      const renderFilePill = (filePath, lineRange, extraText, idx) => {
+        const norm = String(filePath || '').replace(/\\/g, '/')
+        const cleanLines = String(lineRange || '').trim().replace(/^L(?=\d)/i, '').replace(/L(?=\d)/gi, '')
+        const segs = norm.split('/')
+        const fname = segs.pop() || norm
+        const dir = segs.length > 2 ? '…/' + segs.slice(-2).join('/') : segs.join('/')
+        const clickable = Boolean(ctx.openFile)
+        const tag = clickable ? 'button' : 'div'
+        return h(tag, {
+          key: norm + '|' + idx,
+          type: clickable ? 'button' : undefined,
+          className: cx('pdv-file-pill', clickable && 'clickable'),
+          title: `${clickable ? t('drawer.openFile') + '：' : ''}${norm}${cleanLines ? ':' + cleanLines : ''}${extraText ? ' · ' + extraText : ''}`,
+          onClick: clickable ? () => ctx.openFile(norm, cleanLines) : undefined,
+        },
+        h('span', { className: 'fn' }, fname),
+        cleanLines ? h('span', { className: 'ln' }, 'L' + cleanLines) : null,
+        extraText ? h('span', { className: 'ln' }, extraText) : null,
+        dir ? h('span', { className: 'dir' }, dir) : null)
+      }
+      const evidenceEl = list => {
+        const items = arr(list)
+        if (!items.length) return null
+        return h('div', null, items.map((x, i) => renderFilePill(x.path, x.lines || '', x.symbol || '', i)))
+      }
+      const codeEl = c => {
+        if (!c) return null
+        const raw = codeText(c)
+        const parts = raw.split(/[\n；;]+/).map(s => s.trim()).filter(Boolean)
+        const parsed = parts.map(extractPath)
+        if (parsed.some(Boolean)) {
+          return h('div', null, parts.map((line, i) => parsed[i]
+            ? renderFilePill(parsed[i].file, parsed[i].lines, '', i)
+            : h('div', { key: i, className: 'pdv-code' }, line)))
+        }
+        return h('div', { className: 'pdv-code' }, raw)
+      }
+      const prdRefEl = ref => {
+        if (!ref) return null
+        const ranges = parsePrdRanges(ref)
+        const parsed = extractPath(ref)
+        return h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' } },
+          parsed ? renderFilePill(parsed.file, parsed.lines, '', 0) : h('span', { className: 'pdv-code' }, ref),
+          ctx.hasPrd && ranges.length
+            ? h('button', { type: 'button', className: 'pdv-btn', onClick: () => ctx.openPrdAt(ref) }, t('prdDoc.locate'))
+            : null)
+      }
+      const promptSpec = buildItemPrompt(ctx, sel)
+      const quoteBtn = (spec) => {
+        const s = typeof spec === 'string' ? { text: spec, key: spec } : (spec || promptSpec)
+        return h(Fragment, null,
+          h('button', { className: 'pdv-btn', onClick: () => ctx.quote(s.text, { key: s.key }) }, ctx.quoteLabel ?? t('drawer.quote')),
+          ctx.sendChat ? h('button', { className: 'pdv-btn', onClick: () => ctx.sendChat(s.text) }, t('drawer.sendChat')) : null)
+      }
+      const historyFold = list => {
+        const items = arr(list)
+        if (!items.length) return null
+        return h('details', { className: 'pdv-fold' },
+          h('summary', null, `${t('drawer.history')}（${items.length}）`),
+          h('ul', { className: 'pdv-hist' }, items.slice().reverse().slice(0, 12).map((x, i) => h('li', { key: i },
+            h('b', null, x.from && x.to ? `${t('p.' + x.from)} → ${t('p.' + x.to)}` : (x.op ?? '')), ' · ', shortDate(x.at), ' · ', x.actor ?? '',
+            x.reason ? h('div', null, x.reason) : null, x.commit ? h('div', { className: 'pdv-code' }, x.commit) : null, x.answer ? h('div', null, x.answer) : null))))
+      }
+      const reviewBox = (kind, item) => {
+        if (item.review?.state !== 'pending') return null
+        const revPrompt = buildItemPrompt(ctx, { id: item.id }, 'review')
+        // 关联证据与功能卡片中的精确行号，让点击「待复核命中文件」也能直接定位到行
+        const lineByPath = new Map()
+        const lineByName = new Map()
+        const rememberLine = x => {
+          const p = String(x?.path || x?.file || '').replace(/\\/g, '/')
+          const l = String(x?.lines || '').trim()
+          if (!p || !l) return
+          if (!lineByPath.has(p)) lineByPath.set(p, l)
+          const bn = p.split('/').pop()
+          if (bn && !lineByName.has(bn)) lineByName.set(bn, l)
+        }
+        arr(item.evidence).forEach(rememberLine)
+        if (kind === 'feature') {
+          const impl = index.data.cards?.[item.id]?.impl
+          arr(impl?.files).forEach(rememberLine)
+          const walk = ns => { for (const n of arr(ns)) { if (n && typeof n === 'object') { rememberLine(n); walk(n.children) } } }
+          walk(impl?.logicTree)
+        }
+        return h('div', { className: 'pdv-review' },
+          h('b', null, '⟳ ' + t('drawer.reviewTitle')),
+          h('div', { style: { margin: '6px 0' } }, arr(item.review.files).map((f, i) => {
+            const norm = String(f || '').replace(/\\/g, '/')
+            const bn = norm.split('/').pop()
+            const matchedLines = lineByPath.get(norm) || (bn ? lineByName.get(bn) : '') || ''
+            return renderFilePill(norm, matchedLines, '', i)
+          })),
+          !ctx.readOnly ? h(Fragment, null,
+            h('textarea', { className: 'pdv-textarea', placeholder: t('drawer.reviewNote'), value: note, onChange: e => setNote(e.target.value) }),
+            h('div', { className: 'pdv-actions' },
+              h('button', { className: 'pdv-btn', disabled: busy || !note.trim(), onClick: () => run([{ op: 'review', kind, id: item.id, note }], note) }, t('drawer.reviewOk')),
+              h('button', { type: 'button', className: 'pdv-btn', onClick: () => (ctx.sendChat ? ctx.sendChat(revPrompt.text) : ctx.quote(revPrompt.text, { key: revPrompt.key })) }, t('drawer.reviewAi')))) : null)
+      }
 
-      // 卡片内局部节点
+      // 探索类视图单击选中态：在被点节点旁就地弹出紧凑气泡卡（Popover），鼠标零移动看说明/源码/直连 AI
+      if (ctx.isPopover) {
+        let pKind = 'k-feature', pId = '', pTitle = '', pDesc = '', pBadge = null, pCardId = null, pFile = null
+        const firstCodePill = (evList, codeStr, fallbackFiles) => {
+          const ev = [...arr(evList), ...arr(fallbackFiles)].find(x => x?.path || x?.file)
+          if (ev) return renderFilePill(ev.path || ev.file, ev.lines || '', '', 0)
+          if (codeStr) {
+            const firstPart = codeText(codeStr).split(/[\n；;]+/).map(s => s.trim()).find(Boolean)
+            const parsed = extractPath(firstPart)
+            if (parsed) return renderFilePill(parsed.file, parsed.lines, '', 0)
+          }
+          return null
+        }
+        if (sel?.local) {
+          const n = sel.local, it = n.item ?? {}
+          pId = n.id
+          if (n.kind === 'mind') {
+            pKind = 'k-feature'; pTitle = it.label ?? ''; pDesc = it.detail || it.symbol || ''
+            if (it.tag) pBadge = h('span', { className: 'pdv-pill' }, it.tag)
+            if (it.target && index.byId.get(it.target)?.kind === 'feature') pCardId = it.target
+            if (it.file) pFile = renderFilePill(it.file, it.lines || '', '', 0)
+          } else {
+            pKind = { rule: 'k-rule', compat: 'k-rule', step: 'k-feature', pre: 'k-module' }[n.kind] ?? 'k-module'
+            pTitle = it.name ?? it.t ?? it.cond ?? ''
+            pDesc = [it.d, it.what, it.act, it.fail ? `不满足：${it.fail}` : '', it.impact, it.need ? `需调整：${it.need}` : '', it.note].filter(Boolean).join('\n')
+            if (it.tag) pBadge = h('span', { className: 'pdv-pill' }, it.tag)
+            pFile = firstCodePill(null, it.code, null)
+          }
+        } else {
+          const e = index.byId.get(sel?.id)
+          if (!e) return null
+          const it = e.item
+          pKind = 'k-' + e.kind; pId = it.id; pTitle = it.title ?? it.name ?? ''
+          if (e.kind === 'feature') {
+            const fp = featureProgress(index, it)
+            pCardId = it.id
+            pDesc = it.now || it.prd || it.todo || ''
+            pFile = firstCodePill(it.evidence, it.code, index.data.cards?.[it.id]?.impl?.files)
+            pBadge = h(Fragment, null,
+              h('span', { className: cx('pdv-pill', 'st-' + it.status) }, t('fs.' + it.status)),
+              fp.state === 'done' ? h('span', { className: 'pdv-cnt done' }, '✓ ' + t('fp.done')) : null,
+              fp.state === 'doing' ? h('span', { className: 'pdv-cnt doing' }, '● ' + t('fp.doing')) : null,
+              it.review?.state === 'pending' ? h('span', { className: 'pdv-cnt rv' }, '⟳ ' + t('flag.review')) : null)
+          } else if (e.kind === 'issue') {
+            pDesc = [it.where, it.suggest ? `建议：${it.suggest}` : ''].filter(Boolean).join('\n')
+            pFile = firstCodePill(it.evidence, it.code, null)
+            pBadge = h(Fragment, null, h('span', { className: cx('pdv-pill', 'sev-' + it.sev) }, t('sev.' + it.sev)), h(Prog, { ctx, kind: 'issue', progress: it.progress }))
+          } else if (e.kind === 'adjustment') {
+            pDesc = it.after || it.now || ''
+            pFile = firstCodePill(it.evidence, it.code, null)
+            pBadge = h(Fragment, null, h('span', { className: 'pdv-pill' }, t('an.' + it.status)), h(Prog, { ctx, kind: 'adjustment', progress: it.progress }))
+          } else {
+            pDesc = it.desc || it.sub || it.note || ''
+            pFile = firstCodePill(it.evidence, it.code, null)
+          }
+        }
+        const vw = typeof window !== 'undefined' ? window.innerWidth : 1024
+        const vh = typeof window !== 'undefined' ? window.innerHeight : 768
+        const popW = Math.min(360, Math.max(240, vw - 20))
+        const anc = ctx.selAnchor
+        const popStyle = anc ? (() => {
+          const left = Math.round(Math.max(10, Math.min(vw - popW - 10, anc.cx - popW / 2)))
+          const below = vh - anc.bottom
+          const above = anc.top
+          if (below >= 185 || below >= above) {
+            return { left, top: Math.round(Math.max(46, Math.min(vh - 150, anc.bottom + 8))) }
+          }
+          return { left, bottom: Math.round(Math.max(12, Math.min(vh - 150, vh - anc.top + 8))) }
+        })() : { right: 14, top: 52 }
+        const popQuoteLbl = ctx.quoteLabel === '附到下条消息' ? t('drawer.popQuote') : (ctx.quoteLabel || t('prdDoc.quote'))
+
+        return h('aside', { className: cx('pdv-drawer is-popover', pKind), style: popStyle, onClick: ev => ev.stopPropagation() },
+          h('div', { className: 'pdv-pop-hd' },
+            h('div', { className: 'pdv-pop-title' },
+              h('div', { className: 't' }, h('span', { className: 'pdv-id' }, pId), pTitle),
+              pBadge ? h('div', { className: 'pdv-pop-badges' }, pBadge) : null),
+            h('div', { className: 'pdv-pop-acts' },
+              h('button', { type: 'button', className: 'pdv-btn', onClick: ctx.expandDrawer }, t('drawer.peekDetail')),
+              h('button', { type: 'button', className: 'pdv-btn ghost', onClick: ctx.onClose, title: t('drawer.close') }, '✕'))),
+          pDesc ? h('div', { className: 'pdv-pop-desc' }, pDesc) : null,
+          h('div', { className: 'pdv-pop-foot' },
+            pFile,
+            pCardId ? h('button', { type: 'button', className: 'pdv-btn pri', onClick: () => ctx.openCard(pCardId) }, t('drawer.openCard')) : null,
+            promptSpec.text ? h('button', { type: 'button', className: 'pdv-btn', onClick: () => ctx.quote(promptSpec.text, { key: promptSpec.key }) }, popQuoteLbl) : null,
+            promptSpec.text && ctx.sendChat ? h('button', { type: 'button', className: 'pdv-btn', onClick: () => ctx.sendChat(promptSpec.text) }, t('drawer.popSend')) : null))
+      }
+
+      // 卡片内局部节点（步骤、前置、规则、兼容、思维脑图逻辑/影响节点）
       if (sel?.local) {
         const n = sel.local, it = n.item ?? {}
+        if (n.kind === 'mind') {
+          const targetEntry = it.target ? index.byId.get(it.target) : null
+          return h('aside', { className: 'pdv-drawer k-feature', onClick: e => e.stopPropagation() },
+            head(n.id, it.label ?? '', it.tag ? h('span', { className: 'pdv-pill' }, it.tag) : null),
+            it.detail ? h(RichBlock, { t, label: t('drawer.desc'), text: it.detail, tone: 'prd' }) : null,
+            kv([[it.symbol ? '方法 / 符号' : '', it.symbol ? h('span', { className: 'pdv-code' }, it.symbol) : null],
+              [it.file ? t('drawer.code') : '', it.file ? renderFilePill(it.file, it.lines || '', '', 0) : null],
+              [targetEntry ? '关联对象' : '', targetEntry ? chips([it.target]) : null]]),
+            h('div', { className: 'pdv-actions' },
+              targetEntry?.kind === 'feature' ? h('button', { className: 'pdv-btn pri', onClick: () => ctx.openCard(it.target) }, `打开 ${it.target} 卡片`) : null,
+              quoteBtn(promptSpec)))
+        }
         const fields = n.kind === 'rule' ? [[t('drawer.when'), it.when], [t('drawer.what'), it.what], [t('drawer.fail'), it.fail], [t('drawer.extra'), it.extra]]
           : n.kind === 'pre' ? [[t('drawer.cond'), it.cond], [t('drawer.act'), it.act], [t('drawer.msg'), it.msg], [t('drawer.extra'), it.note]]
             : n.kind === 'compat' ? [[t('drawer.impact'), it.impact], [t('drawer.need'), it.need], [t('drawer.regress'), it.regress]]
               : [[t('drawer.desc'), it.d], ['', it.tag]]
         return h('aside', { className: 'pdv-drawer ' + ({ rule: 'k-rule', compat: 'k-rule', step: 'k-feature', pre: 'k-module' }[n.kind] ?? 'k-module'), onClick: e => e.stopPropagation() },
           head(n.id, it.name ?? it.t ?? it.cond ?? ''),
-          kv([...fields, [t('drawer.prdRef'), it.prd], [t('drawer.code'), codeEl(it.code)]]),
-          h('div', { className: 'pdv-actions' }, quoteBtn(`${sel.fid} 卡片 ${n.id}（${it.name ?? it.t ?? it.cond ?? ''}）：`)))
+          h(PrdExcerptBox, { ctx, refText: it.prd }),
+          kv([...fields, [t('drawer.prdRef'), prdRefEl(it.prd)], [t('drawer.code'), codeEl(it.code)]]),
+          h('div', { className: 'pdv-actions' }, quoteBtn(promptSpec)))
       }
       const e = index.byId.get(sel.id)
       if (!e) return null
       const it = e.item
       if (e.kind === 'feature') {
         const d = index.derived
+        const fp = featureProgress(index, it)
+        const progPill = fp.state === 'done'
+          ? h('span', { className: 'pdv-cnt done' }, '✓ ' + t('fp.done') + (fp.adjTotal ? `（${fp.adjDone}/${fp.adjTotal}）` : ''))
+          : fp.state === 'doing'
+            ? h('span', { className: 'pdv-cnt doing' }, '● ' + t('fp.doing') + (fp.adjTotal ? `（${fp.adjDone}/${fp.adjTotal}）` : ''))
+            : fp.state === 'todo'
+              ? h('span', { className: 'pdv-pill' }, t('fp.todo'))
+              : null
+        const hasOpenAdj = fp.adjs.some(a => !index.closed(a.id))
         return h('aside', { className: 'pdv-drawer k-' + e.kind, onClick: ev => ev.stopPropagation() },
-          head(it.id, it.name, h('span', { className: cx('pdv-pill', 'st-' + it.status) }, t('fs.' + it.status))),
+          head(it.id, it.name, h(Fragment, null, h('span', { className: cx('pdv-pill', 'st-' + it.status) }, t('fs.' + it.status)), progPill ? ' ' : null, progPill)),
           reviewBox('feature', it),
-          h('div', { className: 'pdv-actions' }, h('button', { className: 'pdv-btn pri', onClick: () => ctx.openCard(it.id) }, t('drawer.openCard')), quoteBtn(`处理功能 ${it.id}（${it.name}）：`)),
-          kv([[t('card.prd'), it.prd], [t('card.now'), it.now], [t('card.todo'), it.todo],
-            [t('card.issues'), d.featureQs[it.id]?.length ? chips(d.featureQs[it.id]) : null],
+          h('div', { className: 'pdv-actions' }, h('button', { className: 'pdv-btn pri', onClick: () => ctx.openCard(it.id) }, t('drawer.openCard')), quoteBtn(promptSpec)),
+          fp.adjs.length ? h('div', { className: 'pdv-fadj-list' },
+            h('div', { className: 'hd' }, ctx.readOnly ? t('card.adjs') : t('fp.adjQuick')),
+            fp.adjs.map(a => {
+              const closed = index.closed(a.id)
+              return h('div', { key: a.id, className: cx('pdv-fadj-row', closed && 'closed') },
+                h('span', { className: 'pdv-id' }, a.id),
+                h('span', { className: 'ttl', onClick: () => ctx.select({ id: a.id }) }, a.title),
+                h(Prog, { ctx, kind: 'adjustment', progress: a.progress }),
+                ctx.readOnly ? null : (closed
+                  ? h('button', { type: 'button', className: 'pdv-btn', disabled: busy, onClick: () => run([{ op: 'progress', kind: 'adjustment', id: a.id, to: 'todo' }], '重新打开 ' + a.id) }, t('act.reopen'))
+                  : h(Fragment, null,
+                    a.progress !== 'doing' ? h('button', { type: 'button', className: 'pdv-btn', disabled: busy, onClick: () => run([{ op: 'progress', kind: 'adjustment', id: a.id, to: 'doing' }], '开始处理 ' + a.id) }, t('act.doing')) : null,
+                    h('button', { type: 'button', className: 'pdv-btn pri', disabled: busy || !reason.trim(), title: !reason.trim() ? t('act.needReason') : undefined, onClick: () => run([{ op: 'progress', kind: 'adjustment', id: a.id, to: 'done', reason: reason.trim() }], reason.trim()) }, t('act.done')))))
+            }),
+            !ctx.readOnly && hasOpenAdj ? h('div', { className: 'pdv-fadj-note' },
+              h('input', { className: 'pdv-input', placeholder: t('fp.quickNote'), value: reason, onChange: ev => setReason(ev.target.value) })) : null) : null,
+          h(RichBlock, { t, label: t('card.prd'), text: it.prd, tone: 'prd' }),
+          h(PrdExcerptBox, { ctx, refText: it.prdRef || it.prd }),
+          h(RichBlock, { t, label: t('card.now'), text: it.now, tone: 'now' }),
+          h(RichBlock, { t, label: t('card.todo'), text: it.todo, tone: 'todo' }),
+          kv([[t('card.issues'), d.featureQs[it.id]?.length ? chips(d.featureQs[it.id]) : null],
             [t('card.adjs'), d.featureAdj[it.id]?.length ? chips(d.featureAdj[it.id]) : null],
             [t('card.mods'), d.featureMods[it.id]?.length ? chips(d.featureMods[it.id]) : null],
             [t('card.rules'), Object.keys(d.featureRules[it.id] ?? {}).length ? chips(Object.keys(d.featureRules[it.id])) : null],
-            [t('card.related'), arr(it.rel).length ? chips(it.rel) : null],
-            [t('drawer.prdRef'), it.prdRef], [t('drawer.code'), codeEl(it.code)]]))
+            (() => {
+              const relIds = [...new Set([...arr(it.rel), ...arr(index.data.cards?.[it.id]?.related).map(r => normRel(r)?.id).filter(Boolean)])]
+              return [t('card.related'), relIds.length ? chips(relIds) : null]
+            })(),
+            [t('drawer.evidence'), arr(it.evidence).length ? evidenceEl(it.evidence) : null]]),
+          it.code ? h('details', { className: 'pdv-fold' }, h('summary', null, t('drawer.code')), codeEl(it.code)) : null,
+          it.prdRef ? h('details', { className: 'pdv-fold' }, h('summary', null, t('drawer.prdRef')), prdRefEl(it.prdRef)) : null)
       }
       if (e.kind === 'issue') {
         const closed = index.closed(it.id)
@@ -1857,19 +3983,26 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
         }, busy ? t('drawer.saving') : t(to === 'open' ? 'act.reopen' : 'act.' + to))
         return h('aside', { className: 'pdv-drawer k-' + e.kind, onClick: ev => ev.stopPropagation() },
           head(it.id, it.title, h(Fragment, null, h('span', { className: cx('pdv-pill', 'sev-' + it.sev) }, `${it.type} · ${t('sev.' + it.sev)}`), ' ', h(Prog, { ctx, kind: 'issue', progress: it.progress }))),
-          h('div', { className: 'pdv-opbox' },
-            closed ? null : h('textarea', { className: 'pdv-textarea', placeholder: t('drawer.answerPh'), value: answer, onChange: ev => setAnswer(ev.target.value), style: { marginBottom: 6 } }),
-            h('textarea', { className: 'pdv-textarea', placeholder: t('drawer.reason'), value: reason, onChange: ev => setReason(ev.target.value) }),
-            h('div', { className: 'pdv-actions' },
-              closed ? act('open', false) : h(Fragment, null, act('resolved', true, 'pri'), act('answered', false), act('wontfix', true, 'danger')),
-              quoteBtn(`处理问题 ${it.id}（${it.title}）：`)),
-            closed ? null : h('div', { className: 'pdv-hint' }, t('drawer.closeHint'))),
+          ctx.readOnly
+            ? h('div', { className: 'pdv-actions' }, quoteBtn(promptSpec))
+            : h('div', { className: 'pdv-opbox' },
+              closed ? null : h('textarea', { className: 'pdv-textarea', placeholder: t('drawer.answerPh'), value: answer, onChange: ev => setAnswer(ev.target.value), style: { marginBottom: 6 } }),
+              h('textarea', { className: 'pdv-textarea', placeholder: t('drawer.reason'), value: reason, onChange: ev => setReason(ev.target.value) }),
+              h('div', { className: 'pdv-actions' },
+                closed ? act('open', false) : h(Fragment, null, act('resolved', true, 'pri'), act('answered', false), act('wontfix', true, 'danger')),
+                quoteBtn(promptSpec)),
+              closed ? null : h('div', { className: 'pdv-hint' }, t('drawer.closeHint'))),
           reviewBox('issue', it),
-          kv([[t('drawer.where'), it.where], [t('drawer.impact'), it.impact], [t('drawer.suggest'), it.suggest], [t('drawer.answer'), it.answer],
-            [t('drawer.features'), chips(it.features)], [t('drawer.blocks'), index.derived.issueAdj[it.id]?.length ? chips(index.derived.issueAdj[it.id]) : null],
-            [t('drawer.prdRef'), it.prd], [t('drawer.code'), codeEl(it.code)],
-            [t('drawer.evidence'), arr(it.evidence).length ? codeEl(arr(it.evidence).map(x => `${x.path}${x.symbol ? ' · ' + x.symbol : ''}${x.lines ? ' · ' + x.lines : ''}`)) : null]]),
-          h('dl', { className: 'pdv-kv' }, h('dt', null, t('drawer.history'))), history(it.history))
+          h(RichBlock, { t, label: t('drawer.where'), text: it.where, tone: 'warn' }),
+          h(PrdExcerptBox, { ctx, refText: it.prd }),
+          h(RichBlock, { t, label: t('drawer.impact'), text: it.impact, tone: 'todo' }),
+          h(RichBlock, { t, label: t('drawer.suggest'), text: it.suggest, tone: 'prd' }),
+          h(RichBlock, { t, label: t('drawer.answer'), text: it.answer, tone: 'now' }),
+          kv([[t('drawer.features'), chips(it.features)], [t('drawer.blocks'), index.derived.issueAdj[it.id]?.length ? chips(index.derived.issueAdj[it.id]) : null],
+            [t('drawer.evidence'), arr(it.evidence).length ? evidenceEl(it.evidence) : null]]),
+          it.code ? h('details', { className: 'pdv-fold' }, h('summary', null, t('drawer.code')), codeEl(it.code)) : null,
+          it.prd ? h('details', { className: 'pdv-fold' }, h('summary', null, t('drawer.prdRef')), prdRefEl(it.prd)) : null,
+          historyFold(it.history))
       }
       if (e.kind === 'adjustment') {
         const closed = index.closed(it.id)
@@ -1880,30 +4013,474 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
         }, busy ? t('drawer.saving') : t(to === 'todo' ? 'act.reopen' : 'act.' + to))
         return h('aside', { className: 'pdv-drawer k-' + e.kind, onClick: ev => ev.stopPropagation() },
           head(it.id, it.title, h(Fragment, null, h('span', { className: 'pdv-pill' }, t('an.' + it.status)), ' ', h(Prog, { ctx, kind: 'adjustment', progress: it.progress }))),
-          h('div', { className: 'pdv-opbox' },
-            h('textarea', { className: 'pdv-textarea', placeholder: t('drawer.reason'), value: reason, onChange: ev => setReason(ev.target.value) }),
-            h('div', { className: 'pdv-actions' },
-              closed ? act('todo', false) : h(Fragment, null, act('done', true, 'pri'), it.progress !== 'doing' ? act('doing', false) : null, act('verified', true), act('dropped', true, 'danger')),
-              quoteBtn(`处理改造 ${it.id}（${it.title}）：`)),
-            closed ? null : h('div', { className: 'pdv-hint' }, t('drawer.closeHint'))),
+          ctx.readOnly
+            ? h('div', { className: 'pdv-actions' }, quoteBtn(promptSpec))
+            : h('div', { className: 'pdv-opbox' },
+              h('textarea', { className: 'pdv-textarea', placeholder: t('drawer.reason'), value: reason, onChange: ev => setReason(ev.target.value) }),
+              h('div', { className: 'pdv-actions' },
+                closed ? act('todo', false) : h(Fragment, null, act('done', true, 'pri'), it.progress !== 'doing' ? act('doing', false) : null, act('verified', true), act('dropped', true, 'danger')),
+                quoteBtn(promptSpec)),
+              closed ? null : h('div', { className: 'pdv-hint' }, t('drawer.closeHint'))),
           reviewBox('adjustment', it),
-          kv([[t('drawer.now'), it.now], [t('drawer.after'), it.after],
-            [t('drawer.blockedBy'), arr(it.blocked).length ? chips(it.blocked) : null],
+          h(RichBlock, { t, label: t('drawer.now'), text: it.now, tone: 'now' }),
+          h(RichBlock, { t, label: t('drawer.after'), text: it.after, tone: 'todo' }),
+          kv([[t('drawer.blockedBy'), arr(it.blocked).length ? chips(it.blocked) : null],
             [t('drawer.features'), chips(it.features)],
-            [t('drawer.evidence'), arr(it.evidence).length ? codeEl(arr(it.evidence).map(x => `${x.path}${x.symbol ? ' · ' + x.symbol : ''}`)) : null]]),
-          h('dl', { className: 'pdv-kv' }, h('dt', null, t('drawer.history'))), history(it.history))
+            [t('drawer.evidence'), arr(it.evidence).length ? evidenceEl(it.evidence) : null]]),
+          historyFold(it.history))
       }
       if (e.kind === 'rule') {
         return h('aside', { className: 'pdv-drawer k-' + e.kind, onClick: ev => ev.stopPropagation() },
           head(it.id, it.name),
-          kv([[t('drawer.desc'), it.desc], [t('drawer.extra'), it.note], [t('drawer.uses'), chips(Object.keys(it.uses ?? {}))], [t('card.issues'), arr(it.q).length ? chips(it.q) : null], [t('card.adjs'), arr(it.adj).length ? chips(it.adj) : null]]),
-          h('div', { className: 'pdv-actions' }, quoteBtn(`共用规则 ${it.id}（${it.name}）：`)))
+          h(RichBlock, { t, label: t('drawer.desc'), text: it.desc, tone: 'prd' }),
+          h(PrdExcerptBox, { ctx, refText: it.note }),
+          kv([[t('drawer.extra'), it.note], [t('drawer.uses'), chips(Object.keys(it.uses ?? {}))], [t('card.issues'), arr(it.q).length ? chips(it.q) : null], [t('card.adjs'), arr(it.adj).length ? chips(it.adj) : null]]),
+          h('div', { className: 'pdv-actions' }, quoteBtn(promptSpec)))
       }
       return h('aside', { className: 'pdv-drawer k-' + e.kind, onClick: ev => ev.stopPropagation() },
         head(it.id, it.name, e.kind === 'module' ? h('span', { className: 'pdv-pill' }, t('need.' + it.need)) : null),
-        kv([[t('drawer.desc'), it.sub], ['IO', it.io], [t('drawer.extra'), it.note], [t('drawer.features'), chips(it.features)],
-          [t('card.adjs'), arr(it.adj).length ? chips(it.adj) : null], [t('card.issues'), arr(it.q).length ? chips(it.q) : null], [t('drawer.code'), codeEl(it.code)]]),
-        h('div', { className: 'pdv-actions' }, quoteBtn(`${it.id}（${it.name}）：`)))
+        h(RichBlock, { t, label: t('drawer.desc'), text: it.sub, tone: 'prd' }),
+        h(RichBlock, { t, label: 'IO', text: it.io, tone: 'todo' }),
+        h(RichBlock, { t, label: t('drawer.extra'), text: it.note, tone: 'now' }),
+        kv([[t('drawer.features'), chips(it.features)],
+          [t('card.adjs'), arr(it.adj).length ? chips(it.adj) : null], [t('card.issues'), arr(it.q).length ? chips(it.q) : null],
+          [t('drawer.evidence'), arr(it.evidence).length ? evidenceEl(it.evidence) : null]]),
+        it.code ? h('details', { className: 'pdv-fold' }, h('summary', null, t('drawer.code')), codeEl(it.code)) : null,
+        h('div', { className: 'pdv-actions' }, quoteBtn(promptSpec)))
+    }
+
+    // ------------------------------------------------------------ PRD 原文双向联动页签
+    /** 从 prdRef / prd 文本提取行号区间：如 xxx.md:95;110-115 或 PRD 243、294–308。 */
+    function parsePrdRanges(refStr) {
+      if (!refStr) return []
+      const s = String(refStr)
+      const tail = s.includes('.md:') ? s.slice(s.indexOf('.md:') + 4) : s
+      const out = []
+      for (const m of tail.matchAll(/(\d{1,5})(?:\s*[-–—~]\s*(\d{1,5}))?/g)) {
+        const a = Number(m[1]), b = m[2] ? Number(m[2]) : a
+        if (a > 0 && a < 50000 && b >= a && b - a <= 500) out.push([a, b])
+      }
+      const seen = new Set()
+      return out.filter(([a, b]) => { const k = `${a}-${b}`; if (seen.has(k)) return false; seen.add(k); return true }).sort((x, y) => x[0] - y[0])
+    }
+
+    function buildPrdAnchorMap(data) {
+      const byStart = new Map()
+      const covered = new Set()
+      const add = (id, ref) => {
+        for (const [s, e] of parsePrdRanges(ref)) {
+          if (!byStart.has(s)) byStart.set(s, [])
+          const list = byStart.get(s)
+          if (!list.includes(id)) list.push(id)
+          for (let ln = s; ln <= Math.min(e, s + 60); ln++) covered.add(ln)
+        }
+      }
+      for (const f of arr(data?.features)) add(f.id, f.prdRef || f.prd)
+      for (const q of arr(data?.issues)) add(q.id, q.prd)
+      for (const g of arr(data?.rules)) add(g.id, g.note)
+      return { byStart, covered }
+    }
+
+    const MD_TBL_ROW = /^\s*\|.*\|\s*$/
+    const MD_TBL_SEP = /^\s*\|[\s:|-]+\|\s*$/
+
+    function splitMdTableCells(line) {
+      const inner = String(line || '').trim().replace(/^\|/, '').replace(/\|$/, '')
+      const cells = []
+      let cur = ''
+      for (let i = 0; i < inner.length; i++) {
+        if (inner[i] === '\\' && inner[i + 1] === '|') { cur += '|'; i++; continue }
+        if (inner[i] === '|') { cells.push(cur.trim()); cur = ''; continue }
+        cur += inner[i]
+      }
+      cells.push(cur.trim())
+      return cells
+    }
+
+    function serializeHtmlNode(node) {
+      if (!node) return ''
+      if (node.nodeType === 3) return node.nodeValue || ''
+      if (node.nodeType !== 1) return ''
+      const tag = node.tagName.toLowerCase()
+      if (tag === 'img') {
+        const src = node.getAttribute('src') || ''
+        return src ? `![](${src})` : ''
+      }
+      if (tag === 'br') return '\n'
+      if (tag === 'colgroup' || tag === 'col' || tag === 'style' || tag === 'script') return ''
+      if (tag === 'table') {
+        const subRows = []
+        const trs = []
+        for (const ch of node.children) {
+          const ct = ch.tagName.toLowerCase()
+          if (ct === 'tr') trs.push(ch)
+          else if (ct === 'thead' || ct === 'tbody' || ct === 'tfoot') {
+            for (const tr of ch.children) if (tr.tagName.toLowerCase() === 'tr') trs.push(tr)
+          }
+        }
+        for (const tr of trs) {
+          const cs = [...tr.children].filter(c => /^(td|th)$/i.test(c.tagName)).map(c => serializeHtmlNode(c).trim()).filter(Boolean)
+          if (cs.length) subRows.push(cs.length === 1 ? `**${cs[0]}**` : cs.join(' ｜ '))
+        }
+        return subRows.join('\n')
+      }
+      const inner = [...node.childNodes].map(serializeHtmlNode).join('')
+      if (tag === 'strong' || tag === 'b') { const t = inner.trim(); return t ? `**${t}**` : '' }
+      if (tag === 'em' || tag === 'i') { const t = inner.trim(); return t ? `*${t}*` : '' }
+      if (tag === 'code') { const t = inner.trim(); return t ? `\`${t}\`` : '' }
+      if (tag === 'p' || tag === 'div' || tag === 'li') { const t = inner.trim(); return t ? `${t}\n` : '' }
+      return inner
+    }
+
+    function parseHtmlTableBlock(rawLines, start) {
+      const html = rawLines.join('\n')
+      const rows = []
+      if (typeof document !== 'undefined') {
+        const tpl = document.createElement('template')
+        tpl.innerHTML = html
+        const tbl = tpl.content.querySelector('table')
+        if (tbl) {
+          const trs = []
+          for (const ch of tbl.children) {
+            const ct = ch.tagName.toLowerCase()
+            if (ct === 'tr') trs.push(ch)
+            else if (ct === 'thead' || ct === 'tbody' || ct === 'tfoot') {
+              for (const tr of ch.children) if (tr.tagName.toLowerCase() === 'tr') trs.push(tr)
+            }
+          }
+          for (const tr of trs) {
+            const cells = []
+            let isHead = false
+            for (const cell of tr.children) {
+              const ct = cell.tagName.toLowerCase()
+              if (ct !== 'td' && ct !== 'th') continue
+              if (ct === 'th') isHead = true
+              const text = serializeHtmlNode(cell).replace(/\n{3,}/g, '\n\n').trim()
+              cells.push(text)
+            }
+            if (cells.length && cells.some(c => c !== '')) rows.push({ lno: start, cells, isHead })
+          }
+        }
+      }
+      if (!rows.length) return null
+      const firstIsHeader = rows.length > 1 && (rows[0].isHead || rows[0].cells.every(c => !c || /^\*\*[^*]+\*\*$/.test(c)))
+      return {
+        type: 'table',
+        start,
+        end: start + rawLines.length - 1,
+        headers: firstIsHeader ? rows[0].cells : null,
+        rows: firstIsHeader ? rows.slice(1) : rows,
+        rawText: rows.map(r => r.cells.join(' ')).join('\n'),
+      }
+    }
+
+    function matchHeadingLine(line) {
+      const t = String(line || '').trim()
+      const hm = t.match(/^(#{1,4})\s+(.+?)\s*#*$/)
+      if (hm) return { level: hm[1].length, text: hm[2].trim() }
+      const bm = t.match(/^\*\*([^*\n]{2,56})\*\*$/)
+      if (bm && !/[。；;：:]$/.test(bm[1].trim())) {
+        const title = bm[1].trim()
+        const level = /^[一二三四五六七八九十]+[、.]/.test(title) ? 1 : /^（\d+）|\(\d+\)/.test(title) ? 3 : 2
+        return { level, text: title }
+      }
+      const nm = t.match(/^(\d+(?:\.\d+)*)\\?\.\s+\*\*([^*\n]{2,56})\*\*$/)
+      if (nm) {
+        const depth = nm[1].split('.').length
+        return { level: Math.min(4, depth + 1), text: `${nm[1]} ${nm[2].trim()}` }
+      }
+      return null
+    }
+
+    function isImgOnlyLine(line) {
+      const t = String(line || '').trim()
+      return /^!\[[^\]]*\]\((?:<[^>]+>|[^)\s]+)\)$/.test(t) || /^<img[^>]+src=["'][^"']+["'][^>]*>$/i.test(t)
+    }
+
+    /** 将 PRD 行数组解析为带精确起止行号的块级 Markdown AST，保留原始行号以便精准定位。 */
+    function parseMdBlocks(lines, startOffset = 1) {
+      const blocks = []
+      const n = lines.length
+      let i = 0
+      while (i < n) {
+        const line = lines[i] ?? ''
+        const trimmed = line.trim()
+        const lno = startOffset + i
+
+        if (!trimmed) { i++; continue }
+
+        // 1. 围栏代码块
+        const fence = trimmed.match(/^(`{3,}|~{3,})(.*)$/)
+        if (fence) {
+          const mark = fence[1][0].repeat(fence[1].length)
+          const codeLines = []
+          const start = lno
+          i++
+          while (i < n && !lines[i].trim().startsWith(mark)) { codeLines.push(lines[i]); i++ }
+          if (i < n) i++
+          blocks.push({ type: 'code', start, end: startOffset + i - 1, lang: fence[2].trim(), text: codeLines.join('\n'), rawText: codeLines.join('\n') })
+          continue
+        }
+
+        // 2. HTML 表格块（按嵌套深度收集完整外层 <table>...</table>）
+        if (/^<table\b/i.test(trimmed)) {
+          const start = lno
+          const tblLines = []
+          let depth = 0
+          while (i < n) {
+            const cur = lines[i]
+            tblLines.push(cur)
+            depth += (cur.match(/<table\b/gi) || []).length
+            depth -= (cur.match(/<\/table>/gi) || []).length
+            i++
+            if (depth <= 0) break
+          }
+          const blk = parseHtmlTableBlock(tblLines, start)
+          if (blk) blocks.push(blk)
+          continue
+        }
+
+        // 3. Markdown 表格块（自动忽略 Pandoc 空首行与分隔行）
+        if (MD_TBL_ROW.test(line)) {
+          const start = lno
+          const parsedRows = []
+          while (i < n && MD_TBL_ROW.test(lines[i])) {
+            const cur = lines[i]
+            const curLno = startOffset + i
+            i++
+            if (MD_TBL_SEP.test(cur)) continue
+            const cells = splitMdTableCells(cur)
+            if (cells.every(c => c === '')) continue
+            parsedRows.push({ lno: curLno, cells })
+          }
+          if (parsedRows.length) {
+            const hasHeader = parsedRows.length > 1
+            blocks.push({
+              type: 'table',
+              start,
+              end: startOffset + i - 1,
+              headers: hasHeader ? parsedRows[0].cells : null,
+              headerLno: hasHeader ? parsedRows[0].lno : null,
+              rows: hasHeader ? parsedRows.slice(1) : parsedRows,
+              rawText: parsedRows.map(r => r.cells.join(' ')).join('\n'),
+            })
+          }
+          continue
+        }
+
+        // 4. 标题块（Markdown # / Pandoc 加粗 / 编号章节）
+        const hd = matchHeadingLine(line)
+        if (hd) {
+          blocks.push({ type: 'heading', start: lno, end: lno, level: hd.level, text: hd.text, rawText: hd.text })
+          i++
+          continue
+        }
+
+        // 5. 独立图片行
+        if (isImgOnlyLine(line)) {
+          blocks.push({ type: 'image', start: lno, end: lno, line: trimmed, rawText: trimmed })
+          i++
+          continue
+        }
+
+        // 6. 引用块
+        if (/^>\s?/.test(trimmed)) {
+          const start = lno
+          const qLines = []
+          while (i < n && /^>\s?/.test(lines[i].trim())) { qLines.push(lines[i].trim().replace(/^>\s?/, '')); i++ }
+          blocks.push({ type: 'quote', start, end: startOffset + i - 1, lines: qLines, rawText: qLines.join('\n') })
+          continue
+        }
+
+        // 7. 列表块（无序 - / * / + 或有序 1.）
+        const ulm = trimmed.match(/^[-*+]\s+(.+)$/)
+        const olm = !ulm ? trimmed.match(/^\d+\\?\.\s+(.+)$/) : null
+        if (ulm || olm) {
+          const start = lno
+          const ordered = Boolean(olm)
+          const items = []
+          while (i < n) {
+            const t = lines[i].trim()
+            const m = ordered ? t.match(/^\d+\\?\.\s+(.+)$/) : t.match(/^[-*+]\s+(.+)$/)
+            if (!m || matchHeadingLine(lines[i])) break
+            items.push({ lno: startOffset + i, text: m[1] })
+            i++
+          }
+          blocks.push({ type: 'list', ordered, start, end: startOffset + i - 1, items, rawText: items.map(x => x.text).join('\n') })
+          continue
+        }
+
+        // 8. 普通段落（合并相邻正文行，遇特殊块停止）
+        const start = lno
+        const pLines = [trimmed]
+        i++
+        while (i < n) {
+          const nxt = lines[i] ?? ''
+          const nt = nxt.trim()
+          if (!nt || /^(`{3,}|~{3,})/.test(nt) || /^<table\b/i.test(nt) || MD_TBL_ROW.test(nxt) || matchHeadingLine(nxt) || isImgOnlyLine(nxt) || /^>\s?/.test(nt) || /^[-*+]\s+/.test(nt)) break
+          pLines.push(nt)
+          i++
+        }
+        const joined = pLines.join('\n')
+        blocks.push({ type: 'paragraph', start, end: startOffset + i - 1, text: joined, rawText: joined })
+      }
+      return blocks
+    }
+
+    /** 行内 Markdown 渲染（支持粗体、斜体、行内代码、内嵌原型图与清理 Pandoc 反斜杠转义）。 */
+    function renderInlineMd(text, images) {
+      const s = String(text ?? '').replace(/\\([.\[\]()*_~#<>])/g, '$1')
+      if (!s) return null
+      const lines = s.split('\n')
+      return lines.map((ln, li) => {
+        const tokens = []
+        const re = /(!\[[^\]]*\]\((?:<[^>]+>|[^)\s]+)\)|\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`]+`)/g
+        let last = 0, idx = 0, m
+        while ((m = re.exec(ln)) !== null) {
+          if (m.index > last) tokens.push(ln.slice(last, m.index))
+          const tok = m[0]
+          if (tok.startsWith('![')) {
+            const im = tok.match(/^!\[([^\]]*)\]\((?:<([^>]+)>|([^)\s]+))\)$/)
+            const url = (im?.[2] || im?.[3] || '').trim()
+            const src = images?.[url] || (/^data:/i.test(url) ? url : null)
+            tokens.push(src ? h('img', { key: idx++, className: 'pdv-prd-img', src, alt: im?.[1] || url }) : tok)
+          } else if (tok.startsWith('**')) {
+            tokens.push(h('strong', { key: idx++ }, tok.slice(2, -2)))
+          } else if (tok.startsWith('*')) {
+            tokens.push(h('em', { key: idx++ }, tok.slice(1, -1)))
+          } else {
+            tokens.push(h('code', { key: idx++ }, tok.slice(1, -1)))
+          }
+          last = m.index + tok.length
+        }
+        if (last < ln.length) tokens.push(ln.slice(last))
+        return h(Fragment, { key: li }, li > 0 ? h('br') : null, tokens.length ? tokens : ln)
+      })
+    }
+
+    /** 单个 Markdown 块内容渲染器（抽屉摘录与 PRD 原文页签共享）。 */
+    function MdBlockContent({ block, images, targetSet }) {
+      if (block.type === 'heading') {
+        const tag = 'h' + Math.min(4, Math.max(1, block.level))
+        return h(tag, { className: 'pdv-md-' + tag }, renderInlineMd(block.text, images))
+      }
+      if (block.type === 'image') {
+        const mdm = block.line.match(/!\[([^\]]*)\]\((?:<([^>]+)>|([^)\s]+))\)/)
+        const htm = !mdm ? block.line.match(/<img[^>]+src=["']([^"']+)["']/i) : null
+        const url = (mdm?.[2] || mdm?.[3] || htm?.[1] || '').trim()
+        const src = images?.[url] || (/^data:/i.test(url) ? url : null)
+        return src ? h('img', { className: 'pdv-prd-img', src, alt: mdm?.[1] || url }) : h('p', { className: 'pdv-md-p' }, block.line)
+      }
+      if (block.type === 'code') {
+        return h('pre', { className: 'pdv-md-pre' }, h('code', null, block.text))
+      }
+      if (block.type === 'quote') {
+        return h('blockquote', { className: 'pdv-md-quote' }, block.lines.map((ln, i) => h('div', { key: i }, renderInlineMd(ln, images))))
+      }
+      if (block.type === 'list') {
+        return h(block.ordered ? 'ol' : 'ul', { className: 'pdv-md-list' },
+          block.items.map((it, i) => h('li', { key: i }, renderInlineMd(it.text, images))))
+      }
+      if (block.type === 'table') {
+        return h('div', { className: 'pdv-md-tblwrap' },
+          h('table', { className: 'pdv-md-tbl' },
+            block.headers ? h('thead', null, h('tr', { className: targetSet?.has(block.headerLno) ? 'row-target' : undefined },
+              block.headers.map((c, ci) => h('th', { key: ci }, renderInlineMd(c.replace(/^\*\*|\*\*$/g, ''), images))))) : null,
+            h('tbody', null, block.rows.map((r, ri) => h('tr', { key: ri, className: targetSet?.has(r.lno) ? 'row-target' : undefined },
+              r.cells.map((c, ci) => h('td', { key: ci }, renderInlineMd(c, images))))))))
+      }
+      return h('p', { className: 'pdv-md-p' }, renderInlineMd(block.text, images))
+    }
+
+    function PrdDocView(ctx) {
+      const { t, index, prdDoc, prdTarget } = ctx
+      const [kw, setKw] = useState('')
+      const [linkedOnly, setLinkedOnly] = useState(false)
+      const [tocOpen, setTocOpen] = useState(() => (typeof window === 'undefined' ? true : window.innerWidth >= 1080))
+      const anchors = useMemo(() => buildPrdAnchorMap(index?.data), [index?.data])
+      const blocks = useMemo(() => (prdDoc?.available ? parseMdBlocks(prdDoc.lines, 1) : []), [prdDoc])
+
+      const targetSet = useMemo(() => {
+        const set = new Set()
+        for (const [s, e] of arr(prdTarget?.ranges)) {
+          for (let ln = s; ln <= Math.min(e, s + 40); ln++) set.add(ln)
+        }
+        return set
+      }, [prdTarget])
+
+      // 为每个块聚合其行号区间内的关联条目 ID
+      const enrichedBlocks = useMemo(() => blocks.map((b) => {
+        const idSet = new Set()
+        let hasCovered = false
+        for (let ln = b.start; ln <= b.end; ln++) {
+          if (anchors.covered.has(ln)) hasCovered = true
+          for (const id of arr(anchors.byStart.get(ln))) idSet.add(id)
+        }
+        return { ...b, linked: hasCovered || idSet.size > 0, ids: [...idSet] }
+      }), [blocks, anchors])
+
+      const scrollToLine = useCallback((lno, blockPos = 'center') => {
+        const hit = enrichedBlocks.find(b => b.start <= lno && lno <= b.end) || enrichedBlocks.find(b => b.start >= lno)
+        if (!hit) return
+        const el = document.getElementById('pdv-prd-blk-' + hit.start)
+        if (el?.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: blockPos })
+      }, [enrichedBlocks])
+
+      useEffect(() => {
+        const first = prdTarget?.ranges?.[0]?.[0]
+        if (first) scrollToLine(first, 'center')
+      }, [prdTarget, scrollToLine])
+
+      if (ctx.prdLoading || (!prdDoc && ctx.hasPrd)) {
+        return h('div', { className: 'pdv-empty' }, h('h3', null, t('prdDoc.loading')))
+      }
+      if (!prdDoc?.available) {
+        return h('div', { className: 'pdv-empty' }, h('h3', null, t('prdDoc.empty')), h('p', null, prdDoc?.reason || ''))
+      }
+
+      const q = kw.trim().toLowerCase()
+      const visibleBlocks = enrichedBlocks.filter((b) => {
+        const isTarget = [...targetSet].some(ln => ln >= b.start && ln <= b.end)
+        if (linkedOnly && !b.linked && b.type !== 'heading' && !isTarget) return false
+        if (q && !b.rawText.toLowerCase().includes(q) && !b.ids.some(id => id.toLowerCase().includes(q))) return false
+        return true
+      })
+
+      const hasToc = arr(prdDoc.headings).length > 0
+      return h(Fragment, null,
+        h('div', { className: 'pdv-bar pdv-sticky-bar' },
+          hasToc ? h('button', { type: 'button', className: cx('pdv-btn', tocOpen && 'pri'), onClick: () => setTocOpen(v => !v) }, tocOpen ? t('prdDoc.hideToc') : t('prdDoc.showToc')) : null,
+          h('input', { type: 'search', className: 'pdv-input search', placeholder: t('prdDoc.search'), value: kw, onChange: e => setKw(e.target.value) }),
+          h('label', { className: 'pdv-check' }, h('input', { type: 'checkbox', checked: linkedOnly, onChange: e => setLinkedOnly(e.target.checked) }), t('prdDoc.linkedOnly')),
+          h('span', { className: 'pdv-spacer' }),
+          h('span', { className: 'pdv-hint' }, `${prdDoc.file} · ${t('prdDoc.lines', { n: prdDoc.lineCount })} · ${t('prdDoc.linkedCount', { n: anchors.byStart.size })}`)),
+        h('div', { className: cx('pdv-doc-layout', (!hasToc || !tocOpen) && 'no-toc') },
+          hasToc && tocOpen ? h('aside', { className: 'pdv-doc-toc' },
+            h('div', { className: 'thd' },
+              h('h4', null, t('prdDoc.toc')),
+              h('button', { type: 'button', className: 'tclose', title: t('prdDoc.hideToc'), onClick: () => setTocOpen(false) }, '«')),
+            prdDoc.headings.map((hd, i) => h('button', { key: i, type: 'button', style: { paddingLeft: (hd.level - 1) * 10 + 6 }, title: `L${hd.line} ${hd.text}`, onClick: () => scrollToLine(hd.line, 'start') }, hd.text))) : null,
+          h('div', { className: 'pdv-doc-body' },
+            visibleBlocks.length
+              ? visibleBlocks.map((b) => {
+                const isTarget = [...targetSet].some(ln => ln >= b.start && ln <= b.end)
+                const lineTag = b.start === b.end ? `L${b.start}` : `L${b.start}-${b.end}`
+                const excerpt = String(b.rawText || '').replace(/\s+/g, ' ').trim()
+                const buildPrdPrompt = () => {
+                  const vt = index?.data?.meta?.title || ''
+                  const linked = b.ids.length ? `，关联条目：${b.ids.join('、')}` : ''
+                  return `请对照研发视图「${vt}」的 PRD 原文（${prdDoc.file}:${lineTag}${linked}）分析并对照当前代码实现：\n「${truncate(excerpt, 360)}」`
+                }
+                const prdKey = `prd:${prdDoc.file}:${lineTag}`
+                return h('div', { key: b.start + '-' + b.type, id: 'pdv-prd-blk-' + b.start, className: cx('pdv-md-block', b.linked && 'linked', isTarget && 'target') },
+                  h('span', { className: 'pdv-md-tools' },
+                    excerpt ? h('button', { type: 'button', className: 'pdv-md-ask', onClick: ev => { ev.stopPropagation(); ctx.quote(buildPrdPrompt(), { key: prdKey }) } }, ctx.quoteLabel === '附到下条消息' ? t('drawer.popQuote') : t('prdDoc.quote')) : null,
+                    excerpt && ctx.sendChat ? h('button', { type: 'button', className: 'pdv-md-ask', onClick: ev => { ev.stopPropagation(); ctx.sendChat(buildPrdPrompt()) } }, t('prdDoc.askAi')) : null,
+                    (b.linked || isTarget) ? h('span', { className: 'pdv-md-lbadge' }, lineTag) : null),
+                  h(MdBlockContent, { block: b, images: prdDoc.images, targetSet }),
+                  b.ids.length ? h('div', { className: 'pdv-doc-anchors' }, b.ids.map(id => h(Mini, { key: id, ctx, id, onDouble: index.byId.get(id)?.kind === 'feature' ? ctx.openCard : undefined }))) : null)
+              })
+              : h('div', { className: 'pdv-hint' }, t('prdDoc.noMatch')))))
     }
 
     // ------------------------------------------------------------ 设置页
@@ -2071,13 +4648,61 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
             return r
           } catch { return 'blocked' }
         }
+        const parseLineSpan = raw => {
+          const firstSeg = String(raw || '').trim().split(/[;；,，]/)[0] || ''
+          const m = firstSeg.match(/L?(\d+)(?:\s*[-–—~]\s*L?(\d+))?/i)
+          if (!m) return {}
+          const line = Number(m[1])
+          const lineEnd = m[2] ? Number(m[2]) : undefined
+          return Number.isFinite(line) && line > 0
+            ? { line, ...(Number.isFinite(lineEnd) && lineEnd > line ? { lineEnd } : {}) }
+            : {}
+        }
+        const buildDshFileAddress = (sessionId, cwd, filePath) => {
+          const encodeSeg = seg => encodeURIComponent(seg).replace(/%3A/gi, ':')
+          const encodePath = p => p.split('/').map(encodeSeg).join('/')
+          let norm = String(filePath || '').trim().replace(/\\/g, '/').replace(/^(?:\.\/)+/, '')
+          const isAbs = norm.startsWith('/') || /^[A-Za-z]:\//.test(norm) || norm.startsWith('//')
+          if (isAbs && cwd) {
+            const root = String(cwd).replace(/\\/g, '/').replace(/\/+$/, '')
+            if (root && norm.toLowerCase().startsWith(root.toLowerCase() + '/')) norm = norm.slice(root.length + 1)
+          }
+          return `dsh-resource://file/session/${encodeSeg(sessionId)}/${encodePath(norm)}`
+        }
+        const openFile = sessionId => (rawPath, lineRange) => {
+          const clean = String(rawPath || '').trim()
+          if (!clean) return
+          const norm = clean.replace(/\\/g, '/')
+          const isAbs = norm.startsWith('/') || /^[A-Za-z]:\//.test(norm) || norm.startsWith('//')
+          const cell = store.get(sessionId)
+          const cwd = sessions?.list?.getSnapshot?.().byId?.[sessionId]?.cwd || cell?.cwd || cell?.value?.root || ''
+          const absPath = isAbs || !cwd ? norm : `${String(cwd).replace(/\\/g, '/').replace(/\/+$/, '')}/${norm.replace(/^\/+/, '')}`
+          const span = parseLineSpan(lineRange)
+          const title = absPath.split('/').pop() || absPath
+          try {
+            const better = ctx.get?.('betterSidebar')
+            if (typeof better?.openFile === 'function') {
+              better.openFile({ sessionId, ...(cwd ? { cwd } : {}) }, absPath, title, span.line ? span : undefined)
+              return
+            }
+          } catch { /* 回落到宿主原生资源打开 */ }
+          try {
+            const sr = ctx.get?.('sidebarRight') ?? ctx.sidebarRight
+            if (typeof sr?.openResource === 'function') {
+              sr.openResource(buildDshFileAddress(sessionId, cwd, absPath), span.line ? span : undefined)
+              return
+            }
+          } catch { /* 回落到复制路径 */ }
+          const text = span.line ? `${clean}:${lineRange}` : clean
+          if (globalThis.navigator?.clipboard?.writeText) void globalThis.navigator.clipboard.writeText(text)
+        }
         ctx.slots.inject('conversation.view', () => ctx.slots.register({
           name: 'conversation.view',
           id: VIEW_ID,
           order: 30,
           locale: NS,
           label: () => tr('tab'),
-          inject: sessionId => { seedSessionCwd(sessionId); return { api, store, sessionId, insertDraft: insertDraft(sessionId) } },
+          inject: sessionId => { seedSessionCwd(sessionId); return { api, store, sessionId, insertDraft: insertDraft(sessionId), openFile: openFile(sessionId) } },
         }, PrdTab))
         const services = { sidebar: ctx.sidebarRight, pending: null, listeners: new Set() }
         ctx.effect(() => () => { services.pending = null; services.listeners.clear() }, 'prd-dev-view: home navigation')

@@ -91,6 +91,7 @@ description: 把业务 PRD 结合现有代码整理成面向研发的 PRD 研发
   - `adj` / `qs`：`[{id,span:[起,止],ends?,links}]`，文字取自全局条目；功能关联的每个问题和调整都要在卡片里有位置
   - `compat`：`[{id,name,impact,need,status,regress,span,links,prd,code}]`
   - `related`：`[{id,links}]`
+  - `impl`（可选，任务开发完成后由 AI 回写，驱动详细卡片的「新逻辑与影响脑图」）：`{summary, logicTree?: [{id, label, tag?, tone?, symbol?, file?, lines?, detail?, target?, children?}], impacts?: [{id, scope?, label, level?: "high"|"mid"|"low", target?, detail?, file?, lines?}], files?: [{path, lines?, symbol?}], verify?: string}`；节点 `label` 保持 10~24 字精炼可读，完整说明写进 `detail` 点击抽屉查看。
   - 不再需要场景演示（scenarios / mock）。
 
 编号：功能、问题、调整、规则、模块、对象全局唯一；P、R、S、C 只在本卡片内唯一。`links` 写卡片内编号或全局编号，页签里点击会画连线。
