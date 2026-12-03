@@ -27,45 +27,53 @@ description: >-
 - `prd_view_sync`：比对当前 Git 改动与 `meta.baseline`（支持多分支与 `*` 通配符），将受影响条目标记为待复核；传入 `advanceBaseline: true` 可将基线推进到最新 HEAD。
 
 - **更新完视图后**：完成功能开发并回写 `card.impl` 后，推荐调用 `open_prd_view({ focus: "Fxx", openCard: true, layout: "mind" })` 直接在侧边面板亮出该功能的「新逻辑与影响脑图」供用户验收（面板自身也会每 3 秒轮询修订号与 Git 基线自动刷新）。
-- **完成某项功能开发后沉淀「新逻辑与影响脑图」数据**：除通过 `prd_view_patch` 更新关联改造项 `progress`（如 `done`）、功能 `now` 与 `evidence` 外，务必顺手用 `op: "card"` 写入 `patch.impl`，让详细卡片的交互式思维脑图直接呈现修改后的完整新大逻辑与变更影响面（画布节点标题保持 10~24 字精简可读，长细节放 `detail` 由点击抽屉查看）：
+- **完成某项功能开发后沉淀「新逻辑与影响脑图」数据**：通过 `prd_view_patch` 回写时，**必须保持 `features[].status` 原值不变（严禁将 `new`/`change`/`minor` 改为 `ok`，`ok` 仅表示“无需改”而非“已完成”）**；按以下方式闭环更新：
+  1. 若该功能有关联改造项（`Axx`），将对应 `adjustments[].progress` 更新为 `done` / `verified`（系统会自动推导功能为「已完成 / 已验证」）；
+  2. 若该功能**无关联改造项**，直接更新 `features[].progress` 为 `doing` / `done` / `verified`；
+  3. 同步更新功能的 `now`、`evidence`（精准行号），并用 `cards[Fxx].impl` 写入完整新大逻辑与变更影响面（画布节点标题保持 10~24 字精简可读，长细节放 `detail` 由点击抽屉查看）：
   ```json
   {
-    "op": "card",
-    "feature": "F01",
-    "patch": {
-      "impl": {
-        "summary": "一句总结实现方案（20-40字）",
-        "logicTree": [
-          {
-            "id": "L1",
-            "label": "入口 · submitOrder",
-            "tag": "新增",
-            "tone": "accent",
-            "symbol": "OrderServiceImpl#submitOrder",
-            "file": "src/service/OrderServiceImpl.java",
-            "lines": "120-165",
-            "detail": "方法完整处理说明（点击节点在右侧抽屉展示）",
-            "children": [
-              { "id": "L1-1", "label": "校验单据草稿态与必填字段", "tone": "warn", "detail": "..." }
-            ]
-          }
-        ],
-        "impacts": [
-          {
-            "id": "IM1",
-            "scope": "下游流转",
-            "label": "F02 审批回调需兼容新增状态枚举",
-            "level": "high",
-            "target": "F02",
-            "detail": "说明改动对下游流程、数据兼容或并发控制的具体影响与回归关注点",
-            "file": "src/service/ApprovalCallbackService.java",
-            "lines": "88-115"
-          }
-        ],
-        "files": [
-          { "path": "src/service/OrderServiceImpl.java", "lines": "120-165" }
-        ],
-        "verify": "已通过单元测试与边界场景回归"
+    "summary": "完成 F01 提交单据开发并回写新逻辑脑图",
+    "updates": [
+      { "collection": "adjustments", "id": "A01", "set": { "progress": "done" }, "reason": "已完成提交校验与落库实现" },
+      { "collection": "features", "id": "F01", "set": { "now": "已按 PRD 完成开发……", "evidence": [{ "path": "src/service/OrderServiceImpl.java", "lines": "120-165" }] } }
+    ],
+    "cards": {
+      "F01": {
+        "impl": {
+          "summary": "一句总结实现方案（20-40字）",
+          "logicTree": [
+            {
+              "id": "L1",
+              "label": "入口 · submitOrder",
+              "tag": "新增",
+              "tone": "accent",
+              "symbol": "OrderServiceImpl#submitOrder",
+              "file": "src/service/OrderServiceImpl.java",
+              "lines": "120-165",
+              "detail": "方法完整处理说明（点击节点在右侧抽屉展示）",
+              "children": [
+                { "id": "L1-1", "label": "校验单据草稿态与必填字段", "tone": "warn", "detail": "..." }
+              ]
+            }
+          ],
+          "impacts": [
+            {
+              "id": "IM1",
+              "scope": "下游流转",
+              "label": "F02 审批回调需兼容新增状态枚举",
+              "level": "high",
+              "target": "F02",
+              "detail": "说明改动对下游流程、数据兼容或并发控制的具体影响与回归关注点",
+              "file": "src/service/ApprovalCallbackService.java",
+              "lines": "88-115"
+            }
+          ],
+          "files": [
+            { "path": "src/service/OrderServiceImpl.java", "lines": "120-165" }
+          ],
+          "verify": "已通过单元测试与边界场景回归"
+        }
       }
     }
   }
@@ -74,10 +82,12 @@ description: >-
 ## 2. 安全护栏
 
 - **禁止直接手改 `-研发视图.html`**，也不要直接编辑大体积 `.prdview.json`；所有变更走 `prd_view_patch` 或面板操作。
+- **严禁混淆「改动类型」与「开发进度」**：`features[].status` 是需求核对结论（改动类型），其中 **`ok` = 无需改（原代码已满足，绝非“开发已完成”）**。功能开发完成后**禁止**将 `new`/`change`/`minor` 改为 `ok`（工具会直接拦截；仅在确属需求核对勘误确认原本无需改动时，方可传 `confirmNoChange: true`）。
 - 保护 DSH 原有 `meta.creationTaskId` 字段不被覆盖。
-- 关键枚举：
-  - `features[].status`: `new` | `change` | `minor` | `ok` | `pending`
-  - `issues[].sev`: `block` | `impact` | `low`
-  - `issues[].progress`: `open` | `answered` | `resolved` | `wontfix` | `superseded`
-  - `adjustments[].status`: `merge` | `new` | `change` | `pending` | `confirm` | `defer` | `ok`
-  - `adjustments[].progress`: `todo` | `doing` | `done` | `verified` | `dropped` | `superseded`
+- 关键枚举与含义：
+  - `features[].status`（改动类型/性质，开发完成不改）：`new`（新增） | `change`（改造） | `minor`（小改） | `ok`（**无需改，非已完成**） | `pending`（待定）
+  - `features[].progress`（开发进度，可选；有关联改造项时优先自动推导，无关联改造项时显式写入）：`todo`（待开发） | `doing`（开发中） | `done`（已完成） | `verified`（已验证）
+  - `issues[].sev`（严重度）：`block`（阻塞开发） | `impact`（影响行为） | `low`（文档问题）
+  - `issues[].progress`（问题进度）：`open`（待确认） | `answered`（已答复） | `resolved`（已解决） | `wontfix`（不处理） | `superseded`（被取代）
+  - `adjustments[].status`（改造性质）：`merge`（合并） | `new`（新增） | `change`（改造） | `pending`（待定） | `confirm`（需确认） | `defer`（延期） | `ok`（无需改）
+  - `adjustments[].progress`（改造进度）：`todo`（待处理） | `doing`（进行中） | `done`（已完成） | `verified`（已验证） | `dropped`（放弃） | `superseded`（被取代）

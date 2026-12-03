@@ -24,12 +24,34 @@ let branchCache = { value: '', at: 0 };
 
 export const COLLECTIONS = ['features', 'issues', 'adjustments', 'rules', 'modules', 'objects'];
 export const CLOSED_PROGRESS = {
+    feature: ['done', 'verified'],
     issue: ['resolved', 'wontfix', 'superseded'],
     adjustment: ['done', 'verified', 'dropped', 'superseded'],
 };
 
+export const FEATURE_STATUS_LABELS = {
+    new: '新增',
+    change: '改造',
+    minor: '小改',
+    ok: '无需改',
+    pending: '待定',
+};
+
+export const FEATURE_PROGRESS_LABELS = {
+    todo: '待开发',
+    doing: '开发中',
+    done: '已完成',
+    verified: '已验证',
+    na: '无需改',
+};
+
+const WORK_FEATURE_STATUSES = new Set(['new', 'change', 'minor']);
+
 const ENUM_RULES = {
-    features: { status: ['new', 'change', 'minor', 'ok', 'pending'] },
+    features: {
+        status: ['new', 'change', 'minor', 'ok', 'pending'],
+        progress: ['todo', 'doing', 'done', 'verified'],
+    },
     issues: {
         sev: ['block', 'impact', 'low'],
         progress: ['open', 'answered', 'resolved', 'wontfix', 'superseded', 'deferred'],
@@ -533,6 +555,54 @@ export function computeDerived(data) {
     }
 
     const issueById = new Map(issues.map((q) => [q.id, q]));
+    const adjById = new Map(adjustments.map((a) => [a.id, a]));
+    const featureProgress = {};
+    for (const f of features) {
+        const adjs = (featureAdj[f.id] || []).map((id) => adjById.get(id)).filter(Boolean);
+        const qs = (featureQs[f.id] || []).map((id) => issueById.get(id)).filter(Boolean);
+        const adjTotal = adjs.length;
+        const adjDone = adjs.filter((a) => isAdjClosed(a)).length;
+        const adjActive = adjs.filter((a) => a.progress !== 'dropped' && a.progress !== 'superseded');
+        const qTotal = qs.length;
+        const qDone = qs.filter((q) => isIssueClosed(q)).length;
+        const qBlockOpen = qs.filter((q) => q.sev === 'block' && !isIssueClosed(q)).length;
+        let state = 'todo';
+        let source = 'derived';
+        if (f.status === 'ok') {
+            state = 'na';
+            source = 'status';
+        } else if (adjTotal > 0) {
+            if (adjDone === adjTotal) {
+                if (f.progress === 'verified') {
+                    state = 'verified';
+                    source = 'explicit';
+                } else if (adjActive.length > 0 && adjActive.every((a) => a.progress === 'verified')) {
+                    state = 'verified';
+                    source = 'derived';
+                } else {
+                    state = 'done';
+                    source = 'derived';
+                }
+            } else if (adjs.some((a) => a.progress === 'doing') || adjDone > 0) {
+                state = 'doing';
+                source = 'derived';
+            } else if (f.progress === 'doing') {
+                state = 'doing';
+                source = 'explicit';
+            } else {
+                state = 'todo';
+                source = 'derived';
+            }
+        } else if (ENUM_RULES.features.progress.includes(f.progress)) {
+            state = f.progress;
+            source = 'explicit';
+        } else {
+            state = 'todo';
+            source = 'derived';
+        }
+        featureProgress[f.id] = { state, source, adjDone, adjTotal, qDone, qTotal, qBlockOpen };
+    }
+
     const lastAt = (item) => {
         const hist = Array.isArray(item.history) ? item.history : [];
         return hist.length ? hist[hist.length - 1].at : data.updatedAt || '';
@@ -569,6 +639,12 @@ export function computeDerived(data) {
         })),
     ];
 
+    const featureStates = Object.values(featureProgress);
+    const featuresNeedDev = featureStates.filter((x) => x.state !== 'na').length;
+    const featuresNoChange = featureStates.filter((x) => x.state === 'na').length;
+    const featuresTodo = featureStates.filter((x) => x.state === 'todo').length;
+    const featuresDoing = featureStates.filter((x) => x.state === 'doing').length;
+    const featuresDone = featureStates.filter((x) => x.state === 'done' || x.state === 'verified').length;
     const issuesOpen = issues.filter((q) => !isIssueClosed(q)).length;
     const issuesBlockOpen = issues.filter((q) => q.sev === 'block' && !isIssueClosed(q)).length;
     const adjustmentsOpen = adjustments.filter((a) => !isAdjClosed(a)).length;
@@ -578,6 +654,11 @@ export function computeDerived(data) {
     return {
         counts: {
             features: features.length,
+            featuresNeedDev,
+            featuresNoChange,
+            featuresTodo,
+            featuresDoing,
+            featuresDone,
             issues: issues.length,
             issuesOpen,
             issuesBlockOpen,
@@ -591,6 +672,7 @@ export function computeDerived(data) {
         featureMods,
         featureRules,
         featureObjects,
+        featureProgress,
         featureRemaining,
         issueAdj,
         rows,
@@ -912,7 +994,7 @@ export function applyUiOps(viewId, { ops, reason, expectRevision, actor = 'user'
 
     for (const op of ops) {
         if (op.op === 'progress') {
-            const col = op.kind === 'issue' ? 'issues' : op.kind === 'adjustment' ? 'adjustments' : null;
+            const col = op.kind === 'feature' ? 'features' : op.kind === 'issue' ? 'issues' : op.kind === 'adjustment' ? 'adjustments' : null;
             if (!col) {
                 throw new Error(`不支持的条目类型：${op.kind}`);
             }
@@ -920,12 +1002,23 @@ export function applyUiOps(viewId, { ops, reason, expectRevision, actor = 'user'
             if (!item) {
                 throw new Error(`未找到条目：${op.id}`);
             }
-            const from = item.progress;
+            if (col === 'features' && item.status === 'ok') {
+                throw new Error(`功能 ${op.id} 性质为“无需改(ok)”，无需设置开发进度；如实际需要改造，请先修正 status`);
+            }
+            const from = col === 'features'
+                ? (item.progress || computeDerived(data).featureProgress[op.id]?.state || 'todo')
+                : item.progress;
             const to = op.to;
             validateEnumFields(col, { progress: to }, op.id);
+            if (!op.reason && !reason && (CLOSED_PROGRESS[op.kind] || []).includes(to)) {
+                throw new Error('关闭条目时必须填写说明（reason）');
+            }
             item.progress = to;
             if (op.answer !== undefined) {
                 item.answer = op.answer;
+            }
+            if (item.review?.state === 'pending') {
+                item.review = { state: 'ok', at: now, actor };
             }
             item.history = item.history || [];
             item.history.push({
@@ -1033,7 +1126,7 @@ export function applyPatch(viewId, patch, { skipEvidenceCheck = false, autoExpor
     }
 
     for (const upd of patch.updates || []) {
-        const { collection, id, set, unset, reason } = upd || {};
+        const { collection, id, set, unset, reason, confirmNoChange } = upd || {};
         if (!COLLECTIONS.includes(collection)) {
             throw new Error(`不支持的集合：${collection}`);
         }
@@ -1041,8 +1134,24 @@ export function applyPatch(viewId, patch, { skipEvidenceCheck = false, autoExpor
         if (!item) {
             throw new Error(`集合 ${collection} 中不存在 ID=${id}`);
         }
+        const prevProgress = collection === 'features'
+            ? (item.progress || computeDerived(data).featureProgress[id]?.state || 'todo')
+            : item.progress;
         if (set && typeof set === 'object') {
             validateEnumFields(collection, set, id);
+            if (collection === 'features') {
+                if (WORK_FEATURE_STATUSES.has(item.status) && set.status === 'ok' && confirmNoChange !== true) {
+                    throw new Error(
+                        `拒绝将功能 ${id} 的 status 从 "${item.status}" 改为 "ok"：features[].status 表示改动类型（ok 意为“无需改”，而非“已完成”）。`
+                        + `若功能已开发完成，请保持 status 不变，并更新关联改造项 adjustments[].progress = "done"（无关联改造项时更新 features[].progress = "done"）；`
+                        + `如确属需求核对勘误（确认原本无需改动），请在 updates 项中显式传 confirmNoChange: true 并写明 reason。`,
+                    );
+                }
+                const nextStatus = set.status ?? item.status;
+                if (set.progress !== undefined && nextStatus === 'ok') {
+                    throw new Error(`功能 ${id} 的 status 为 "ok"（无需改），无需设置开发进度 progress；若该功能实际有改造，请先修正 status`);
+                }
+            }
             Object.assign(item, set);
         }
         if (Array.isArray(unset)) {
@@ -1050,7 +1159,10 @@ export function applyPatch(viewId, patch, { skipEvidenceCheck = false, autoExpor
                 delete item[key];
             }
         }
-        if (collection === 'issues' || collection === 'adjustments' || Array.isArray(item.history)) {
+        if (collection === 'features' && set && 'progress' in set && set.progress !== undefined) {
+            item.history = item.history || [];
+            item.history.push({ at: now, op: 'progress', from: prevProgress, to: set.progress, actor, reason: reason || patch.summary });
+        } else if (collection === 'issues' || collection === 'adjustments' || Array.isArray(item.history)) {
             item.history = item.history || [];
             item.history.push({ at: now, op: 'update', actor, reason: reason || patch.summary });
         }
@@ -1070,6 +1182,9 @@ export function applyPatch(viewId, patch, { skipEvidenceCheck = false, autoExpor
             throw new Error(`集合 ${collection} 中已存在 ID=${item.id}`);
         }
         validateEnumFields(collection, item, item.id);
+        if (collection === 'features' && item.status === 'ok' && item.progress !== undefined) {
+            throw new Error(`功能 ${item.id} 的 status 为 "ok"（无需改），不应设置开发进度 progress`);
+        }
         if ((collection === 'issues' || collection === 'adjustments') && !Array.isArray(item.history)) {
             item.history = [{ at: now, op: 'add', actor, reason: reason || patch.summary }];
         }

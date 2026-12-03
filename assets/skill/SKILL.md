@@ -14,7 +14,7 @@ description: 把业务 PRD 结合现有代码整理成面向研发的 PRD 研发
 ## 铁律
 
 1. **数据只通过工具修改。** 读用 `prd_view`，改用 `prd_view_edit`。不要用 write / edit / PowerShell 改 `.prdview.json` 或导出的 HTML（守卫会拒绝，HTML 每次保存后自动重新生成）。
-2. **完成项标记完成，不删除。** 问题用 `progress` 改成 resolved / wontfix / superseded，改造改成 done / verified / dropped / superseded，并写 `reason`（完成依据，能写提交号就写 `commit`）。没有删除操作；误录或重复的条目用 superseded（`by` 指向保留的条目）或 wontfix 并说明原因。
+2. **完成项标记完成，不删除，且不误改功能性质。** 问题用 `progress` 改成 `resolved` / `wontfix` / `superseded`，改造改成 `done` / `verified` / `dropped` / `superseded`，无关联改造项的功能用 `{op:"progress",kind:"feature",...}` 改成 `todo` / `doing` / `done` / `verified`，关闭时必须写 `reason`（完成依据，能写提交号就写 `commit`）。**禁止**在功能开发完成后将 `features[].status` 从 `new`/`change`/`minor` 改为 `ok`——`ok` 仅表示「无需改（原代码已满足）」，不是「已完成」。没有删除操作；误录或重复的条目用 `superseded`（`by` 指向保留的条目）或 `wontfix` 并说明原因。
 3. **关联只改一处。** 问题、调整、模块与功能的关系只存在条目的 `features` 字段里；改造的前置问题存在 `blocked`。功能侧列表、计数、看板、卡片里的引用都是推导出来的，不要试图“同步修改多处”。
 4. **一个对话只负责一份视图。** 先用 `prd_view action=projects` 看本对话绑定的视图（用户在会话头部右侧的「研发视图」选择器选择；新对话默认为「无」，不会自动绑定项目中的视图）。修改类操作只能作用于绑定的视图，`project` 可省略。未绑定时只能只读查询，模型不能自行绑定；需要修改时请用户在选择器绑定，或在研发视图页签「新建并绑定」。
 5. **代码改了就同步。** 修改了绑定视图所在项目的代码后：`prd_view action=sync` → 对每个待复核条目读对应代码 → 用 `prd_view_edit` 更新进度/字段，并对结论不变的条目用 `review` 写复核说明 → 全部复核后 `prd_view action=baseline` 推进基线。
@@ -57,8 +57,8 @@ description: 把业务 PRD 结合现有代码整理成面向研发的 PRD 研发
 
 | 操作 | 用途 |
 |---|---|
-| `{op:"progress",kind,id,to,reason,commit?,answer?,by?}` | 改进度；关闭必须写 reason |
-| `{op:"set",kind,id,fields}` | 改普通字段（标题、where/impact/suggest、now/after、性质等）；`kind:"meta"` 改 PRD 信息 |
+| `{op:"progress",kind,id,to,reason,commit?,answer?,by?}` | 改进度（`kind` 支持 `feature`/`issue`/`adjustment`）；关闭必须写 reason |
+| `{op:"set",kind,id,fields,confirmNoChange?}` | 改普通字段（标题、where/impact/suggest、now/after、性质等；禁止把功能 `status` 从 `new/change/minor` 误改为 `ok`，勘误需传 `confirmNoChange:true`）；`kind:"meta"` 改 PRD 信息 |
 | `{op:"link"/"unlink",kind,id,field?,target}` | 改关联；field 默认 features，改造的前置问题用 blocked，规则/模块可用 q、adj |
 | `{op:"add",kind,item}` | 新增条目；问题/改造编号可省略 |
 | `{op:"card",feature,patch}` | 改完整卡片的栏目（整栏替换） |
@@ -73,7 +73,7 @@ description: 把业务 PRD 结合现有代码整理成面向研发的 PRD 研发
 
 - `meta`：`title`、`prdHref`、`branch`、`codeNote`、`scopeNote`、`badge`、`repo`；`baseline` 由同步维护。
 - `objs` / `caps`：功能矩阵的行（业务对象）和列（能力类型，默认 新增/修改/删除/查询/流程/版本与历史/引用与关联/自动处理/对外接口）。元素为 `{id,name,sub?}` 或字符串。
-- `features`：`{id,name,obj,cap,status,prd,now,todo,rel,prdRef,code}`；status 为 new/change/minor/ok/pending（新增/改造/小改/无需改/待定）。**一个能力只归一个功能**，不要同时保留端到端大功能和拆出来的子功能。
+- `features`：`{id,name,obj,cap,status,progress?,prd,now,todo,rel,prdRef,code}`；`status`（改动类型，开发完成不改）为 `new`/`change`/`minor`/`ok`/`pending`（新增/改造/小改/**无需改，非已完成**/待定）；`progress`（可选，开发进度）为 `todo`/`doing`/`done`/`verified`（待开发/开发中/已完成/已验证），有关联改造项时优先由 `adjustments[].progress` 自动推导，无关联改造项时可显式推进。**一个能力只归一个功能**，不要同时保留端到端大功能和拆出来的子功能。
 - `issues`：`{id,type,sev,title,features,prd,where,impact,suggest,code,evidence}`；type 冲突/缺失/笔误，sev block/impact/low。建议只写在问题里；一个问题只讲一件事。
 - `adjustments`：`{id,title,status,features,blocked,now,after,evidence}`；status（性质）merge/new/change/pending/confirm/defer/ok。“当前 → 改后”写系统行为变化和大致处理步骤。
 - `rules`：`{id,name,desc,uses:{功能:ok|miss|q|new},note,q,adj}`。

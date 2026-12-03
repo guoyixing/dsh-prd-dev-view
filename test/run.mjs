@@ -40,6 +40,7 @@ if (!process.exitCode) {
   const template = fileURLToPath(new URL('../assets/template/snapshot-template.html', import.meta.url))
   const cases = [
     ['layout-regression.mjs'],
+    ['feature-progress.mjs', ...(coreOnly ? [] : ['--dom', jsdomEntry])],
     ['sanitized-template.mjs', ...(coreOnly ? [] : ['--dom', jsdomEntry])],
     ['generation-state.mjs'],
     ['create-tasks.mjs'],

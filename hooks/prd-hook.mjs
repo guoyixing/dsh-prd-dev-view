@@ -259,7 +259,7 @@ function handleStop(payload) {
         reason:
             `[PRD 研发视图自动闭环检查] 本轮修改了项目代码（${previewFiles}），但当前绑定的研发视图「${activeView.id}」尚未同步更新。`
             + '请快速判断本次改动是否属于该研发视图中的功能/改造/问题：'
-            + '（1）若属于，请调用 prd_view_patch 更新对应条目的 progress、evidence 代码行号，以及功能卡片的 card.impl（含 summary、logicTree、impacts、files、verify）以刷新「新逻辑与影响脑图」，完成后可调 open_prd_view({ focus: "Fxx", openCard: true }) 展示给用户验收；'
+            + '（1）若属于，请调用 prd_view_patch 更新对应条目的 progress（保持 features[].status 改动类型不变，禁止将 new/change/minor 改为 ok；有关联改造项时更新 adjustments[].progress，无改造项时更新 features[].progress）、evidence 代码行号，以及功能卡片的 card.impl（含 summary、logicTree、impacts、files、verify）以刷新「新逻辑与影响脑图」，完成后可调 open_prd_view({ focus: "Fxx", openCard: true }) 展示给用户验收；'
             + '（2）若本次修改与该研发视图无关，则无需修改视图，直接结束回复即可。',
     });
 }

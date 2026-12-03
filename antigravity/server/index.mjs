@@ -16,10 +16,13 @@ import {
 } from '@modelcontextprotocol/sdk/types.js';
 import {
     COLLECTIONS,
+    FEATURE_PROGRESS_LABELS,
+    FEATURE_STATUS_LABELS,
     advanceViewBaseline,
     applyPatch,
     applyUiOps,
     bindSession,
+    computeDerived,
     createViewTask,
     discoverViews,
     exportViewHtml,
@@ -219,14 +222,14 @@ const TOOLS = [
     {
         name: 'prd_view_query',
         title: '查询研发视图条目',
-        description: '按集合与条件筛选研发视图中的功能、问题、调整项、规则、模块或业务对象。',
+        description: '按集合与条件筛选研发视图中的功能、问题、调整项、规则、模块或业务对象。查询 features 时同时返回改动类型（status）与开发进度（progress，自动结合关联改造项推导）。',
         inputSchema: {
             type: 'object',
             properties: {
                 view: { type: 'string', description: '可选：指定视图名称' },
                 type: { type: 'string', enum: COLLECTIONS, description: '集合名称，默认 features' },
-                status: { type: 'string', description: '按 status 过滤（如 new/change/ok）' },
-                progress: { type: 'string', description: '按 progress 过滤（如 open/resolved/todo/done）' },
+                status: { type: 'string', description: '按 status（改动类型/性质）过滤；features 取值 new(新增)/change(改造)/minor(小改)/ok(无需改，非已完成)/pending(待定)' },
+                progress: { type: 'string', description: '按 progress（开发/处理进度）过滤；features 支持 todo(待开发)/doing(开发中)/done(已完成)/verified(已验证)/na(无需改)；issues 支持 open/answered/resolved/wontfix/superseded；adjustments 支持 todo/doing/done/verified/dropped/superseded' },
                 sev: { type: 'string', description: '按严重度过滤（block/impact/low）' },
                 review: { type: 'string', description: '按复核状态过滤（pending/none）' },
                 search: { type: 'string', description: '关键字搜索' },
@@ -250,7 +253,7 @@ const TOOLS = [
     {
         name: 'prd_view_patch',
         title: '更新研发视图',
-        description: '以结构化补丁安全更新 .prdview.json（自动校验代码证据行号、递增 revision、写 log/history 并自动重导出 HTML）。',
+        description: '以结构化补丁安全更新 .prdview.json（自动校验代码证据行号、递增 revision、写 log/history 并自动重导出 HTML）。重要约束：features[].status 表示需求改动类型（new 新增 / change 改造 / minor 小改 / ok 无需改 / pending 待定），ok 意为“无需改”而非“已完成”；功能开发完成后禁止将 status 从 new/change/minor 改为 ok，应保持 status 不变，并更新关联 adjustments[].progress 为 done/verified（无关联改造项时更新 features[].progress 为 todo/doing/done/verified）。',
         inputSchema: {
             type: 'object',
             properties: {
@@ -258,9 +261,13 @@ const TOOLS = [
                 summary: { type: 'string', description: '本次修订摘要（写入 log）' },
                 actor: { type: 'string', description: '默认 model' },
                 meta: { type: 'object', description: '可选：更新 meta 局部字段' },
-                updates: { type: 'array', items: { type: 'object' }, description: '更新条目数组' },
-                adds: { type: 'array', items: { type: 'object' }, description: '新增条目数组' },
-                cards: { type: 'object', description: '可选：更新深度卡片映射' },
+                updates: {
+                    type: 'array',
+                    items: { type: 'object' },
+                    description: '更新条目数组，每项为 { collection, id, set, unset?, reason?, confirmNoChange? }。注意：禁止在功能开发完成后将 features[].status 改为 ok（除非确属需求核对勘误确认原本无需改动并显式传 confirmNoChange: true）',
+                },
+                adds: { type: 'array', items: { type: 'object' }, description: '新增条目数组，每项为 { collection, item, reason? }' },
+                cards: { type: 'object', description: '可选：更新深度卡片映射（按功能 ID 局部合并，含 impl 新逻辑与影响脑图）' },
                 skipEvidenceCheck: { type: 'boolean', description: '是否跳过代码证据存在性与行号校验' },
             },
             required: ['summary'],
@@ -457,12 +464,17 @@ function handleModelQuery(args) {
     if (!COLLECTIONS.includes(type)) {
         throw new Error(`不支持的集合类型：${type}`);
     }
+    const derived = type === 'features' ? computeDerived(data) : null;
     let items = data[type] || [];
     if (args.status) {
         items = items.filter((x) => x.status === args.status);
     }
     if (args.progress) {
-        items = items.filter((x) => x.progress === args.progress);
+        if (type === 'features') {
+            items = items.filter((x) => (derived.featureProgress[x.id]?.state || 'todo') === args.progress);
+        } else {
+            items = items.filter((x) => x.progress === args.progress);
+        }
     }
     if (args.sev) {
         items = items.filter((x) => x.sev === args.sev);
@@ -474,16 +486,34 @@ function handleModelQuery(args) {
         const kw = String(args.search).toLowerCase();
         items = items.filter((x) => JSON.stringify(x).toLowerCase().includes(kw));
     }
-    const brief = items.map((x) => ({
-        id: x.id,
-        title: x.name || x.title || '',
-        status: x.status,
-        progress: x.progress,
-        sev: x.sev,
-        obj: x.obj,
-        cap: x.cap,
-        review: x.review?.state || null,
-    }));
+    const brief = items.map((x) => {
+        if (type === 'features') {
+            const fp = derived.featureProgress[x.id] || { state: 'todo', source: 'derived', adjDone: 0, adjTotal: 0 };
+            return {
+                id: x.id,
+                title: x.name || x.title || '',
+                status: x.status,
+                statusLabel: FEATURE_STATUS_LABELS[x.status] || x.status,
+                progress: fp.state,
+                progressLabel: FEATURE_PROGRESS_LABELS[fp.state] || fp.state,
+                progressSource: fp.source,
+                adjProgress: fp.adjTotal ? `${fp.adjDone}/${fp.adjTotal}` : undefined,
+                obj: x.obj,
+                cap: x.cap,
+                review: x.review?.state || null,
+            };
+        }
+        return {
+            id: x.id,
+            title: x.name || x.title || '',
+            status: x.status,
+            progress: x.progress,
+            sev: x.sev,
+            obj: x.obj,
+            cap: x.cap,
+            review: x.review?.state || null,
+        };
+    });
     return okJson({ view: view.id, type, total: brief.length, items: brief });
 }
 
@@ -494,6 +524,15 @@ function handleModelGet(args) {
         const found = (data[col] || []).find((x) => x.id === args.id);
         if (found) {
             const result = { view: view.id, collection: col, item: found };
+            if (col === 'features') {
+                const derived = computeDerived(data);
+                const fp = derived.featureProgress[args.id];
+                result.statusLabel = FEATURE_STATUS_LABELS[found.status] || found.status;
+                result.derivedProgress = fp;
+                result.progressLabel = FEATURE_PROGRESS_LABELS[fp?.state] || fp?.state;
+                result.linkedAdjustments = derived.featureAdj[args.id] || [];
+                result.linkedIssues = derived.featureQs[args.id] || [];
+            }
             if (args.withCard && data.cards?.[args.id]) {
                 result.card = data.cards[args.id];
             }

@@ -283,8 +283,10 @@ window.__ModuleLoader__.load({
       'prdDoc.toc': '文档目录', 'prdDoc.search': '搜索 PRD 原文…', 'prdDoc.linkedOnly': '只看有关联研发项的段落',
       'prdDoc.locate': '在 PRD 原文中定位', 'prdDoc.excerpt': 'PRD 原文摘录', 'prdDoc.empty': '当前视图未关联可用的 PRD 文档',
       'prdDoc.noMatch': '没有匹配的 PRD 段落', 'prdDoc.lines': '共 {n} 行', 'prdDoc.linkedCount': '已关联 {n} 处原文',
-      'fp.done': '已完成', 'fp.doing': '进行中', 'fp.todo': '待处理', 'fp.label': '进度',
+      'fp.done': '已完成', 'fp.verified': '已验证', 'fp.doing': '开发中', 'fp.todo': '待开发', 'fp.na': '无需改', 'fp.label': '进度',
       'fp.open': '未完成', 'fp.detail': '改造 {ad}/{at} · 问题 {qd}/{qt}', 'fp.adjQuick': '关联改造进度（可直接推进）',
+      'fp.adjAutoHint': '全部改造项关闭后，功能自动标记为「已完成」',
+      'fp.featQuick': '功能开发进度（无关联改造项，可直接推进）',
       'fp.quickNote': '输入完成说明后点击「已完成」',
       'ov.all': '全部分区', 'ov.legendObj': '业务对象', 'ov.legendNew': '需新增模块', 'ov.legendChg': '需改造模块', 'ov.legendOk': '无需改',
       'card.layoutBoard': '关系流程图', 'card.layoutMind': '新逻辑与影响脑图', 'card.flowHint': '点击任意节点查看关系连线与详情；再次点击取消', 'card.mindHint': '点击节点看方法逻辑/影响详情；双击功能节点直达卡片', 'card.dblOpen': '双击跳转卡片',
@@ -295,7 +297,9 @@ window.__ModuleLoader__.load({
       'card.implMethods': '改动类与方法逻辑', 'card.implFiles': '改动代码文件（按层归类）', 'card.implTrace': 'AI 执行与修复轨迹',
       'card.implVerify': '验收与注意事项', 'card.implEmptyMethod': '后续通过 AI 完成任务并回写 card.impl.methods 后，此处将展示逐方法大体逻辑',
       'card.actionNew': '新增', 'card.actionChange': '修改', 'card.stepImpl': '实现逻辑',
-      'sum.progress': '整体开发推进', 'sum.progressDetail': '已完成 {done}/{total} 项功能（{pct}%）· 改造 {ad}/{at}',
+      'sum.progress': '整体开发推进', 'sum.progressDetail': '需开发已完成 {done}/{needDev} 项（{pct}%）· 改造 {ad}/{at}',
+      'sum.progressDetailWithOk': '需开发已完成 {done}/{needDev} 项（{pct}%）· 无需改 {ok} · 改造 {ad}/{at}',
+      'sum.progressNoDev': '全部 {total} 项功能无需改动',
       'sum.next': '待推进功能', 'sum.openCard': '卡片', 'sum.logToggle': '最近变更记录（{n} 条）', 'sum.noBlock': '当前无阻塞问题',
       'zc.fit': '适应', 'zc.reset': '重置 100%', 'zc.full': '全屏', 'zc.exitFull': '退出全屏',
       'zc.hint': '拖拽平移 · Ctrl+滚轮缩放', 'zc.fullHint': '拖拽平移 · 滚轮缩放 · Esc 退出', 'zc.horizHint': '左右拖拽或横向滚动查看各阶段 · 全屏可放大缩小', 'zc.horizFullHint': '拖拽平移 · 滚轮/按钮放大缩小 · Esc 退出', 'prdDoc.loading': '正在按需加载 PRD 原文与原型图…',
@@ -326,8 +330,10 @@ window.__ModuleLoader__.load({
       'prdDoc.toc': 'Outline', 'prdDoc.search': 'Search PRD…', 'prdDoc.linkedOnly': 'Linked sections only',
       'prdDoc.locate': 'Locate in PRD', 'prdDoc.excerpt': 'PRD excerpt', 'prdDoc.empty': 'No PRD document available',
       'prdDoc.noMatch': 'No matching PRD lines', 'prdDoc.lines': '{n} lines', 'prdDoc.linkedCount': '{n} linked sections',
-      'fp.done': 'Done', 'fp.doing': 'In progress', 'fp.todo': 'To do', 'fp.label': 'Progress',
+      'fp.done': 'Done', 'fp.verified': 'Verified', 'fp.doing': 'In progress', 'fp.todo': 'To do', 'fp.na': 'No change', 'fp.label': 'Progress',
       'fp.open': 'Open', 'fp.detail': 'Adj {ad}/{at} · Issues {qd}/{qt}', 'fp.adjQuick': 'Linked adjustments (quick update)',
+      'fp.adjAutoHint': 'Feature becomes Done automatically once all linked adjustments are closed',
+      'fp.featQuick': 'Feature progress (no linked adjustments)',
       'fp.quickNote': 'Enter note to mark done',
       'ov.all': 'All sections', 'ov.legendObj': 'Domain object', 'ov.legendNew': 'New module', 'ov.legendChg': 'Changed module', 'ov.legendOk': 'Unchanged',
       'card.layoutBoard': 'Relation Flow', 'card.layoutMind': 'Logic & Impact Map', 'card.flowHint': 'Click any node to view relation lines & details; click again to clear', 'card.mindHint': 'Click node for method logic / impact details; double-click feature to open', 'card.dblOpen': 'Double-click to open',
@@ -338,7 +344,9 @@ window.__ModuleLoader__.load({
       'card.implMethods': 'Changed Classes & Method Logic', 'card.implFiles': 'Changed Code Files', 'card.implTrace': 'AI Execution & Fix History',
       'card.implVerify': 'Verification & Notes', 'card.implEmptyMethod': 'Method-level logic appears here once AI records card.impl.methods on task completion',
       'card.actionNew': 'New', 'card.actionChange': 'Modified', 'card.stepImpl': 'Implementation',
-      'sum.progress': 'Delivery progress', 'sum.progressDetail': '{done}/{total} features done ({pct}%) · Adj {ad}/{at}',
+      'sum.progress': 'Delivery progress', 'sum.progressDetail': '{done}/{needDev} dev features done ({pct}%) · Adj {ad}/{at}',
+      'sum.progressDetailWithOk': '{done}/{needDev} dev features done ({pct}%) · {ok} no-change · Adj {ad}/{at}',
+      'sum.progressNoDev': 'All {total} features require no change',
       'sum.next': 'Features to progress', 'sum.openCard': 'Card', 'sum.logToggle': 'Recent changes ({n})', 'sum.noBlock': 'No blocking issues',
       'zc.fit': 'Fit', 'zc.reset': 'Reset 100%', 'zc.full': 'Fullscreen', 'zc.exitFull': 'Exit',
       'zc.hint': 'Drag to pan · Ctrl+Wheel to zoom', 'zc.fullHint': 'Drag to pan · Wheel to zoom · Esc to exit', 'zc.horizHint': 'Drag or scroll horizontally · Fullscreen supports zoom', 'zc.horizFullHint': 'Drag to pan · Wheel or buttons to zoom · Esc to exit', 'prdDoc.loading': 'Loading PRD document on demand…',
@@ -360,10 +368,12 @@ window.__ModuleLoader__.load({
       'top.codeChangedShort': '{n} changed',
     })
     const CSS = `
-.pdv-chip.is-done{border-color:color-mix(in srgb,var(--pdv-ok) 45%,var(--pdv-line));border-left-color:var(--pdv-ok);background:color-mix(in srgb,var(--pdv-ok) 7%,var(--pdv-bg))}
-.pdv-chip.is-done:hover{background:color-mix(in srgb,var(--pdv-ok) 13%,var(--pdv-bg))}
+.pdv-chip.is-done{border-color:color-mix(in srgb,var(--pdv-ok) 48%,var(--pdv-line));background:color-mix(in srgb,var(--pdv-ok) 8%,var(--pdv-bg))}
+.pdv-chip.is-done:hover{background:color-mix(in srgb,var(--pdv-ok) 14%,var(--pdv-bg))}
 .pdv-cnt.done{--c:var(--pdv-ok);color:var(--pdv-ok);background:color-mix(in srgb,var(--pdv-ok) 15%,var(--pdv-bg));border:1px solid color-mix(in srgb,var(--pdv-ok) 45%,transparent);font-weight:700}
+.pdv-cnt.verified{--c:var(--pdv-violet);color:var(--pdv-violet);background:color-mix(in srgb,var(--pdv-violet) 14%,var(--pdv-bg));border:1px solid color-mix(in srgb,var(--pdv-violet) 42%,transparent);font-weight:700}
 .pdv-cnt.doing{--c:var(--pdv-accent);color:var(--pdv-accent);background:color-mix(in srgb,var(--pdv-accent) 13%,var(--pdv-bg));border:1px solid color-mix(in srgb,var(--pdv-accent) 40%,transparent);font-weight:700}
+.pdv-cnt.todo{--c:var(--pdv-fg3);color:var(--pdv-fg2);background:var(--pdv-surface);border:1px dashed var(--pdv-line);font-weight:600}
 .pdv-fadj-list{border:1px solid var(--pdv-line2);border-radius:8px;padding:8px 10px;margin:8px 0;background:var(--pdv-surface)}
 .pdv-fadj-list .hd{font-size:11.5px;font-weight:700;color:var(--pdv-fg2);margin-bottom:6px}
 .pdv-fadj-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 0;border-top:1px solid var(--pdv-line2);font-size:12px}
@@ -710,7 +720,8 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
 .pdv-chip .open:hover{border-color:var(--pdv-fg);color:var(--pdv-fg)}
 .pdv-chip .meta .st{font-size:11px;font-weight:600;color:var(--c)}
 .pdv-chip:hover{background:color-mix(in srgb,var(--c) 14%,var(--pdv-bg))}
-.pdv-chip.st-ok{background:var(--pdv-bg);border-color:var(--pdv-line);border-left-color:var(--c)}
+.pdv-chip.st-ok{background:var(--pdv-bg);border-color:var(--pdv-line);border-left-color:var(--pdv-idle)}
+.pdv-chip.st-ok .meta .st{color:var(--pdv-fg3)}
 .pdv-chip.st-ok .nm{color:var(--pdv-fg2);font-weight:500}
 .pdv-chip .nm{display:block;font-weight:600;color:var(--pdv-fg);line-height:1.35;word-break:break-word}
 .pdv-chip .nm .pdv-id{margin-right:5px}
@@ -1994,21 +2005,42 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
     }
 
     // ------------------------------------------------------------ 功能矩阵
-    /** 按关联的改造项（Axx）和问题（Qxx）自动推导功能开发进度，保持单一事实来源。 */
+    const isFpDone = fp => Boolean(fp && (fp.state === 'done' || fp.state === 'verified'))
+
+    /** 统一获取功能开发进度：优先使用服务端 derived.featureProgress，旧版离线快照自动同口径推导。 */
     function featureProgress(index, f) {
       const adjs = arr(index.derived.featureAdj[f.id]).map(id => index.byId.get(id)?.item).filter(Boolean)
+      const pre = index.derived.featureProgress?.[f.id]
+      if (pre) return { ...pre, adjs }
       const qs = arr(index.derived.featureQs[f.id]).map(id => index.byId.get(id)?.item).filter(Boolean)
       const adjTotal = adjs.length
       const adjDone = adjs.filter(a => index.closed(a.id)).length
+      const adjActive = adjs.filter(a => a.progress !== 'dropped' && a.progress !== 'superseded')
       const qTotal = qs.length
       const qDone = qs.filter(q => index.closed(q.id)).length
-      const total = adjTotal + qTotal
-      const done = adjDone + qDone
-      if (f.status === 'ok') return { state: 'ok', adjDone, adjTotal, qDone, qTotal, adjs }
-      if (total > 0 && done === total) return { state: 'done', adjDone, adjTotal, qDone, qTotal, adjs }
-      if (adjs.some(a => a.progress === 'doing') || (adjDone > 0 && adjDone < adjTotal)) return { state: 'doing', adjDone, adjTotal, qDone, qTotal, adjs }
-      if (total > 0) return { state: 'todo', adjDone, adjTotal, qDone, qTotal, adjs }
-      return { state: 'none', adjDone: 0, adjTotal: 0, qDone: 0, qTotal: 0, adjs }
+      const qBlockOpen = qs.filter(q => q.sev === 'block' && !index.closed(q.id)).length
+      let state = 'todo', source = 'derived'
+      if (f.status === 'ok') { state = 'na'; source = 'status' }
+      else if (adjTotal > 0) {
+        if (adjDone === adjTotal) {
+          if (f.progress === 'verified') { state = 'verified'; source = 'explicit' }
+          else if (adjActive.length > 0 && adjActive.every(a => a.progress === 'verified')) { state = 'verified'; source = 'derived' }
+          else { state = 'done'; source = 'derived' }
+        } else if (adjs.some(a => a.progress === 'doing') || adjDone > 0) { state = 'doing'; source = 'derived' }
+        else if (f.progress === 'doing') { state = 'doing'; source = 'explicit' }
+        else { state = 'todo'; source = 'derived' }
+      } else if (['todo', 'doing', 'done', 'verified'].includes(f.progress)) {
+        state = f.progress; source = 'explicit'
+      }
+      return { state, source, adjDone, adjTotal, qDone, qTotal, qBlockOpen, adjs }
+    }
+
+    function renderFeatProgBadge(t, fp, { detailTip, withRatio = true } = {}) {
+      if (!fp || fp.state === 'na') return null
+      if (fp.state === 'verified') return h('span', { className: 'pdv-cnt verified', title: detailTip }, '✓✓ ' + t('fp.verified'))
+      if (fp.state === 'done') return h('span', { className: 'pdv-cnt done', title: detailTip }, '✓ ' + t('fp.done'))
+      if (fp.state === 'doing') return h('span', { className: 'pdv-cnt doing', title: detailTip }, '● ' + t('fp.doing') + (withRatio && fp.adjTotal ? ` ${fp.adjDone}/${fp.adjTotal}` : ''))
+      return h('span', { className: 'pdv-cnt todo', title: detailTip }, '○ ' + t('fp.todo'))
     }
 
     function FeatureMatrix(ctx) {
@@ -2030,12 +2062,26 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
         try { globalThis.localStorage?.setItem('pdv:featView', mode) } catch { /* 忽略 */ }
       }
       const blockFeatures = useMemo(() => new Set(arr(data.issues).filter(q => q.sev === 'block' && !index.closed(q.id)).flatMap(q => arr(q.features))), [data])
+      const progCounts = useMemo(() => {
+        const c = { all: 0, todo: 0, doing: 0, done: 0, na: 0 }
+        for (const f of arr(data.features)) {
+          c.all++
+          const st = featureProgress(index, f).state
+          if (st === 'done' || st === 'verified') c.done++
+          else if (st === 'doing') c.doing++
+          else if (st === 'na') c.na++
+          else c.todo++
+        }
+        return c
+      }, [index, data])
       const matchProg = f => {
         if (progFilter === 'all') return true
         const fp = featureProgress(index, f)
-        if (progFilter === 'done') return fp.state === 'done'
+        if (progFilter === 'done') return isFpDone(fp)
         if (progFilter === 'doing') return fp.state === 'doing'
-        return fp.state !== 'done' && fp.state !== 'ok'
+        if (progFilter === 'todo') return fp.state === 'todo'
+        if (progFilter === 'na') return fp.state === 'na'
+        return !isFpDone(fp) && fp.state !== 'na'
       }
       const visible = f => (!ctx.search || matchText(ctx, f.id, f.name, f.goal, ...arr(derived.featureQs[f.id]), ...arr(derived.featureAdj[f.id]))) && (!statusFilter || f.status === statusFilter) && matchProg(f) && (!blockOnly || blockFeatures.has(f.id)) && (!reviewOnly || f.review?.state === 'pending' || arr(derived.featureQs[f.id]).concat(arr(derived.featureAdj[f.id])).some(id => index.byId.get(id)?.item.review?.state === 'pending'))
       const objs = arr(data.objs), caps = arr(data.caps)
@@ -2056,7 +2102,13 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
           ctx.searchInput,
           h(Seg, { value: viewMode, onChange: switchView, options: [['matrix', t('feat.viewMatrix')], ['list', t('feat.viewList')]] }),
           h('div', { className: 'pdv-seg' },
-            [['all', t('filter.all')], ['open', t('fp.open')], ['doing', t('fp.doing')], ['done', t('fp.done')]].map(([v, lb]) =>
+            [
+              ['all', `${t('filter.all')} ${progCounts.all}`],
+              ['todo', `${t('fp.todo')} ${progCounts.todo}`],
+              ['doing', `${t('fp.doing')} ${progCounts.doing}`],
+              ['done', `${t('fp.done')} ${progCounts.done}`],
+              ...(progCounts.na ? [['na', `${t('fs.ok')} ${progCounts.na}`]] : []),
+            ].map(([v, lb]) =>
               h('button', { key: v, className: progFilter === v ? 'on' : '', onClick: () => setProgFilter(v) }, lb))),
           h('button', {
             type: 'button',
@@ -2074,6 +2126,8 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
             h('span', { className: 'pdv-spacer' }),
             h('div', { className: 'pdv-legend' },
               ['new', 'change', 'minor', 'ok', 'pending'].map(s => h('span', { key: s, className: 'st-' + s }, h('i'), t('fs.' + s))),
+              h('span', { className: 'pdv-cnt todo' }, '○ ' + t('fp.todo')),
+              h('span', { className: 'pdv-cnt doing' }, '● ' + t('fp.doing')),
               h('span', { className: 'pdv-cnt done' }, '✓ ' + t('fp.done')),
               h('span', { className: 'pdv-cnt q' }, 'Q'), h('span', null, t('legend.q')),
               h('span', { className: 'pdv-cnt a' }, 'A'), h('span', null, t('legend.a')))) : null),
@@ -2114,8 +2168,8 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
       const review = f.review?.state === 'pending'
       const detailTip = ctx.t('fp.detail', { ad: fp.adjDone, at: fp.adjTotal, qd: fp.qDone, qt: fp.qTotal })
       return h('div', {
-        className: cx('pdv-chip', 'st-' + f.status, fp.state === 'done' && 'is-done', dimClass(ctx, f.id, matchText(ctx, f.id, f.name))),
-        title: `${f.id} ${f.name}（${detailTip}）`, tabIndex: 0, role: 'button',
+        className: cx('pdv-chip', 'st-' + f.status, isFpDone(fp) && 'is-done', dimClass(ctx, f.id, matchText(ctx, f.id, f.name))),
+        title: `${f.id} ${f.name}（${ctx.t('fs.' + f.status)} · ${ctx.t('fp.' + fp.state)} · ${detailTip}）`, tabIndex: 0, role: 'button',
         onKeyDown: e => { if (e.key === 'Enter') { e.preventDefault(); ctx.openCard(f.id) } else if (e.key === ' ') { e.preventDefault(); ctx.select({ id: f.id }) } },
         onClick: e => { e.stopPropagation(); if (e.detail >= 2) return; ctx.select({ id: f.id }, { delayDrawer: e.detail === 1 }) },
         onDoubleClick: e => { e.stopPropagation(); ctx.openCard(f.id) },
@@ -2125,8 +2179,7 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
       h('span', { className: 'meta' },
         capLabel ? h('span', { className: 'cap-tag' }, capLabel) : null,
         h('span', { className: 'st' }, ctx.t('fs.' + f.status)),
-        fp.state === 'done' ? h('span', { className: 'pdv-cnt done', title: detailTip }, '✓ ' + ctx.t('fp.done')) : null,
-        fp.state === 'doing' ? h('span', { className: 'pdv-cnt doing', title: detailTip }, '● ' + ctx.t('fp.doing') + (fp.adjTotal ? ` ${fp.adjDone}/${fp.adjTotal}` : '')) : null,
+        renderFeatProgBadge(ctx.t, fp, { detailTip }),
         blk ? h('span', { className: 'pdv-cnt blk' }, ctx.t('stat.block')) : null,
         rem.qs ? h('span', { className: 'pdv-cnt q', title: ctx.t('legend.q') }, `Q ${rem.qs}`) : null,
         rem.adj ? h('span', { className: 'pdv-cnt a', title: ctx.t('legend.a') }, `A ${rem.adj}`) : null,
@@ -2410,8 +2463,8 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
       const f = index.byId.get(fid)?.item
       const card = index.data.cards[fid]
       const fp = f ? featureProgress(index, f) : null
-      const hasImpl = Boolean(card?.impl || fp?.state === 'done' || fp?.state === 'doing' || fp?.adjs?.some(a => a.progress !== 'todo'))
-      const defaultLayout = (fp?.state === 'done' || Boolean(card?.impl)) ? 'mind' : 'flow'
+      const hasImpl = Boolean(card?.impl || isFpDone(fp) || fp?.state === 'doing' || fp?.adjs?.some(a => a.progress !== 'todo'))
+      const defaultLayout = (isFpDone(fp) || Boolean(card?.impl)) ? 'mind' : 'flow'
       const [mode, setMode] = useState('full')
       const [layout, setLayout] = useState(defaultLayout)
       const [leadOpen, setLeadOpen] = useState(false)
@@ -2446,8 +2499,7 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
             h('span', { className: 'pdv-id' }, fid),
             h('span', { className: 't' }, card?.title ?? f.name),
             h('span', { className: cx('pdv-pill', 'st-' + f.status) }, t('fs.' + f.status)),
-            fp.state === 'done' ? h('span', { className: 'pdv-cnt done' }, '✓ ' + t('fp.done')) : null,
-            fp.state === 'doing' ? h('span', { className: 'pdv-cnt doing' }, '● ' + t('fp.doing') + (fp.adjTotal ? ` ${fp.adjDone}/${fp.adjTotal}` : '')) : null,
+            renderFeatProgBadge(t, fp),
             rem.qs ? h('span', { className: 'pdv-cnt q' }, `Q ${rem.qs}`) : null,
             rem.adj ? h('span', { className: 'pdv-cnt a' }, `A ${rem.adj}`) : null,
             f.review?.state === 'pending' ? h('span', { className: 'pdv-cnt rv' }, '⟳ ' + t('flag.review')) : null),
@@ -2575,14 +2627,14 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
         const node = model.nodes.get(r.id) ?? { id: r.id, kind: 'related', item: r }
         return h('span', {
           key: r.id, 'data-nid': r.id,
-          className: cx('pdv-rel-chip', fRef && 'st-' + fRef.status, fp?.state === 'done' && 'is-done', nodeCls(r.id), ctx.selId === r.id && 'is-sel', ctx.related.has(r.id) && 'is-rel'),
+          className: cx('pdv-rel-chip', fRef && 'st-' + fRef.status, isFpDone(fp) && 'is-done', nodeCls(r.id), ctx.selId === r.id && 'is-sel', ctx.related.has(r.id) && 'is-rel'),
           title: `${r.id} ${fRef?.name ?? ''}（${t('card.dblOpen')}）`,
           onClick: pick(node),
           onDoubleClick: e => { e.stopPropagation(); ctx.openCard(r.id) },
         },
         h('span', { className: 'pdv-id' }, r.id),
         h('span', { className: 'nm' }, fRef?.name ?? r.id),
-        fp?.state === 'done' ? h('span', { className: 'okm', title: t('fp.done') }, '✓') : null)
+        isFpDone(fp) ? h('span', { className: 'okm', title: t('fp.' + fp.state) }, '✓') : null)
       }
 
       const govRows = [
@@ -2807,7 +2859,7 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
           children: relIds.map(id => {
             const rf = index.byId.get(id)?.item
             const rfp = rf ? featureProgress(index, rf) : null
-            return { id: `rf-${id}`, entityId: id, isFeature: true, label: `${id} ${truncate(rf?.name ?? id, 20)}`, tag: rfp?.state === 'done' ? '✓ 已完成' : undefined, tone: rfp?.state === 'done' ? 'ok' : 'accent', children: [] }
+            return { id: `rf-${id}`, entityId: id, isFeature: true, label: `${id} ${truncate(rf?.name ?? id, 20)}`, tag: isFpDone(rfp) ? `✓ ${t('fp.' + rfp.state)}` : undefined, tone: isFpDone(rfp) ? 'ok' : 'accent', children: [] }
           }),
         })
       }
@@ -2822,8 +2874,8 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
       return {
         id: 'root-' + f.id,
         label: `${f.id} ${card?.title ?? f.name}`,
-        sub: fp.state === 'done' ? '✓ ' + t('fp.done') : fp.state === 'doing' ? '● ' + t('fp.doing') : '',
-        tone: fp.state === 'done' ? 'ok' : 'accent',
+        sub: isFpDone(fp) ? `✓ ${t('fp.' + fp.state)}` : fp.state === 'doing' ? '● ' + t('fp.doing') : fp.state === 'todo' ? '○ ' + t('fp.todo') : '',
+        tone: isFpDone(fp) ? 'ok' : 'accent',
         isRoot: true,
         entityId: f.id,
         children: wings,
@@ -3074,7 +3126,7 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
       const d = index.derived
       const card = index.data.cards?.[f.id]
       const fp = featureProgress(index, f)
-      const hasImpl = Boolean(card?.impl || fp.state === 'done' || fp.state === 'doing' || fp.adjs.some(a => a.progress !== 'todo'))
+      const hasImpl = Boolean(card?.impl || isFpDone(fp) || fp.state === 'doing' || fp.adjs.some(a => a.progress !== 'todo'))
       const box = (title, body, c, empty, count, extra) => h('div', { className: cx('pdv-box', empty && 'empty-box'), style: c ? { '--c': c } : undefined },
         h('h4', null, h('span', null, title), count ? h('span', { className: 'cnt' }, count) : null, extra ? h('span', { className: 'extra' }, extra) : null), body)
       const proseBox = (title, text, c, extra) => {
@@ -3114,11 +3166,11 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
           const rfp = rf ? featureProgress(index, rf) : null
           return h('span', {
             key: id,
-            className: cx('pdv-rel-chip', rf && 'st-' + rf.status, rfp?.state === 'done' && 'is-done', dimClass(ctx, id)),
+            className: cx('pdv-rel-chip', rf && 'st-' + rf.status, isFpDone(rfp) && 'is-done', dimClass(ctx, id)),
             title: `${id} ${rf?.name ?? ''}（${t('card.dblOpen')}）`,
             onClick: e => { e.stopPropagation(); ctx.select({ id }) },
             onDoubleClick: e => { e.stopPropagation(); ctx.openCard(id) },
-          }, h('span', { className: 'pdv-id' }, id), h('span', { className: 'nm' }, rf?.name ?? id), rfp?.state === 'done' ? h('span', { className: 'okm' }, '✓') : null)
+          }, h('span', { className: 'pdv-id' }, id), h('span', { className: 'nm' }, rf?.name ?? id), isFpDone(rfp) ? h('span', { className: 'okm' }, '✓') : null)
         }))
         : h('span', { className: 'pdv-hint' }, '—')
       const seenEv = new Set()
@@ -3180,14 +3232,14 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
         const fp = f ? featureProgress(index, f) : null
         return h('div', {
           key: i,
-          className: cx('pdv-state-item', fp?.state === 'done' && 'is-done', dimClass(ctx, it.f)),
+          className: cx('pdv-state-item', isFpDone(fp) && 'is-done', dimClass(ctx, it.f)),
           title: `${it.f} ${f?.name ?? ''}${it.label ? ' · ' + it.label : ''}`,
           onClick: e => { e.stopPropagation(); ctx.select({ id: it.f }, { anchor: anchorOf(e) }) },
           onDoubleClick: e => { e.stopPropagation(); ctx.openCard(it.f) },
         },
         h('span', { className: 'pdv-id' }, it.f),
         h('span', { className: 'nm' }, it.label ? `${f?.name ?? ''}（${it.label}）` : (f?.name ?? it.f)),
-        fp?.state === 'done' ? h('span', { className: 'okm', title: t('fp.done') }, '✓') : null)
+        isFpDone(fp) ? h('span', { className: 'okm', title: t('fp.' + fp.state) }, '✓') : null)
       }
       const gapTag = (it, i, back) => h('div', {
         key: i,
@@ -3240,9 +3292,9 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
               },
               h('div', { className: 'top' },
                 h('span', { className: 'idx' }, j + 1),
-                s.f ? h('span', { className: 'pdv-id', style: { color: fp?.state === 'done' ? 'var(--pdv-ok)' : 'var(--pdv-accent)', fontWeight: 700 } }, s.f) : null,
+                s.f ? h('span', { className: 'pdv-id', style: { color: isFpDone(fp) ? 'var(--pdv-ok)' : 'var(--pdv-accent)', fontWeight: 700 } }, s.f) : null,
                 f ? h('b', { style: { fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 } }, f.name) : null,
-                fp?.state === 'done' ? h('span', { style: { color: 'var(--pdv-ok)', fontWeight: 700, fontSize: 11 } }, '✓') : null),
+                isFpDone(fp) ? h('span', { style: { color: 'var(--pdv-ok)', fontWeight: 700, fontSize: 11 } }, '✓') : null),
               s.t ? h('div', { className: 'desc' }, s.t) : null)
             }))))) : null,
         show('map') ? h('div', { className: 'pdv-sec' },
@@ -3356,18 +3408,22 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
       const reviewing = [...feats, ...issues, ...adjs].filter(x => x.review?.state === 'pending')
       const recentLog = arr(data.log).slice(-8).reverse()
       const statusCount = s => feats.filter(f => f.status === s).length
-      const total = Math.max(1, feats.length)
       const progCounts = { done: 0, doing: 0, ok: 0, todo: 0 }
       for (const f of feats) {
         const st = featureProgress(index, f).state
-        if (st === 'done') progCounts.done++
+        if (st === 'done' || st === 'verified') progCounts.done++
         else if (st === 'doing') progCounts.doing++
-        else if (st === 'ok') progCounts.ok++
+        else if (st === 'na' || st === 'ok') progCounts.ok++
         else progCounts.todo++
       }
-      const doneTotal = progCounts.done + progCounts.ok
-      const pct = Math.round((doneTotal / total) * 100)
+      const needDev = progCounts.done + progCounts.doing + progCounts.todo
+      const pct = needDev > 0 ? Math.round((progCounts.done / needDev) * 100) : 100
       const adjDone = counts.adjustments - counts.adjustmentsOpen
+      const progressSummaryText = needDev === 0
+        ? t('sum.progressNoDev', { total: feats.length })
+        : progCounts.ok > 0
+          ? t('sum.progressDetailWithOk', { done: progCounts.done, needDev, pct, ok: progCounts.ok, ad: adjDone, at: counts.adjustments })
+          : t('sum.progressDetail', { done: progCounts.done, needDev, pct, ad: adjDone, at: counts.adjustments })
       const remaining = feats.map(f => ({ f, r: derived.featureRemaining[f.id] ?? { qs: 0, adj: 0 }, fp: featureProgress(index, f) }))
         .filter(x => x.r.qs + x.r.adj > 0).sort((a, b) => (b.r.qs + b.r.adj) - (a.r.qs + a.r.adj)).slice(0, 8)
       const shortReviewFile = files => {
@@ -3430,7 +3486,7 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
                   ? t('top.noBaseline')
                   : `${t('top.baseline')} ${String(ctx.code.baseline).slice(0, 7)}${ctx.code.changedFiles > 0 ? ' · ' + t('top.codeChanged', { n: ctx.code.changedFiles }) : ''}${ctx.readOnly && savedBranches.length ? ' · ' + savedBranches.join(', ') : ''}`)),
           h('span', { className: 'pdv-spacer' }),
-          h('span', { className: 'pdv-badge ok' }, t('sum.progressDetail', { done: doneTotal, total: feats.length, pct, ad: adjDone, at: counts.adjustments }))),
+          h('span', { className: 'pdv-badge ok' }, progressSummaryText)),
         !ctx.readOnly && branchOpen ? h('div', { className: 'pdv-branch-panel' },
           h('div', { className: 'bhd' },
             h('span', null, t('code.branchTitle')),
@@ -3637,7 +3693,7 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
         const fp = featureProgress(index, it)
         const openA = fp.adjs.filter(a => !index.closed(a.id)).map(a => a.id)
         const openQ = arr(index.derived.featureQs[it.id]).filter(id => !index.closed(id))
-        const progLabel = fp.state === 'done' ? t('fp.done') : fp.state === 'doing' ? t('fp.doing') : fp.state === 'ok' ? t('fs.ok') : t('fp.todo')
+        const progLabel = t('fp.' + fp.state)
         const lines = [`请处理研发视图「${viewTitle}」功能 ${it.id}（${it.name}，性质：${t('fs.' + it.status)}，进度：${progLabel}）。`]
         if (openA.length) lines.push(`未完成改造：${openA.join('、')}`)
         if (openQ.length) lines.push(`未关闭问题：${openQ.join('、')}`)
@@ -3848,8 +3904,7 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
             pFile = firstCodePill(it.evidence, it.code, index.data.cards?.[it.id]?.impl?.files)
             pBadge = h(Fragment, null,
               h('span', { className: cx('pdv-pill', 'st-' + it.status) }, t('fs.' + it.status)),
-              fp.state === 'done' ? h('span', { className: 'pdv-cnt done' }, '✓ ' + t('fp.done')) : null,
-              fp.state === 'doing' ? h('span', { className: 'pdv-cnt doing' }, '● ' + t('fp.doing')) : null,
+              renderFeatProgBadge(t, fp),
               it.review?.state === 'pending' ? h('span', { className: 'pdv-cnt rv' }, '⟳ ' + t('flag.review')) : null)
           } else if (e.kind === 'issue') {
             pDesc = [it.where, it.suggest ? `建议：${it.suggest}` : ''].filter(Boolean).join('\n')
@@ -3926,14 +3981,16 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
       if (e.kind === 'feature') {
         const d = index.derived
         const fp = featureProgress(index, it)
-        const progPill = fp.state === 'done'
-          ? h('span', { className: 'pdv-cnt done' }, '✓ ' + t('fp.done') + (fp.adjTotal ? `（${fp.adjDone}/${fp.adjTotal}）` : ''))
-          : fp.state === 'doing'
-            ? h('span', { className: 'pdv-cnt doing' }, '● ' + t('fp.doing') + (fp.adjTotal ? `（${fp.adjDone}/${fp.adjTotal}）` : ''))
-            : fp.state === 'todo'
-              ? h('span', { className: 'pdv-pill' }, t('fp.todo'))
-              : null
+        const progPill = renderFeatProgBadge(t, fp)
         const hasOpenAdj = fp.adjs.some(a => !index.closed(a.id))
+        const featDone = isFpDone(fp)
+        const featAct = (to, needReason, style) => h('button', {
+          type: 'button',
+          className: cx('pdv-btn', style),
+          disabled: busy || (needReason && !reason.trim()),
+          title: needReason && !reason.trim() ? t('act.needReason') : undefined,
+          onClick: () => run([{ op: 'progress', kind: 'feature', id: it.id, to, reason: reason.trim() || undefined }], reason.trim() || undefined),
+        }, busy ? t('drawer.saving') : t(to === 'todo' ? 'act.reopen' : 'act.' + to))
         return h('aside', { className: 'pdv-drawer k-' + e.kind, onClick: ev => ev.stopPropagation() },
           head(it.id, it.name, h(Fragment, null, h('span', { className: cx('pdv-pill', 'st-' + it.status) }, t('fs.' + it.status)), progPill ? ' ' : null, progPill)),
           reviewBox('feature', it),
@@ -3953,7 +4010,21 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
                     h('button', { type: 'button', className: 'pdv-btn pri', disabled: busy || !reason.trim(), title: !reason.trim() ? t('act.needReason') : undefined, onClick: () => run([{ op: 'progress', kind: 'adjustment', id: a.id, to: 'done', reason: reason.trim() }], reason.trim()) }, t('act.done')))))
             }),
             !ctx.readOnly && hasOpenAdj ? h('div', { className: 'pdv-fadj-note' },
-              h('input', { className: 'pdv-input', placeholder: t('fp.quickNote'), value: reason, onChange: ev => setReason(ev.target.value) })) : null) : null,
+              h('input', { className: 'pdv-input', placeholder: t('fp.quickNote'), value: reason, onChange: ev => setReason(ev.target.value) })) : null,
+            !ctx.readOnly ? h('div', { className: 'pdv-hint', style: { marginTop: 4 } }, t('fp.adjAutoHint')) : null)
+            : (!ctx.readOnly && it.status !== 'ok' ? h('div', { className: 'pdv-fadj-list' },
+              h('div', { className: 'hd' }, t('fp.featQuick')),
+              fp.state !== 'verified' ? h('div', { className: 'pdv-fadj-note', style: { marginTop: 0, marginBottom: 6 } },
+                h('input', { className: 'pdv-input', placeholder: t('fp.quickNote'), value: reason, onChange: ev => setReason(ev.target.value) })) : null,
+              h('div', { className: 'pdv-actions', style: { margin: 0 } },
+                featDone
+                  ? h(Fragment, null,
+                    fp.state !== 'verified' ? featAct('verified', true) : null,
+                    featAct('todo', false))
+                  : h(Fragment, null,
+                    fp.state !== 'doing' ? featAct('doing', false) : null,
+                    featAct('done', true, 'pri'),
+                    featAct('verified', true)))) : null),
           h(RichBlock, { t, label: t('card.prd'), text: it.prd, tone: 'prd' }),
           h(PrdExcerptBox, { ctx, refText: it.prdRef || it.prd }),
           h(RichBlock, { t, label: t('card.now'), text: it.now, tone: 'now' }),
@@ -3968,7 +4039,8 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
             })(),
             [t('drawer.evidence'), arr(it.evidence).length ? evidenceEl(it.evidence) : null]]),
           it.code ? h('details', { className: 'pdv-fold' }, h('summary', null, t('drawer.code')), codeEl(it.code)) : null,
-          it.prdRef ? h('details', { className: 'pdv-fold' }, h('summary', null, t('drawer.prdRef')), prdRefEl(it.prdRef)) : null)
+          it.prdRef ? h('details', { className: 'pdv-fold' }, h('summary', null, t('drawer.prdRef')), prdRefEl(it.prdRef)) : null,
+          historyFold(it.history))
       }
       if (e.kind === 'issue') {
         const closed = index.closed(it.id)

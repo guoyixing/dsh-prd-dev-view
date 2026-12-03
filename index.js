@@ -204,7 +204,16 @@ function json(value) { return JSON.stringify(value, null, 1) }
 
 function compactItem(data, derived, id) {
   const f = data.features.find(x => x.id === id)
-  if (f) return { ...f, qs: derived.featureQs[id], adj: derived.featureAdj[id], mods: derived.featureMods[id], hasCard: Boolean(data.cards[id]) }
+  if (f) {
+    const fp = derived.featureProgress?.[id]
+    return {
+      ...f,
+      statusLabel: LABELS.featureStatus[f.status],
+      derivedProgress: fp,
+      progressLabel: LABELS.featureProgress[fp?.state],
+      qs: derived.featureQs[id], adj: derived.featureAdj[id], mods: derived.featureMods[id], hasCard: Boolean(data.cards[id]),
+    }
+  }
   const q = data.issues.find(x => x.id === id)
   if (q) return { ...q, progressLabel: LABELS.issueProgress[q.progress], history: q.history.slice(-5), blocksAdjustments: derived.issueAdj[id] }
   const a = data.adjustments.find(x => x.id === id)
@@ -329,8 +338,8 @@ function registerTools(ctx, service, sessions, generation) {
           type: 'array',
           description: [
             '操作列表，kind 取 feature / issue / adjustment / rule / module / object：',
-            '{op:"progress",kind:"issue"|"adjustment",id,to,reason,commit?,answer?,by?} 改进度；问题 open/answered/resolved/wontfix/superseded，改造 todo/doing/done/verified/dropped/superseded；关闭时 reason 必填，superseded 需 by；',
-            '{op:"set",kind,id,fields:{...}} 改普通字段（不含进度、关联、证据）；kind 为 meta 时改 PRD 信息（标题、branch/branches 多分支、说明等；托管的 PRD 文档不能改）；',
+            '{op:"progress",kind:"feature"|"issue"|"adjustment",id,to,reason,commit?,answer?,by?} 改进度；功能 todo(待开发)/doing(开发中)/done(已完成)/verified(已验证)（有关联改造项时优先推进改造项，无关联改造项时直接改功能进度），问题 open/answered/resolved/wontfix/superseded，改造 todo/doing/done/verified/dropped/superseded；关闭时 reason 必填，superseded 需 by；',
+            '{op:"set",kind,id,fields:{...},confirmNoChange?} 改普通字段（不含进度、关联、证据）；注意 features[].status 表示改动类型（new 新增 / change 改造 / minor 小改 / ok 无需改 / pending 待定），开发完成后禁止将 new/change/minor 改为 ok（如确属勘误确认无需改动需显式传 confirmNoChange:true）；kind 为 meta 时改 PRD 信息；',
             '{op:"link"|"unlink",kind,id,field?,target} 改关联，field 默认 features，改造的前置问题用 blocked；',
             '{op:"add",kind,item} 新增条目（问题/改造编号可省略自动分配）；',
             '{op:"card",feature,patch:{stages|pre|rules|steps|stepCode|adj|qs|compat|related|impl|title|lead|banner|meta|note|codeNote}} 改完整卡片的栏目（impl 用于沉淀开发后的新逻辑与影响脑图）；',
@@ -391,7 +400,7 @@ function registerTools(ctx, service, sessions, generation) {
       for (const p of projects) {
         if (seen.has(p.id)) continue
         seen.add(p.id)
-        const text = `[PRD 研发视图] 刚修改的文件属于「${p.title}」(${p.id}) 登记的代码仓库。完成本批业务代码开发后，请按闭环同步研发视图：① 调用 prd_view action=sync 找出受影响的冲突与改造项；② 逐条核对并用 prd_view_edit 更新已完成项的 progress（不删除）、now 与 evidence 精准行号；③ 若功能开发落地，务必用 op:"card" 回写 patch.impl（summary/logicTree/impacts/files/verify）以更新「新逻辑与影响脑图」；④ 全部复核后按需推进代码基线。`
+        const text = `[PRD 研发视图] 刚修改的文件属于「${p.title}」(${p.id}) 登记的代码仓库。完成本批业务代码开发后，请按闭环同步研发视图：① 调用 prd_view action=sync 找出受影响的冲突与改造项；② 逐条核对并用 prd_view_edit 更新已完成项的 progress（不删除；且保持 features[].status 改动类型不变，禁止改为 ok）、now 与 evidence 精准行号；③ 若功能开发落地，务必用 op:"card" 回写 patch.impl（summary/logicTree/impacts/files/verify）以更新「新逻辑与影响脑图」；④ 全部复核后按需推进代码基线。`
         exec.agent.inject?.({
           id: randomUUID(), role: 'user', content: [{ type: 'text', text }],
           source: { kind: 'prd-dev-view', form: 'notice', summary: `研发视图「${p.title}」可能需要同步` },

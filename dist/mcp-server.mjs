@@ -14828,11 +14828,30 @@ var codeStatusCache = /* @__PURE__ */ new Map();
 var branchCache = { value: "", at: 0 };
 var COLLECTIONS = ["features", "issues", "adjustments", "rules", "modules", "objects"];
 var CLOSED_PROGRESS = {
+  feature: ["done", "verified"],
   issue: ["resolved", "wontfix", "superseded"],
   adjustment: ["done", "verified", "dropped", "superseded"]
 };
+var FEATURE_STATUS_LABELS = {
+  new: "\u65B0\u589E",
+  change: "\u6539\u9020",
+  minor: "\u5C0F\u6539",
+  ok: "\u65E0\u9700\u6539",
+  pending: "\u5F85\u5B9A"
+};
+var FEATURE_PROGRESS_LABELS = {
+  todo: "\u5F85\u5F00\u53D1",
+  doing: "\u5F00\u53D1\u4E2D",
+  done: "\u5DF2\u5B8C\u6210",
+  verified: "\u5DF2\u9A8C\u8BC1",
+  na: "\u65E0\u9700\u6539"
+};
+var WORK_FEATURE_STATUSES = /* @__PURE__ */ new Set(["new", "change", "minor"]);
 var ENUM_RULES = {
-  features: { status: ["new", "change", "minor", "ok", "pending"] },
+  features: {
+    status: ["new", "change", "minor", "ok", "pending"],
+    progress: ["todo", "doing", "done", "verified"]
+  },
   issues: {
     sev: ["block", "impact", "low"],
     progress: ["open", "answered", "resolved", "wontfix", "superseded", "deferred"]
@@ -15286,6 +15305,53 @@ function computeDerived(data) {
     }
   }
   const issueById = new Map(issues.map((q) => [q.id, q]));
+  const adjById = new Map(adjustments.map((a) => [a.id, a]));
+  const featureProgress = {};
+  for (const f of features) {
+    const adjs = (featureAdj[f.id] || []).map((id) => adjById.get(id)).filter(Boolean);
+    const qs = (featureQs[f.id] || []).map((id) => issueById.get(id)).filter(Boolean);
+    const adjTotal = adjs.length;
+    const adjDone = adjs.filter((a) => isAdjClosed(a)).length;
+    const adjActive = adjs.filter((a) => a.progress !== "dropped" && a.progress !== "superseded");
+    const qTotal = qs.length;
+    const qDone = qs.filter((q) => isIssueClosed(q)).length;
+    const qBlockOpen = qs.filter((q) => q.sev === "block" && !isIssueClosed(q)).length;
+    let state = "todo";
+    let source = "derived";
+    if (f.status === "ok") {
+      state = "na";
+      source = "status";
+    } else if (adjTotal > 0) {
+      if (adjDone === adjTotal) {
+        if (f.progress === "verified") {
+          state = "verified";
+          source = "explicit";
+        } else if (adjActive.length > 0 && adjActive.every((a) => a.progress === "verified")) {
+          state = "verified";
+          source = "derived";
+        } else {
+          state = "done";
+          source = "derived";
+        }
+      } else if (adjs.some((a) => a.progress === "doing") || adjDone > 0) {
+        state = "doing";
+        source = "derived";
+      } else if (f.progress === "doing") {
+        state = "doing";
+        source = "explicit";
+      } else {
+        state = "todo";
+        source = "derived";
+      }
+    } else if (ENUM_RULES.features.progress.includes(f.progress)) {
+      state = f.progress;
+      source = "explicit";
+    } else {
+      state = "todo";
+      source = "derived";
+    }
+    featureProgress[f.id] = { state, source, adjDone, adjTotal, qDone, qTotal, qBlockOpen };
+  }
   const lastAt = (item) => {
     const hist = Array.isArray(item.history) ? item.history : [];
     return hist.length ? hist[hist.length - 1].at : data.updatedAt || "";
@@ -15320,6 +15386,12 @@ function computeDerived(data) {
       lastChange: lastAt(a)
     }))
   ];
+  const featureStates = Object.values(featureProgress);
+  const featuresNeedDev = featureStates.filter((x) => x.state !== "na").length;
+  const featuresNoChange = featureStates.filter((x) => x.state === "na").length;
+  const featuresTodo = featureStates.filter((x) => x.state === "todo").length;
+  const featuresDoing = featureStates.filter((x) => x.state === "doing").length;
+  const featuresDone = featureStates.filter((x) => x.state === "done" || x.state === "verified").length;
   const issuesOpen = issues.filter((q) => !isIssueClosed(q)).length;
   const issuesBlockOpen = issues.filter((q) => q.sev === "block" && !isIssueClosed(q)).length;
   const adjustmentsOpen = adjustments.filter((a) => !isAdjClosed(a)).length;
@@ -15328,6 +15400,11 @@ function computeDerived(data) {
   return {
     counts: {
       features: features.length,
+      featuresNeedDev,
+      featuresNoChange,
+      featuresTodo,
+      featuresDoing,
+      featuresDone,
       issues: issues.length,
       issuesOpen,
       issuesBlockOpen,
@@ -15341,6 +15418,7 @@ function computeDerived(data) {
     featureMods,
     featureRules,
     featureObjects,
+    featureProgress,
     featureRemaining,
     issueAdj,
     rows
@@ -15629,7 +15707,7 @@ function applyUiOps(viewId, { ops, reason, expectRevision, actor = "user" }, ses
   const cascades = [];
   for (const op of ops) {
     if (op.op === "progress") {
-      const col = op.kind === "issue" ? "issues" : op.kind === "adjustment" ? "adjustments" : null;
+      const col = op.kind === "feature" ? "features" : op.kind === "issue" ? "issues" : op.kind === "adjustment" ? "adjustments" : null;
       if (!col) {
         throw new Error(`\u4E0D\u652F\u6301\u7684\u6761\u76EE\u7C7B\u578B\uFF1A${op.kind}`);
       }
@@ -15637,12 +15715,21 @@ function applyUiOps(viewId, { ops, reason, expectRevision, actor = "user" }, ses
       if (!item) {
         throw new Error(`\u672A\u627E\u5230\u6761\u76EE\uFF1A${op.id}`);
       }
-      const from = item.progress;
+      if (col === "features" && item.status === "ok") {
+        throw new Error(`\u529F\u80FD ${op.id} \u6027\u8D28\u4E3A\u201C\u65E0\u9700\u6539(ok)\u201D\uFF0C\u65E0\u9700\u8BBE\u7F6E\u5F00\u53D1\u8FDB\u5EA6\uFF1B\u5982\u5B9E\u9645\u9700\u8981\u6539\u9020\uFF0C\u8BF7\u5148\u4FEE\u6B63 status`);
+      }
+      const from = col === "features" ? item.progress || computeDerived(data).featureProgress[op.id]?.state || "todo" : item.progress;
       const to = op.to;
       validateEnumFields(col, { progress: to }, op.id);
+      if (!op.reason && !reason && (CLOSED_PROGRESS[op.kind] || []).includes(to)) {
+        throw new Error("\u5173\u95ED\u6761\u76EE\u65F6\u5FC5\u987B\u586B\u5199\u8BF4\u660E\uFF08reason\uFF09");
+      }
       item.progress = to;
       if (op.answer !== void 0) {
         item.answer = op.answer;
+      }
+      if (item.review?.state === "pending") {
+        item.review = { state: "ok", at: now, actor };
       }
       item.history = item.history || [];
       item.history.push({
@@ -15743,7 +15830,7 @@ function applyPatch(viewId, patch, { skipEvidenceCheck = false, autoExport = tru
     ops += Object.keys(safeMeta).length;
   }
   for (const upd of patch.updates || []) {
-    const { collection, id, set, unset, reason } = upd || {};
+    const { collection, id, set, unset, reason, confirmNoChange } = upd || {};
     if (!COLLECTIONS.includes(collection)) {
       throw new Error(`\u4E0D\u652F\u6301\u7684\u96C6\u5408\uFF1A${collection}`);
     }
@@ -15751,8 +15838,20 @@ function applyPatch(viewId, patch, { skipEvidenceCheck = false, autoExport = tru
     if (!item) {
       throw new Error(`\u96C6\u5408 ${collection} \u4E2D\u4E0D\u5B58\u5728 ID=${id}`);
     }
+    const prevProgress = collection === "features" ? item.progress || computeDerived(data).featureProgress[id]?.state || "todo" : item.progress;
     if (set && typeof set === "object") {
       validateEnumFields(collection, set, id);
+      if (collection === "features") {
+        if (WORK_FEATURE_STATUSES.has(item.status) && set.status === "ok" && confirmNoChange !== true) {
+          throw new Error(
+            `\u62D2\u7EDD\u5C06\u529F\u80FD ${id} \u7684 status \u4ECE "${item.status}" \u6539\u4E3A "ok"\uFF1Afeatures[].status \u8868\u793A\u6539\u52A8\u7C7B\u578B\uFF08ok \u610F\u4E3A\u201C\u65E0\u9700\u6539\u201D\uFF0C\u800C\u975E\u201C\u5DF2\u5B8C\u6210\u201D\uFF09\u3002\u82E5\u529F\u80FD\u5DF2\u5F00\u53D1\u5B8C\u6210\uFF0C\u8BF7\u4FDD\u6301 status \u4E0D\u53D8\uFF0C\u5E76\u66F4\u65B0\u5173\u8054\u6539\u9020\u9879 adjustments[].progress = "done"\uFF08\u65E0\u5173\u8054\u6539\u9020\u9879\u65F6\u66F4\u65B0 features[].progress = "done"\uFF09\uFF1B\u5982\u786E\u5C5E\u9700\u6C42\u6838\u5BF9\u52D8\u8BEF\uFF08\u786E\u8BA4\u539F\u672C\u65E0\u9700\u6539\u52A8\uFF09\uFF0C\u8BF7\u5728 updates \u9879\u4E2D\u663E\u5F0F\u4F20 confirmNoChange: true \u5E76\u5199\u660E reason\u3002`
+          );
+        }
+        const nextStatus = set.status ?? item.status;
+        if (set.progress !== void 0 && nextStatus === "ok") {
+          throw new Error(`\u529F\u80FD ${id} \u7684 status \u4E3A "ok"\uFF08\u65E0\u9700\u6539\uFF09\uFF0C\u65E0\u9700\u8BBE\u7F6E\u5F00\u53D1\u8FDB\u5EA6 progress\uFF1B\u82E5\u8BE5\u529F\u80FD\u5B9E\u9645\u6709\u6539\u9020\uFF0C\u8BF7\u5148\u4FEE\u6B63 status`);
+        }
+      }
       Object.assign(item, set);
     }
     if (Array.isArray(unset)) {
@@ -15760,7 +15859,10 @@ function applyPatch(viewId, patch, { skipEvidenceCheck = false, autoExport = tru
         delete item[key];
       }
     }
-    if (collection === "issues" || collection === "adjustments" || Array.isArray(item.history)) {
+    if (collection === "features" && set && "progress" in set && set.progress !== void 0) {
+      item.history = item.history || [];
+      item.history.push({ at: now, op: "progress", from: prevProgress, to: set.progress, actor, reason: reason || patch.summary });
+    } else if (collection === "issues" || collection === "adjustments" || Array.isArray(item.history)) {
       item.history = item.history || [];
       item.history.push({ at: now, op: "update", actor, reason: reason || patch.summary });
     }
@@ -15779,6 +15881,9 @@ function applyPatch(viewId, patch, { skipEvidenceCheck = false, autoExport = tru
       throw new Error(`\u96C6\u5408 ${collection} \u4E2D\u5DF2\u5B58\u5728 ID=${item.id}`);
     }
     validateEnumFields(collection, item, item.id);
+    if (collection === "features" && item.status === "ok" && item.progress !== void 0) {
+      throw new Error(`\u529F\u80FD ${item.id} \u7684 status \u4E3A "ok"\uFF08\u65E0\u9700\u6539\uFF09\uFF0C\u4E0D\u5E94\u8BBE\u7F6E\u5F00\u53D1\u8FDB\u5EA6 progress`);
+    }
     if ((collection === "issues" || collection === "adjustments") && !Array.isArray(item.history)) {
       item.history = [{ at: now, op: "add", actor, reason: reason || patch.summary }];
     }
@@ -16246,14 +16351,14 @@ var TOOLS = [
   {
     name: "prd_view_query",
     title: "\u67E5\u8BE2\u7814\u53D1\u89C6\u56FE\u6761\u76EE",
-    description: "\u6309\u96C6\u5408\u4E0E\u6761\u4EF6\u7B5B\u9009\u7814\u53D1\u89C6\u56FE\u4E2D\u7684\u529F\u80FD\u3001\u95EE\u9898\u3001\u8C03\u6574\u9879\u3001\u89C4\u5219\u3001\u6A21\u5757\u6216\u4E1A\u52A1\u5BF9\u8C61\u3002",
+    description: "\u6309\u96C6\u5408\u4E0E\u6761\u4EF6\u7B5B\u9009\u7814\u53D1\u89C6\u56FE\u4E2D\u7684\u529F\u80FD\u3001\u95EE\u9898\u3001\u8C03\u6574\u9879\u3001\u89C4\u5219\u3001\u6A21\u5757\u6216\u4E1A\u52A1\u5BF9\u8C61\u3002\u67E5\u8BE2 features \u65F6\u540C\u65F6\u8FD4\u56DE\u6539\u52A8\u7C7B\u578B\uFF08status\uFF09\u4E0E\u5F00\u53D1\u8FDB\u5EA6\uFF08progress\uFF0C\u81EA\u52A8\u7ED3\u5408\u5173\u8054\u6539\u9020\u9879\u63A8\u5BFC\uFF09\u3002",
     inputSchema: {
       type: "object",
       properties: {
         view: { type: "string", description: "\u53EF\u9009\uFF1A\u6307\u5B9A\u89C6\u56FE\u540D\u79F0" },
         type: { type: "string", enum: COLLECTIONS, description: "\u96C6\u5408\u540D\u79F0\uFF0C\u9ED8\u8BA4 features" },
-        status: { type: "string", description: "\u6309 status \u8FC7\u6EE4\uFF08\u5982 new/change/ok\uFF09" },
-        progress: { type: "string", description: "\u6309 progress \u8FC7\u6EE4\uFF08\u5982 open/resolved/todo/done\uFF09" },
+        status: { type: "string", description: "\u6309 status\uFF08\u6539\u52A8\u7C7B\u578B/\u6027\u8D28\uFF09\u8FC7\u6EE4\uFF1Bfeatures \u53D6\u503C new(\u65B0\u589E)/change(\u6539\u9020)/minor(\u5C0F\u6539)/ok(\u65E0\u9700\u6539\uFF0C\u975E\u5DF2\u5B8C\u6210)/pending(\u5F85\u5B9A)" },
+        progress: { type: "string", description: "\u6309 progress\uFF08\u5F00\u53D1/\u5904\u7406\u8FDB\u5EA6\uFF09\u8FC7\u6EE4\uFF1Bfeatures \u652F\u6301 todo(\u5F85\u5F00\u53D1)/doing(\u5F00\u53D1\u4E2D)/done(\u5DF2\u5B8C\u6210)/verified(\u5DF2\u9A8C\u8BC1)/na(\u65E0\u9700\u6539)\uFF1Bissues \u652F\u6301 open/answered/resolved/wontfix/superseded\uFF1Badjustments \u652F\u6301 todo/doing/done/verified/dropped/superseded" },
         sev: { type: "string", description: "\u6309\u4E25\u91CD\u5EA6\u8FC7\u6EE4\uFF08block/impact/low\uFF09" },
         review: { type: "string", description: "\u6309\u590D\u6838\u72B6\u6001\u8FC7\u6EE4\uFF08pending/none\uFF09" },
         search: { type: "string", description: "\u5173\u952E\u5B57\u641C\u7D22" }
@@ -16277,7 +16382,7 @@ var TOOLS = [
   {
     name: "prd_view_patch",
     title: "\u66F4\u65B0\u7814\u53D1\u89C6\u56FE",
-    description: "\u4EE5\u7ED3\u6784\u5316\u8865\u4E01\u5B89\u5168\u66F4\u65B0 .prdview.json\uFF08\u81EA\u52A8\u6821\u9A8C\u4EE3\u7801\u8BC1\u636E\u884C\u53F7\u3001\u9012\u589E revision\u3001\u5199 log/history \u5E76\u81EA\u52A8\u91CD\u5BFC\u51FA HTML\uFF09\u3002",
+    description: "\u4EE5\u7ED3\u6784\u5316\u8865\u4E01\u5B89\u5168\u66F4\u65B0 .prdview.json\uFF08\u81EA\u52A8\u6821\u9A8C\u4EE3\u7801\u8BC1\u636E\u884C\u53F7\u3001\u9012\u589E revision\u3001\u5199 log/history \u5E76\u81EA\u52A8\u91CD\u5BFC\u51FA HTML\uFF09\u3002\u91CD\u8981\u7EA6\u675F\uFF1Afeatures[].status \u8868\u793A\u9700\u6C42\u6539\u52A8\u7C7B\u578B\uFF08new \u65B0\u589E / change \u6539\u9020 / minor \u5C0F\u6539 / ok \u65E0\u9700\u6539 / pending \u5F85\u5B9A\uFF09\uFF0Cok \u610F\u4E3A\u201C\u65E0\u9700\u6539\u201D\u800C\u975E\u201C\u5DF2\u5B8C\u6210\u201D\uFF1B\u529F\u80FD\u5F00\u53D1\u5B8C\u6210\u540E\u7981\u6B62\u5C06 status \u4ECE new/change/minor \u6539\u4E3A ok\uFF0C\u5E94\u4FDD\u6301 status \u4E0D\u53D8\uFF0C\u5E76\u66F4\u65B0\u5173\u8054 adjustments[].progress \u4E3A done/verified\uFF08\u65E0\u5173\u8054\u6539\u9020\u9879\u65F6\u66F4\u65B0 features[].progress \u4E3A todo/doing/done/verified\uFF09\u3002",
     inputSchema: {
       type: "object",
       properties: {
@@ -16285,9 +16390,13 @@ var TOOLS = [
         summary: { type: "string", description: "\u672C\u6B21\u4FEE\u8BA2\u6458\u8981\uFF08\u5199\u5165 log\uFF09" },
         actor: { type: "string", description: "\u9ED8\u8BA4 model" },
         meta: { type: "object", description: "\u53EF\u9009\uFF1A\u66F4\u65B0 meta \u5C40\u90E8\u5B57\u6BB5" },
-        updates: { type: "array", items: { type: "object" }, description: "\u66F4\u65B0\u6761\u76EE\u6570\u7EC4" },
-        adds: { type: "array", items: { type: "object" }, description: "\u65B0\u589E\u6761\u76EE\u6570\u7EC4" },
-        cards: { type: "object", description: "\u53EF\u9009\uFF1A\u66F4\u65B0\u6DF1\u5EA6\u5361\u7247\u6620\u5C04" },
+        updates: {
+          type: "array",
+          items: { type: "object" },
+          description: "\u66F4\u65B0\u6761\u76EE\u6570\u7EC4\uFF0C\u6BCF\u9879\u4E3A { collection, id, set, unset?, reason?, confirmNoChange? }\u3002\u6CE8\u610F\uFF1A\u7981\u6B62\u5728\u529F\u80FD\u5F00\u53D1\u5B8C\u6210\u540E\u5C06 features[].status \u6539\u4E3A ok\uFF08\u9664\u975E\u786E\u5C5E\u9700\u6C42\u6838\u5BF9\u52D8\u8BEF\u786E\u8BA4\u539F\u672C\u65E0\u9700\u6539\u52A8\u5E76\u663E\u5F0F\u4F20 confirmNoChange: true\uFF09"
+        },
+        adds: { type: "array", items: { type: "object" }, description: "\u65B0\u589E\u6761\u76EE\u6570\u7EC4\uFF0C\u6BCF\u9879\u4E3A { collection, item, reason? }" },
+        cards: { type: "object", description: "\u53EF\u9009\uFF1A\u66F4\u65B0\u6DF1\u5EA6\u5361\u7247\u6620\u5C04\uFF08\u6309\u529F\u80FD ID \u5C40\u90E8\u5408\u5E76\uFF0C\u542B impl \u65B0\u903B\u8F91\u4E0E\u5F71\u54CD\u8111\u56FE\uFF09" },
         skipEvidenceCheck: { type: "boolean", description: "\u662F\u5426\u8DF3\u8FC7\u4EE3\u7801\u8BC1\u636E\u5B58\u5728\u6027\u4E0E\u884C\u53F7\u6821\u9A8C" }
       },
       required: ["summary"]
@@ -16472,12 +16581,17 @@ function handleModelQuery(args) {
   if (!COLLECTIONS.includes(type)) {
     throw new Error(`\u4E0D\u652F\u6301\u7684\u96C6\u5408\u7C7B\u578B\uFF1A${type}`);
   }
+  const derived = type === "features" ? computeDerived(data) : null;
   let items = data[type] || [];
   if (args.status) {
     items = items.filter((x) => x.status === args.status);
   }
   if (args.progress) {
-    items = items.filter((x) => x.progress === args.progress);
+    if (type === "features") {
+      items = items.filter((x) => (derived.featureProgress[x.id]?.state || "todo") === args.progress);
+    } else {
+      items = items.filter((x) => x.progress === args.progress);
+    }
   }
   if (args.sev) {
     items = items.filter((x) => x.sev === args.sev);
@@ -16489,16 +16603,34 @@ function handleModelQuery(args) {
     const kw = String(args.search).toLowerCase();
     items = items.filter((x) => JSON.stringify(x).toLowerCase().includes(kw));
   }
-  const brief = items.map((x) => ({
-    id: x.id,
-    title: x.name || x.title || "",
-    status: x.status,
-    progress: x.progress,
-    sev: x.sev,
-    obj: x.obj,
-    cap: x.cap,
-    review: x.review?.state || null
-  }));
+  const brief = items.map((x) => {
+    if (type === "features") {
+      const fp = derived.featureProgress[x.id] || { state: "todo", source: "derived", adjDone: 0, adjTotal: 0 };
+      return {
+        id: x.id,
+        title: x.name || x.title || "",
+        status: x.status,
+        statusLabel: FEATURE_STATUS_LABELS[x.status] || x.status,
+        progress: fp.state,
+        progressLabel: FEATURE_PROGRESS_LABELS[fp.state] || fp.state,
+        progressSource: fp.source,
+        adjProgress: fp.adjTotal ? `${fp.adjDone}/${fp.adjTotal}` : void 0,
+        obj: x.obj,
+        cap: x.cap,
+        review: x.review?.state || null
+      };
+    }
+    return {
+      id: x.id,
+      title: x.name || x.title || "",
+      status: x.status,
+      progress: x.progress,
+      sev: x.sev,
+      obj: x.obj,
+      cap: x.cap,
+      review: x.review?.state || null
+    };
+  });
   return okJson({ view: view.id, type, total: brief.length, items: brief });
 }
 function handleModelGet(args) {
@@ -16508,6 +16640,15 @@ function handleModelGet(args) {
     const found = (data[col] || []).find((x) => x.id === args.id);
     if (found) {
       const result = { view: view.id, collection: col, item: found };
+      if (col === "features") {
+        const derived = computeDerived(data);
+        const fp = derived.featureProgress[args.id];
+        result.statusLabel = FEATURE_STATUS_LABELS[found.status] || found.status;
+        result.derivedProgress = fp;
+        result.progressLabel = FEATURE_PROGRESS_LABELS[fp?.state] || fp?.state;
+        result.linkedAdjustments = derived.featureAdj[args.id] || [];
+        result.linkedIssues = derived.featureQs[args.id] || [];
+      }
       if (args.withCard && data.cards?.[args.id]) {
         result.card = data.cards[args.id];
       }
