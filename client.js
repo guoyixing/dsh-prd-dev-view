@@ -300,6 +300,7 @@ window.__ModuleLoader__.load({
       'sum.progress': '整体开发推进', 'sum.progressDetail': '需开发已完成 {done}/{needDev} 项（{pct}%）· 改造 {ad}/{at}',
       'sum.progressDetailWithOk': '需开发已完成 {done}/{needDev} 项（{pct}%）· 无需改 {ok} · 改造 {ad}/{at}',
       'sum.progressNoDev': '全部 {total} 项功能无需改动',
+      'sum.progressEmpty': '尚未初始化（0 项功能）',
       'sum.next': '待推进功能', 'sum.openCard': '卡片', 'sum.logToggle': '最近变更记录（{n} 条）', 'sum.noBlock': '当前无阻塞问题',
       'zc.fit': '适应', 'zc.reset': '重置 100%', 'zc.full': '全屏', 'zc.exitFull': '退出全屏',
       'zc.hint': '拖拽平移 · Ctrl+滚轮缩放', 'zc.fullHint': '拖拽平移 · 滚轮缩放 · Esc 退出', 'zc.horizHint': '左右拖拽或横向滚动查看各阶段 · 全屏可放大缩小', 'zc.horizFullHint': '拖拽平移 · 滚轮/按钮放大缩小 · Esc 退出', 'prdDoc.loading': '正在按需加载 PRD 原文与原型图…',
@@ -319,6 +320,27 @@ window.__ModuleLoader__.load({
       'drawer.attached': '已附到下条消息（累计 {n} 条）',
       'drawer.popQuote': '附到消息', 'drawer.popSend': '问 AI', 'drawer.reviewAi': '请 AI 复核代码改动',
       'prdDoc.askAi': '问 AI', 'prdDoc.quote': '引用',
+      'create.openBtn': '+ 新建', 'create.backBtn': '← 返回当前视图',
+      'create.optionalPrd': '可选：留空可先建空视图，后续在总览关联 PRD 文档。',
+      'create.workspaceMds': '工作区文档（点选填入）',
+      'create.autoInit': '创建完成后自动发给 AI 启动初始化分析',
+      'create.createAndInit': '新建并开始初始化分析',
+      'create.noteAutoInit': 'PRD 文档和它引用的本地图片会复制到视图目录统一管理；勾选上方选项后，创建完成将自动向当前对话发送初始化分析指令。',
+      'init.titlePending': '视图已创建，等待初始化分析',
+      'init.titleRunning': '正在执行初始化分析',
+      'init.titleResume': '初始化分析未完成，可从断点继续',
+      'init.leadPending': '点击下方按钮，AI 将自动通读托管 PRD 与原型图、逐项核对代码现状、生成完整功能矩阵/卡片/状态主线并执行 lint 质检。',
+      'init.leadNoPrd': '当前尚未关联 PRD 文档。你可以在上方「关联 PRD 文档」后再分析，或直接在下方输入需求范围说明让 AI 基于代码初始化。',
+      'init.noteLabel': '分析范围与排除项（可选）',
+      'init.notePh': '例如：本期不含导出与移动端；重点核对审批状态机与权限校验…',
+      'init.startBtn': '开始初始化分析',
+      'init.resendBtn': '重新发送初始化指令',
+      'init.resumeBtn': '继续初始化分析',
+      'init.copyBtn': '复制分析指令',
+      'init.sending': '已发送初始化指令，AI 分析过程中本页面将自动刷新…',
+      'init.attachedAndCopied': '已附到输入框「研发视图」胶囊并复制到剪贴板，在目标项目对话发“开始”或直接粘贴发送即可',
+      'init.copied': '已复制初始化分析指令到剪贴板，请粘贴到目标项目对话中发送',
+      'prd.recheckAi': '请 AI 按新版 PRD 核对差异',
     })
     Object.assign(en, {
       'notice.expand': 'Show details', 'notice.collapse': 'Hide details', 'notice.close': 'Dismiss notice', 'notice.reported': 'Last reported', 'notice.pending': 'No generation report yet. Check the conversation and send a generation request if needed.',
@@ -347,6 +369,7 @@ window.__ModuleLoader__.load({
       'sum.progress': 'Delivery progress', 'sum.progressDetail': '{done}/{needDev} dev features done ({pct}%) · Adj {ad}/{at}',
       'sum.progressDetailWithOk': '{done}/{needDev} dev features done ({pct}%) · {ok} no-change · Adj {ad}/{at}',
       'sum.progressNoDev': 'All {total} features require no change',
+      'sum.progressEmpty': 'Not initialized (0 features)',
       'sum.next': 'Features to progress', 'sum.openCard': 'Card', 'sum.logToggle': 'Recent changes ({n})', 'sum.noBlock': 'No blocking issues',
       'zc.fit': 'Fit', 'zc.reset': 'Reset 100%', 'zc.full': 'Fullscreen', 'zc.exitFull': 'Exit',
       'zc.hint': 'Drag to pan · Ctrl+Wheel to zoom', 'zc.fullHint': 'Drag to pan · Wheel to zoom · Esc to exit', 'zc.horizHint': 'Drag or scroll horizontally · Fullscreen supports zoom', 'zc.horizFullHint': 'Drag to pan · Wheel or buttons to zoom · Esc to exit', 'prdDoc.loading': 'Loading PRD document on demand…',
@@ -366,6 +389,27 @@ window.__ModuleLoader__.load({
       'prdDoc.askAi': 'Ask AI', 'prdDoc.quote': 'Quote',
       'feat.viewMatrix': 'Matrix', 'feat.viewList': 'List', 'feat.filters': 'Filters', 'feat.legend': 'Legend',
       'top.codeChangedShort': '{n} changed',
+      'create.openBtn': '+ New', 'create.backBtn': '← Back to view',
+      'create.optionalPrd': 'Optional: leave blank to create an empty view and attach a PRD later.',
+      'create.workspaceMds': 'Workspace docs (click to fill)',
+      'create.autoInit': 'Automatically send initial analysis request to AI after creation',
+      'create.createAndInit': 'Create & start analysis',
+      'create.noteAutoInit': 'The PRD document and local images will be copied into the view folder. When checked above, an initial analysis request will be sent to the current conversation right after creation.',
+      'init.titlePending': 'View created — ready for initial analysis',
+      'init.titleRunning': 'Running initial analysis',
+      'init.titleResume': 'Initial analysis incomplete — resume from checkpoint',
+      'init.leadPending': 'Click below to have AI read the hosted PRD & images, inspect the codebase, populate features/cards/lifecycle, and run lint checks.',
+      'init.leadNoPrd': 'No PRD attached yet. You can attach one above first, or enter scope notes below to initialize directly from the codebase.',
+      'init.noteLabel': 'Scope notes & exclusions (optional)',
+      'init.notePh': 'e.g. Exclude export & mobile in this phase; focus on approval state transitions…',
+      'init.startBtn': 'Start initial analysis',
+      'init.resendBtn': 'Resend init prompt',
+      'init.resumeBtn': 'Resume analysis',
+      'init.copyBtn': 'Copy init prompt',
+      'init.sending': 'Sent to AI. This panel will refresh automatically as analysis progresses…',
+      'init.attachedAndCopied': 'Attached to the view context pill & copied to clipboard — send "start" or paste in the target project chat.',
+      'init.copied': 'Copied init prompt to clipboard — paste it in the target project chat.',
+      'prd.recheckAi': 'Ask AI to diff against updated PRD',
     })
     const CSS = `
 .pdv-chip.is-done{border-color:color-mix(in srgb,var(--pdv-ok) 48%,var(--pdv-line));background:color-mix(in srgb,var(--pdv-ok) 8%,var(--pdv-bg))}
@@ -374,6 +418,21 @@ window.__ModuleLoader__.load({
 .pdv-cnt.verified{--c:var(--pdv-violet);color:var(--pdv-violet);background:color-mix(in srgb,var(--pdv-violet) 14%,var(--pdv-bg));border:1px solid color-mix(in srgb,var(--pdv-violet) 42%,transparent);font-weight:700}
 .pdv-cnt.doing{--c:var(--pdv-accent);color:var(--pdv-accent);background:color-mix(in srgb,var(--pdv-accent) 13%,var(--pdv-bg));border:1px solid color-mix(in srgb,var(--pdv-accent) 40%,transparent);font-weight:700}
 .pdv-cnt.todo{--c:var(--pdv-fg3);color:var(--pdv-fg2);background:var(--pdv-surface);border:1px dashed var(--pdv-line);font-weight:600}
+.pdv-md-picks{margin-top:6px;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.pdv-md-picks .lbl{font-size:11px;color:var(--pdv-fg3);margin-right:2px}
+.pdv-md-chip{font:inherit;font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--pdv-line);background:var(--pdv-surface);color:var(--pdv-fg2);cursor:pointer;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdv-md-chip:hover{border-color:var(--pdv-accent);color:var(--pdv-accent);background:color-mix(in srgb,var(--pdv-accent) 8%,var(--pdv-bg))}
+.pdv-md-chip.on{border-color:var(--pdv-accent);color:var(--pdv-accent);background:color-mix(in srgb,var(--pdv-accent) 12%,var(--pdv-bg));font-weight:600}
+.pdv-init-card{border:1px solid color-mix(in srgb,var(--pdv-accent) 40%,var(--pdv-line));border-left:4px solid var(--pdv-accent);border-radius:10px;padding:12px 14px;margin-bottom:14px;background:color-mix(in srgb,var(--pdv-accent) 5%,var(--pdv-bg))}
+.pdv-init-card.warn{border-color:color-mix(in srgb,var(--pdv-warn) 48%,var(--pdv-line));border-left-color:var(--pdv-warn);background:color-mix(in srgb,var(--pdv-warn) 6%,var(--pdv-bg))}
+.pdv-init-card .ihd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.pdv-init-card .ihd h3{margin:0;font-size:14px;font-weight:700;color:var(--pdv-fg)}
+.pdv-init-card .idesc{font-size:12.5px;color:var(--pdv-fg2);line-height:1.55;margin:0 0 8px}
+.pdv-init-card .imeta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;font-size:11.5px;color:var(--pdv-fg3)}
+.pdv-init-card .inote{width:100%;box-sizing:border-box;margin-bottom:8px;font-size:12.5px}
+.pdv-init-card .iacts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pdv-unbound-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.pdv-unbound-hd h3{margin:0}
 .pdv-fadj-list{border:1px solid var(--pdv-line2);border-radius:8px;padding:8px 10px;margin:8px 0;background:var(--pdv-surface)}
 .pdv-fadj-list .hd{font-size:11.5px;font-weight:700;color:var(--pdv-fg2);margin-bottom:6px}
 .pdv-fadj-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 0;border-top:1px solid var(--pdv-line2);font-size:12px}
@@ -1237,7 +1296,9 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
           }
           c.taskSeq++; c.hideTasks = false
           c.task = await api('createTask', { sessionId: sid, cwd: c.cwd, requestId: c.requestId, ...form })
-          c.draftResult = null; publish(c); return c.task
+          c.draftResult = null; publish(c)
+          if (c.task?.status === 'completed') void refresh(sid)
+          return c.task
         },
       }
     }
@@ -1265,12 +1326,14 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
       const tip = value.project
         ? `${t('bind.tipBound', { title: value.project.title })}\n${value.project.relPath ?? value.project.dataFile}${value.source === 'default' ? '\n' + t('bind.tipDefault') : ''}`
         : t('bind.tipNone')
+      const activeTask = props.store.get(props.sessionId).task
+      const showTaskStatus = Boolean(activeTask && activeTask.status !== 'completed')
       return h('label', { className: cx('pdv-pick', props.compact && 'compact', !cur && 'none', fail && 'err'), title: fail ?? tip },
         h(PickStyle),
         props.compact ? null : h('span', { className: 'lbl' }, t('bind.label')),
-        props.store.get(props.sessionId).task ? h('span', { role: 'status', title: t('create.working') },
-          t('create.' + (props.store.get(props.sessionId).task.status === 'failed' ? 'failedStatus' : props.store.get(props.sessionId).task.status)),
-          Number.isFinite(props.store.get(props.sessionId).task.progress?.total) ? ' ' + (props.store.get(props.sessionId).task.progress.completed ?? 0) + '/' + props.store.get(props.sessionId).task.progress.total : '') : null,
+        showTaskStatus ? h('span', { role: 'status', title: t('create.working') },
+          t('create.' + (activeTask.status === 'failed' ? 'failedStatus' : activeTask.status)),
+          Number.isFinite(activeTask.progress?.total) && activeTask.progress.total > 0 ? ' ' + (activeTask.progress.completed ?? 0) + '/' + activeTask.progress.total : '') : null,
         h('select', {
           value: value.source === 'missing' ? '__missing' : cur, disabled: busy, 'aria-label': t('bind.aria'),
           onChange: async (e) => {
@@ -1305,9 +1368,18 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
      * PRD 文档路径输入：填写或粘贴 .md 的完整路径，停顿后自动检查，显示图片、缺失与编码情况。
      * onResult(info|null) 在检查结果变化时回调；只有检查通过的路径才算有效。
      */
-    function PrdPathField({ t, api, value, onChange, onResult, disabled, autoFocus }) {
+    function PrdPathField({ t, api, value, onChange, onResult, disabled, autoFocus, showCandidates, optionalHint }) {
       const [state, setState] = useState({ status: 'idle' })
+      const [candidates, setCandidates] = useState([])
       const seq = useRef(0)
+      useEffect(() => {
+        if (!showCandidates) return undefined
+        let alive = true
+        void api('listPrdCandidates', { limit: 12 }).then(res => {
+          if (alive && Array.isArray(res?.candidates)) setCandidates(res.candidates)
+        }).catch(() => { /* 宿主不支持工作区扫描时静默降级 */ })
+        return () => { alive = false }
+      }, [api, showCandidates])
       useEffect(() => {
         const p = value.trim()
         const my = ++seq.current
@@ -1326,9 +1398,20 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
         return () => clearTimeout(timer)
       }, [value])
       const info = state.info
+      const normVal = value.trim().replace(/^["'“”]+|["'“”]+$/g, '').replace(/\\/g, '/')
       return h('div', { className: 'prd-path' },
         h('input', { className: 'pdv-input', value, disabled, autoFocus, spellCheck: false, placeholder: t('prd.pathPh'), 'aria-label': t('prd.label'), onChange: e => onChange(e.target.value) }),
-        state.status === 'idle' ? h('div', { className: 'pdv-hint' }, t('prd.pathHint')) : null,
+        candidates.length ? h('div', { className: 'pdv-md-picks' },
+          h('span', { className: 'lbl' }, t('create.workspaceMds') + '：'),
+          candidates.slice(0, 8).map(c => h('button', {
+            key: c.relPath,
+            type: 'button',
+            disabled,
+            className: cx('pdv-md-chip', (normVal === c.relPath || normVal === c.absPath) && 'on'),
+            title: `${c.relPath}（${fmtSize(c.size)}）`,
+            onClick: () => onChange(c.absPath || c.relPath),
+          }, '📄 ' + c.relPath))) : null,
+        state.status === 'idle' ? h('div', { className: 'pdv-hint' }, optionalHint ? `${optionalHint} ${t('prd.pathHint')}` : t('prd.pathHint')) : null,
         state.status === 'checking' ? h('div', { className: 'pdv-hint' }, t('prd.checking')) : null,
         state.status === 'error' ? h('div', { className: 'prd-res err', role: 'alert' }, state.error) : null,
         state.status === 'ok' ? h('div', { className: 'prd-res ok' },
@@ -1440,48 +1523,137 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
           state?.error ? h('p', { role: 'alert' }, typeof state.error === 'string' ? state.error : state.error.message ?? JSON.stringify(state.error)) : null,
           state?.phase === 'pending' || (!target && task) ? h('p', null, t('notice.pending')) : state?.detail ? h('p', null, state.detail) : null,
           state?.updatedAt ? h('small', null, t('generation.updated') + ' ' + new Date(state.updatedAt).toLocaleString()) : null,
-          pendingDraft ? h('div', { className: 'pdv-draft-notice' },
+          pendingDraft && draftResult !== 'sent' ? h('div', { className: 'pdv-draft-notice' },
             h('p', null, t(draftResult === 'applied' ? 'create.draftReady' : 'create.draftKept')),
             draftResult !== 'applied' ? h('button', { type: 'button', className: 'pdv-btn', onClick: () => store.setDraftResult(sessionId, insertDraft?.(text, true) ?? 'blocked') }, t('create.insert')) : null) : null) : null)
     }
 
-    function UnboundPanel({ t, api, binding, store, sessionId, insertDraft }) {
+    function buildInitAnalysisPrompt({ projectId, title, prdFile, prdImages, branches = [], note = '', isResume = false, planIds = [], doneIds = [], error = '' }) {
+      const remainIds = planIds.filter(id => !doneIds.includes(id))
+      const lines = [
+        isResume
+          ? `请继续完成研发视图「${title}」（view="${projectId}"）尚未完成的初始化分析。`
+          : `请对研发视图「${title}」（view="${projectId}"）执行完整初始化分析。`,
+      ]
+      if (prdFile) lines.push(`托管 PRD 文档：${prdFile}`)
+      else lines.push('当前未关联 PRD 文档，请结合当前工作区代码与下方范围说明进行初始化分析。')
+      if (prdImages) lines.push(`PRD 图片目录：${prdImages}`)
+      if (branches.length) lines.push(`关联代码分支：${branches.join(', ')}`)
+      if (isResume && planIds.length) {
+        lines.push(`当前断点进度：已完成卡片 ${doneIds.length}/${planIds.length}；待补齐或校验的功能：${remainIds.length ? remainIds.join('、') : '全部卡片已写，请直接 lint 校验并上报 complete'}`)
+      }
+      if (error) lines.push(`上次中断/失败原因：${error}`)
+      if (note && note.trim()) lines.push(`补充说明 / 本期排除项：${note.trim()}`)
+      lines.push('请先阅读 prd-dev-view 技能及 references/init-guide.md，严格按阶段使用 prd_view_generation、prd_view_import、prd_view_patch、prd_view_lint 与 prd_view_sync 完成初始化分析。')
+      return lines.join('\n')
+    }
+
+    function UnboundPanel({ t, api, binding, store, sessionId, insertDraft, sendChat, onCancel, defaultMode, allowEmptyPrd }) {
       useBinding(store, sessionId)
       const c = store.get(sessionId), form = c.form
       const title = form.title ?? '', prdPath = form.prdPath ?? '', location = form.location ?? binding.viewsRel ?? ''
       const branch = form.branch ?? '', prd = form.prd ?? null
+      const initNote = form.initNote ?? ''
+      const autoInit = form.autoInit !== false
       const patch = value => store.patchForm(sessionId, value)
       const [submitting, setSubmitting] = useState(false), [fail, setFail] = useState(null)
+      const [wsInput, setWsInput] = useState('')
       const task = c.task
       const busy = submitting || ['queued','running','waiting-session'].includes(task?.status)
       const run = async fn => { setSubmitting(true); setFail(null); try { await fn() } catch(e) { setFail(e.message) } finally { setSubmitting(false) } }
+      const switchWorkspace = targetDir => run(async () => {
+        await api('setWorkspace', { workspace: targetDir })
+        setWsInput('')
+        await store.refresh(sessionId)
+      })
       const onResult = useCallback(info => {
         const current = store.get(sessionId).form
         store.patchForm(sessionId, { prd: info, ...(!current.titleTouched && info ? { title: info.name.replace(/\.(md|markdown)$/i, '') } : {}) })
       }, [store, sessionId])
-      const create = () => run(() => store.create(sessionId, { title: title.trim(), branch: branch.trim(), location: location.trim() || undefined, prdPath: prdPath.trim() }))
+      const create = () => run(async () => {
+        const created = await store.create(sessionId, {
+          title: title.trim(),
+          branch: branch.trim(),
+          location: location.trim() || undefined,
+          prdPath: prdPath.trim() || undefined,
+        })
+        if (created?.status === 'completed') {
+          if (autoInit && sendChat) {
+            const viewId = created.view || created.created?.id || title.trim()
+            const viewTitle = created.title || created.created?.title || title.trim()
+            const branches = (created.form?.branch || branch).split(/[,，;\r\n]+/).map(s => s.trim()).filter(Boolean)
+            const prompt = buildInitAnalysisPrompt({
+              projectId: viewId,
+              title: viewTitle,
+              prdFile: created.prdFile || created.created?.prdFile || null,
+              prdImages: created.prdImages || created.created?.prdImages || null,
+              branches,
+              note: initNote,
+            })
+            store.setDraftResult(sessionId, 'sent')
+            void sendChat(prompt)
+          }
+          if (onCancel) onCancel()
+        }
+      })
       const where = binding.root, absLoc = /^([a-zA-Z]:[\\/]|[\\/])/.test(location.trim())
-      const canCreate = Boolean(title.trim() && prd && (where || absLoc))
-      const mode = form.mode ?? (binding.candidates?.length ? 'existing' : 'new')
+      const prdReady = allowEmptyPrd ? (!prdPath.trim() || Boolean(prd)) : Boolean(prd)
+      const canCreate = Boolean(title.trim() && prdReady && (where || absLoc))
+      const fallbackMode = defaultMode ?? (binding.candidates?.length ? 'existing' : 'new')
+      const mode = form.mode ?? fallbackMode
       const existing = mode === 'existing'
+      const submitLabel = busy ? t('bind.creating') : (sendChat && autoInit ? t('create.createAndInit') : t('bind.create'))
       return h('div', { className: 'pdv-unbound' },
-        h('h3', null, t('tab')),
-        h('div', { className: 'pdv-mode', role: 'group' }, ['new','existing'].map(mode => h('button', { key: mode, className: 'pdv-btn', 'aria-pressed': (form.mode ?? (binding.candidates?.length ? 'existing' : 'new')) === mode, onClick: () => patch({ mode }) }, t('create.' + mode)))),
+        h('div', { className: 'pdv-unbound-hd' },
+          h('h3', null, onCancel ? t('bind.createTitle') : t('tab')),
+          onCancel ? h('button', { type: 'button', className: 'pdv-btn', onClick: onCancel }, t('create.backBtn')) : null),
+        !onCancel ? h('div', { className: 'pdv-mode', role: 'group' }, ['new','existing'].map(m => h('button', { key: m, className: 'pdv-btn', 'aria-pressed': mode === m, onClick: () => patch({ mode: m }) }, t('create.' + m)))) : null,
         task?.status === 'completed' ? h('button', { className: 'pdv-btn', title: t('create.resetNote'), onClick: () => store.resetCreation(sessionId) }, t('create.another')) : null,
         h('div', { className: 'pdv-create-scroll' },
         existing ? h('section', null, h('h4', null, t('bind.pickTitle')),
+          allowEmptyPrd ? h('div', { style: { marginBottom: 10, padding: '8px 10px', borderRadius: 8, border: '1px solid var(--pdv-line2)', background: 'var(--pdv-surface)', fontSize: 12 } },
+            h('div', { style: { color: binding.workspaceIsPluginDir ? 'var(--pdv-warn)' : 'var(--pdv-fg2)', marginBottom: 6, wordBreak: 'break-all' } },
+              binding.workspaceIsPluginDir
+                ? `⚠ 当前目录落在了插件目录（${binding.root}），尚未定位到业务项目。在业务项目对话发一条消息即可自动识别，或直接在下方指定项目根目录：`
+                : `当前扫描项目目录：${binding.root || '未识别'}`),
+            arr(binding.recentWorkspaces).length ? h('div', { className: 'pdv-md-picks', style: { marginTop: 0, marginBottom: 6 } },
+              h('span', { className: 'lbl' }, '最近项目：'),
+              arr(binding.recentWorkspaces).slice(0, 6).map(ws => h('button', {
+                key: ws,
+                type: 'button',
+                disabled: busy,
+                className: cx('pdv-md-chip', String(binding.root || '').toLowerCase() === String(ws).toLowerCase() && 'on'),
+                title: ws,
+                onClick: () => switchWorkspace(ws),
+              }, '📁 ' + (ws.split('/').pop() || ws)))) : null,
+            h('div', { style: { display: 'flex', gap: 6, alignItems: 'center' } },
+              h('input', {
+                type: 'text',
+                className: 'pdv-input',
+                style: { flex: 1, minWidth: 0, fontSize: 12 },
+                placeholder: '输入或粘贴业务项目根目录路径以切换…',
+                value: wsInput,
+                disabled: busy,
+                onChange: e => setWsInput(e.target.value),
+                onKeyDown: e => { if (e.key === 'Enter' && wsInput.trim()) { e.preventDefault(); void switchWorkspace(wsInput.trim()) } },
+              }),
+              h('button', { type: 'button', className: 'pdv-btn', disabled: busy || !wsInput.trim(), onClick: () => switchWorkspace(wsInput.trim()) }, '切换目录'))) : null,
           !(binding.candidates ?? []).length ? h('p', null, t('create.empty')) : null,
           (binding.candidates ?? []).map(p => h('div', { key: p.id, className: 'opt' }, h('div', { className: 'tx' }, h('b', null, p.title), h('small', null, p.relPath ?? p.dataFile)),
             h('button', { className: 'pdv-btn', disabled: busy, onClick: () => run(() => store.bind(sessionId, p.id)) }, t('bind.pick'))))) : h('section', null,
-          h('h4', null, t('bind.createTitle')),
-          h('div', { className: 'field' }, h('span', null, t('prd.label')), h(PrdPathField, { t, api, value: prdPath, onChange: value => patch({ prdPath: value, prd: null }), onResult, disabled: busy })),
+          !onCancel ? h('h4', null, t('bind.createTitle')) : null,
+          h('div', { className: 'field' }, h('span', null, t('prd.label')), h(PrdPathField, { t, api, value: prdPath, onChange: value => patch({ prdPath: value, prd: null }), onResult, disabled: busy, showCandidates: Boolean(allowEmptyPrd || onCancel), optionalHint: allowEmptyPrd ? t('create.optionalPrd') : undefined })),
           h('label', { className: 'field' }, t('bind.nameLabel'), h('input', { className: 'pdv-input', value: title, disabled: busy, onChange: e => patch({ title: e.target.value, titleTouched: Boolean(e.target.value.trim()) }) })),
           h('label', { className: 'field' }, t('bind.locLabel'), h('div', { className: 'loc' }, h('input', { className: 'pdv-input', value: location, disabled: busy, onChange: e => patch({ location: e.target.value }) }),
             location !== (binding.viewsRel ?? '') ? h('button', { className: 'pdv-btn', disabled: busy, onClick: () => patch({ location: binding.viewsRel ?? '' }) }, t('bind.locReset')) : null)),
           h('p', { className: 'where' }, where ? t('bind.locNote', { root: where }) : t('bind.noCwd'),
             h('br'), t('bind.locPreview'), ' ', h('code', null, (location.trim() || binding.viewsRel || '') + '/' + (title.trim().replace(/[\\/:*?"<>|]/g, '') || t('bind.nameLabel')) + '/')),
           h('label', { className: 'field' }, t('create.branch'), h('input', { className: 'pdv-input', value: branch, disabled: busy, onChange: e => patch({ branch: e.target.value }) })),
-          h('p', { className: 'pdv-hint' }, t('bind.createNote'))),
+          sendChat ? h('label', { className: 'field' }, t('init.noteLabel'), h('input', { className: 'pdv-input', value: initNote, disabled: busy, placeholder: t('init.notePh'), onChange: e => patch({ initNote: e.target.value }) })) : null,
+          sendChat ? h('label', { className: 'pdv-check', style: { margin: '8px 0 4px', display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5 } },
+            h('input', { type: 'checkbox', checked: autoInit, disabled: busy, onChange: e => patch({ autoInit: e.target.checked }) }),
+            t('create.autoInit')) : null,
+          h('p', { className: 'pdv-hint' }, sendChat ? t('create.noteAutoInit') : t('bind.createNote'))),
         fail ? h('div', { role: 'alert' }, fail) : null),
         h('footer', { className: 'pdv-create-footer' },
         h(CreationProgress, { t, task }),
@@ -1489,7 +1661,7 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
         h(GenerationNotices, { t, api, project: binding.project?.id, store, sessionId, insertDraft }),
         task?.created && ['failed','interrupted','waiting-session'].includes(task.status) && task.stage === 'bind'
           ? h('button', { className: 'pdv-btn', disabled: submitting, onClick: () => run(async () => { await store.bind(sessionId, task.created.id); await store.retry(sessionId) }) }, t('create.retryBind')) : null,
-          !existing ? h('button', { className: 'pdv-btn pri', disabled: busy || !canCreate || Boolean(task?.created), onClick: create }, busy ? t('bind.creating') : t('bind.create')) : null))
+          !existing ? h('button', { className: 'pdv-btn pri', disabled: busy || !canCreate || Boolean(task?.created), onClick: create }, submitLabel) : null))
     }
 
     /** 总览：PRD 文档栏（当前文档、从原文件更新、更换）。 */
@@ -1500,9 +1672,23 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
       const [open, setOpen] = useState(false)
       const [p, setP] = useState('')
       const [ok, setOk] = useState(null)
+      const [recheckReady, setRecheckReady] = useState(false)
       const busy = ctx.prdBusy
       if (ctx.readOnly && !meta) return null
-      const submit = async () => { if (await ctx.changePrd(p.trim())) { setOpen(false); setP(''); setOk(null) } }
+      const submit = async () => { if (await ctx.changePrd(p.trim())) { setOpen(false); setP(''); setOk(null); setRecheckReady(true) } }
+      const refreshPrd = async () => { if (await ctx.changePrd(null)) setRecheckReady(true) }
+      const triggerRecheck = () => {
+        const title = data.meta?.title || ctx.projectId
+        const lines = [
+          `研发视图「${title}」（view="${ctx.projectId}"）的 PRD 文档已更新。`,
+          ctx.prdFile ? `最新托管 PRD：${ctx.prdFile}` : '',
+          ctx.prdImages ? `PRD 图片目录：${ctx.prdImages}` : '',
+          '请对比新版 PRD 与当前研发视图中的功能/问题/改造项及卡片，识别新增、变更或删除的需求，并通过 prd_view_patch 增量更新视图，最后运行 prd_view_lint 校验。',
+        ].filter(Boolean).join('\n')
+        if (ctx.sendChat) ctx.sendChat(lines)
+        else ctx.quote(lines, { key: `prd-recheck:${ctx.projectId}` })
+        setRecheckReady(false)
+      }
       return h('div', { className: 'pdv-prdbar' },
         h('div', { className: 'row' },
           meta
@@ -1515,14 +1701,16 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
             : h('span', { className: 'prd none' }, t('prd.missing')),
           meta && ctx.hasPrd ? h('button', { className: 'pdv-btn', onClick: () => { ctx.goView('prd'); void ctx.ensurePrdDoc() } }, t('nav.prd')) : null,
           !ctx.readOnly && meta && src ? h('button', {
-            className: 'pdv-btn', disabled: busy || !src.exists, onClick: () => { void ctx.changePrd(null) },
+            className: 'pdv-btn', disabled: busy || !src.exists, onClick: () => { void refreshPrd() },
             title: src.exists ? t('prd.refreshTip', { path: src.path }) : t('prd.sourceGone', { path: src.path }),
           }, busy ? t('prd.updating') : t('prd.refresh')) : null,
           !ctx.readOnly ? h('button', { className: 'pdv-btn', disabled: busy, 'aria-expanded': open ? 'true' : 'false', onClick: () => setOpen(!open) }, meta ? t('prd.replace') : t('prd.attach')) : null),
         !ctx.readOnly && meta && src ? h('div', { className: cx('src', !src.exists && 'gone') }, src.exists ? t('prd.sourceAt', { path: src.path }) : t('prd.sourceGone', { path: src.path })) : null,
         !ctx.readOnly && meta && !src ? h('div', { className: 'src' }, t('prd.sourceUnknown')) : null,
+        !ctx.readOnly && recheckReady && meta ? h('div', { className: 'row', style: { marginTop: 6 } },
+          h('button', { type: 'button', className: 'pdv-btn pri', onClick: triggerRecheck }, t('prd.recheckAi'))) : null,
         !ctx.readOnly && open ? h('div', { className: 'pdv-prdform' },
-          h(PrdPathField, { t, api: ctx.api, value: p, onChange: setP, onResult: setOk, disabled: busy, autoFocus: true }),
+          h(PrdPathField, { t, api: ctx.api, value: p, onChange: setP, onResult: setOk, disabled: busy, autoFocus: true, showCandidates: Boolean(ctx.enableCreate) }),
           h('div', { className: 'row' },
             h('button', { className: 'pdv-btn pri', disabled: busy || !ok, onClick: () => { void submit() } }, busy ? t('prd.updating') : (meta ? t('prd.doReplace') : t('prd.doAttach'))),
             h('button', { className: 'pdv-btn', disabled: busy, onClick: () => { setOpen(false); setP('') } }, t('set.cancel')),
@@ -1537,6 +1725,7 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
       const { value: binding, error: bindError } = useBinding(props.store, props.sessionId)
       const projectId = binding?.project?.id ?? ''
       const [payload, setPayload] = useState(null)
+      const [createOpen, setCreateOpen] = useState(false)
       const [error, setError] = useState(null)
       const [view, setView] = useState('summary')
       const rootRef = useRef(null)
@@ -1676,10 +1865,18 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
 
       const index = useMemo(() => buildIndex(payload), [payload])
 
-      // 会话里其他位置（如 AI 调用 open_prd_view）请求定位到指定条目或直达功能卡片
+      // 会话里其他位置（如 AI 调用 open_prd_view）请求定位到指定条目、直达功能卡片或打开新建视图表单
       useEffect(() => {
         const req = props.viewRequest
         if (!req || req.view !== VIEW_ID) return
+        if (req.mode === 'create') {
+          if (!props.readOnly) {
+            props.store.resetCreation(props.sessionId)
+            setCreateOpen(true)
+          }
+          props.completeViewRequest?.()
+          return
+        }
         // 若请求指定了目标视图，等待目标视图的 payload 加载完成后再消费，避免提前丢弃焦点
         if (req.targetProject && payload?.project?.id !== req.targetProject) return
         if (!index) return
@@ -1754,11 +1951,16 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
         return r
       }, [api, projectId, payload, loadData, notify, t])
 
+      const confirmOp = useCallback(async (message) => {
+        if (typeof props.confirmAction === 'function') return Boolean(await props.confirmAction(message))
+        return typeof window !== 'undefined' && typeof window.confirm === 'function' ? window.confirm(message) : true
+      }, [props.confirmAction])
+
       const doSync = async () => {
         try {
           let force = false
           if (code?.branchMismatch) {
-            if (!window.confirm(t('sync.confirmBranch', { cur: code.currentBranch, exp: code.expectedBranch }))) return
+            if (!(await confirmOp(t('sync.confirmBranch', { cur: code.currentBranch, exp: code.expectedBranch })))) return
             force = true
           }
           const r = await api('sync', { project: projectId, force })
@@ -1771,7 +1973,7 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
           const st = code?.head ? code : await api('codeStatus', { project: projectId })
           if (!st?.head) { notify(st?.error || t('top.noRepo'), true); return }
           const pendingRev = payload?.derived?.counts?.review ?? 0
-          if (pendingRev > 0 && !window.confirm(t('code.advanceConfirm', { n: pendingRev }))) return
+          if (pendingRev > 0 && !(await confirmOp(t('code.advanceConfirm', { n: pendingRev })))) return
           await apply([{ op: 'baseline', commit: st.head, force: pendingRev > 0 }], t('code.advanced'))
           await loadCode(projectId)
         } catch (e) { notify(e.message, true) }
@@ -1799,7 +2001,7 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
       /** 关联/更换（给路径）或从原文件更新（path 为 null）。成功返回 true。 */
       const changePrd = async (newPath) => {
         const cur = payload?.data?.meta?.prd
-        if (newPath && cur && !window.confirm(t('prd.confirmReplace', { name: newPath.split(/[\\/]/).pop() }))) return false
+        if (newPath && cur && !(await confirmOp(t('prd.confirmReplace', { name: newPath.split(/[\\/]/).pop() })))) return false
         setPrdBusy(true)
         try {
           const r = await api('setPrd', { project: projectId, path: newPath || undefined })
@@ -1830,14 +2032,18 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
       }, [props.insertDraft, props.getAttachedCount, props.quoteLabel, notify, t])
 
       const askAi = useCallback(async (text) => {
-        if (!props.sendChat) { await quote(text); return }
+        if (!props.sendChat) { await quote(text); return { ok: true, mode: 'quoted' } }
         try {
           const r = await props.sendChat(text)
-          if (r && r.cooldown) return
+          if (r && r.cooldown) return r
           if (r && r.ok === false) notify(t('drawer.sendFail', { msg: r.error || '未知错误' }), true)
+          else if (r?.mode === 'attached') notify(t('init.attachedAndCopied'))
+          else if (r?.mode === 'copied') notify(t('init.copied'))
           else notify(t('drawer.sent'))
+          return r || { ok: true, mode: 'sent' }
         } catch (e) {
           notify(t('drawer.sendFail', { msg: e?.message || String(e) }), true)
+          return { ok: false, error: e?.message || String(e) }
         }
       }, [props.sendChat, quote, notify, t])
 
@@ -1895,15 +2101,22 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
           ? h('div', { className: 'pdv-empty' }, h('h3', null, t('error')), h('p', null, bindError), h('button', { className: 'pdv-btn', onClick: () => { void loadProjects() } }, t('retry')))
           : h('div', { className: 'pdv-empty' }, t('loading')))
       }
+      const sendChatHandler = !readOnly && props.sendChat ? askAi : undefined
       if (!binding.project) {
-        return h('div', { className: 'pdv' }, h(Style), h(UnboundPanel, { t, api, binding, store: props.store, sessionId: props.sessionId, insertDraft: props.insertDraft }))
+        return h('div', { className: 'pdv' }, h(Style), h(UnboundPanel, { t, api, binding, store: props.store, sessionId: props.sessionId, insertDraft: props.insertDraft, sendChat: sendChatHandler, allowEmptyPrd: Boolean(props.allowEmptyPrd) }))
+      }
+      if (createOpen && !readOnly) {
+        return h('div', { className: 'pdv' }, h(Style), h(UnboundPanel, { t, api, binding, store: props.store, sessionId: props.sessionId, insertDraft: props.insertDraft, sendChat: sendChatHandler, defaultMode: 'new', allowEmptyPrd: Boolean(props.allowEmptyPrd), onCancel: () => setCreateOpen(false) }))
       }
 
       const counts = payload?.derived?.counts
       const selId = sel?.id
       const related = sel?.id ? relatedOf(index, sel.id) : new Set()
       const hasPrd = Boolean(prdDoc?.available || (payload?.data?.meta?.prd?.file && !payload?.prdMissing))
-      const ctx = { t, index, sel, selId, related, select, openCard, openList, goView: v => { setCard(null); clearSelection(); setView(v) }, recent, search: search.trim().toLowerCase(), searchInput: h('input', { type: 'search', className: 'pdv-input search', 'aria-label': t('top.search'), placeholder: t('top.search'), value: search, onChange: e => setSearch(e.target.value) }), doSync, doAdvanceBaseline, doSaveBranches, drawerMode, cycleDrawerMode, isPopover: drawerState === 'popover', selAnchor, expandDrawer: () => setDrawerState('open'), collapseDrawer: () => setDrawerState('popover'), changePrd, prdBusy, api, prdFile: payload?.prdFile ?? null, prdMissing: Boolean(payload?.prdMissing), prdSource: payload?.prdSource ?? null, hasPrd, prdDoc, prdLoading, ensurePrdDoc, prdTarget, openPrdAt, projectId, code, apply, quote, notify, readOnly, openFile: openFileSafe, sendChat: !readOnly && props.sendChat ? askAi : undefined, quoteLabel: props.quoteLabel }
+      const genState = props.store.notice(props.sessionId, projectId)?.state ?? null
+      const autoSent = Boolean(props.store.get(props.sessionId)?.draftResult === 'sent' && props.store.get(props.sessionId)?.task?.created?.id === projectId)
+      const openCreatePanel = () => { props.store.resetCreation(props.sessionId); setCreateOpen(true) }
+      const ctx = { t, index, sel, selId, related, select, openCard, openList, goView: v => { setCard(null); clearSelection(); setView(v) }, recent, search: search.trim().toLowerCase(), searchInput: h('input', { type: 'search', className: 'pdv-input search', 'aria-label': t('top.search'), placeholder: t('top.search'), value: search, onChange: e => setSearch(e.target.value) }), doSync, doAdvanceBaseline, doSaveBranches, drawerMode, cycleDrawerMode, isPopover: drawerState === 'popover', selAnchor, expandDrawer: () => setDrawerState('open'), collapseDrawer: () => setDrawerState('popover'), changePrd, prdBusy, api, prdFile: payload?.prdFile ?? null, prdImages: payload?.prdImages ?? null, prdMissing: Boolean(payload?.prdMissing), prdSource: payload?.prdSource ?? null, hasPrd, prdDoc, prdLoading, ensurePrdDoc, prdTarget, openPrdAt, projectId, code, apply, quote, notify, readOnly, genState, autoSent, enableCreate: Boolean(props.enableCreate), openCreatePanel, openFile: openFileSafe, sendChat: sendChatHandler, quoteLabel: props.quoteLabel }
 
       let main
       if (!payload || !index) main = h('div', { className: 'pdv-empty' }, t('loading'))
@@ -1940,7 +2153,8 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
         !readOnly ? h(GenerationNotices, { t, api, project: projectId, store: props.store, sessionId: props.sessionId, insertDraft: props.insertDraft }) : null,
         h('header', { className: 'pdv-head' },
           h('div', { className: 'pdv-title' },
-            props.headerLeading ?? h('h2', { className: 'pdv-title-text', title: `${binding.project.title}\n${binding.project.relPath ?? binding.project.dataFile}` }, payload?.data?.meta?.title ?? binding.project.title)),
+            props.headerLeading ?? h('h2', { className: 'pdv-title-text', title: `${binding.project.title}\n${binding.project.relPath ?? binding.project.dataFile}` }, payload?.data?.meta?.title ?? binding.project.title),
+            !readOnly && props.enableCreate ? h('button', { type: 'button', className: 'pdv-btn', title: t('bind.createTitle'), onClick: openCreatePanel }, t('create.openBtn')) : null),
           h('nav', { className: 'pdv-nav' },
             navTabs.map(v => h('button', { key: v, className: cx('pdv-tab', !card && view === v && 'on'), onClick: () => { if (v === 'list') { openList('none'); return } setCard(null); setView(v); clearSelection() } },
               t('nav.' + v),
@@ -3362,6 +3576,109 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
             v[3] ? h('text', { className: 'sub', x: v[0], y: v[1] + 13, textAnchor: 'middle' }, truncate(v[3], 15)) : null))))
     }
 
+    /** 空视图或初始化未完成时的引导卡：支持填排除项、一键直发 AI 开始/续跑初始化分析。 */
+    function InitGuideCard({ ctx, data, feats }) {
+      const { t, genState } = ctx
+      const [note, setNote] = useState('')
+      const [sendState, setSendState] = useState(null)
+      useEffect(() => { setSendState(null) }, [ctx.projectId])
+
+      const phase = genState?.phase
+      const isRunning = ['reading', 'code', 'cards', 'checking'].includes(phase)
+      const isResume = ['failed', 'interrupted'].includes(phase)
+      const shouldShow = !ctx.readOnly && (feats.length === 0 || (!genState?.quiet && (isRunning || isResume)))
+      if (!shouldShow) return null
+
+      const title = data.meta?.title || ctx.projectId
+      const prdMeta = data.meta?.prd
+      const savedBranches = parseViewBranches(data.meta)
+      const planIds = arr(genState?.featureIds)
+      const doneIds = arr(genState?.completedFeatureIds)
+      const alreadySent = sendState === 'sent' || Boolean(ctx.autoSent)
+
+      const buildInitPrompt = () => buildInitAnalysisPrompt({
+        projectId: ctx.projectId,
+        title,
+        prdFile: ctx.prdFile,
+        prdImages: ctx.prdImages,
+        branches: savedBranches,
+        note,
+        isResume,
+        planIds,
+        doneIds,
+        error: genState?.error || '',
+      })
+
+      const copyText = (text) => {
+        if (globalThis.navigator?.clipboard?.writeText) {
+          void globalThis.navigator.clipboard.writeText(text).catch(() => {})
+          return true
+        }
+        return false
+      }
+
+      const onStart = async () => {
+        const prompt = buildInitPrompt()
+        if (ctx.sendChat) {
+          const r = await ctx.sendChat(prompt)
+          if (r?.cooldown) return
+          if (r?.mode === 'attached') setSendState('attached')
+          else if (r?.mode === 'copied') setSendState('copied')
+          else if (!r || r.ok !== false) setSendState('sent')
+        } else {
+          const copied = copyText(prompt)
+          if (!copied) ctx.quote(prompt, { key: `init:${ctx.projectId}`, copyAlso: true })
+          setSendState('copied')
+          ctx.notify?.(t('init.copied'))
+        }
+      }
+
+      const onCopy = () => {
+        const prompt = buildInitPrompt()
+        const copied = copyText(prompt)
+        if (!copied) ctx.quote(prompt, { key: `init:${ctx.projectId}`, copyAlso: true })
+        setSendState('copied')
+        ctx.notify?.(t('init.copied'))
+      }
+
+      const heading = isRunning ? t('init.titleRunning') : isResume ? t('init.titleResume') : t('init.titlePending')
+      const desc = isRunning
+        ? (genState?.detail || t('generation.' + phase))
+        : isResume
+          ? (genState?.error || genState?.detail || t('init.leadPending'))
+          : (prdMeta ? t('init.leadPending') : t('init.leadNoPrd'))
+      const statusHint = sendState === 'attached'
+        ? t('init.attachedAndCopied')
+        : sendState === 'copied'
+          ? t('init.copied')
+          : alreadySent
+            ? t('init.sending')
+            : null
+
+      return h('section', { className: cx('pdv-init-card', isResume && 'warn') },
+        h('div', { className: 'ihd' },
+          h('h3', null, heading),
+          phase && phase !== 'pending' ? h('span', { className: cx('pdv-cnt', isRunning ? 'doing' : isResume ? 'rv' : 'todo') }, t('generation.' + phase) + (Number.isFinite(genState?.total) ? ` ${genState.done ?? 0}/${genState.total}` : '')) : null),
+        h('p', { className: 'idesc' }, desc),
+        h('div', { className: 'imeta' },
+          prdMeta ? h('span', { className: 'pdv-badge' }, `📄 ${prdMeta.file}${prdMeta.images ? ` · ${t('prd.imagesN', { n: prdMeta.images })}` : ''}`) : h('span', { className: 'pdv-badge' }, t('prd.missing')),
+          savedBranches.length ? h('span', { className: 'pdv-badge' }, `分支：${savedBranches.join(', ')}`) : null),
+        !isRunning ? h(Fragment, null,
+          h('input', {
+            type: 'text',
+            className: 'pdv-input inote',
+            'aria-label': t('init.noteLabel'),
+            placeholder: t('init.notePh'),
+            value: note,
+            onChange: e => setNote(e.target.value),
+          }),
+          h('div', { className: 'iacts' },
+            h('button', { type: 'button', className: 'pdv-btn pri', onClick: () => { void onStart() } },
+              ctx.sendChat ? (isResume ? t('init.resumeBtn') : alreadySent ? t('init.resendBtn') : t('init.startBtn')) : t('init.copyBtn')),
+            ctx.sendChat ? h('button', { type: 'button', className: 'pdv-btn', onClick: onCopy }, t('init.copyBtn')) : null),
+          statusHint ? h('p', { className: 'pdv-hint', style: { marginTop: 6, color: 'var(--pdv-accent)' } }, '✓ ' + statusHint) : null) : null)
+    }
+
     // ------------------------------------------------------------ 总览
     function SummaryView(ctx) {
       const { t, index } = ctx
@@ -3417,13 +3734,15 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
         else progCounts.todo++
       }
       const needDev = progCounts.done + progCounts.doing + progCounts.todo
-      const pct = needDev > 0 ? Math.round((progCounts.done / needDev) * 100) : 100
+      const pct = feats.length === 0 ? 0 : (needDev > 0 ? Math.round((progCounts.done / needDev) * 100) : 100)
       const adjDone = counts.adjustments - counts.adjustmentsOpen
-      const progressSummaryText = needDev === 0
-        ? t('sum.progressNoDev', { total: feats.length })
-        : progCounts.ok > 0
-          ? t('sum.progressDetailWithOk', { done: progCounts.done, needDev, pct, ok: progCounts.ok, ad: adjDone, at: counts.adjustments })
-          : t('sum.progressDetail', { done: progCounts.done, needDev, pct, ad: adjDone, at: counts.adjustments })
+      const progressSummaryText = feats.length === 0
+        ? t('sum.progressEmpty')
+        : needDev === 0
+          ? t('sum.progressNoDev', { total: feats.length })
+          : progCounts.ok > 0
+            ? t('sum.progressDetailWithOk', { done: progCounts.done, needDev, pct, ok: progCounts.ok, ad: adjDone, at: counts.adjustments })
+            : t('sum.progressDetail', { done: progCounts.done, needDev, pct, ad: adjDone, at: counts.adjustments })
       const remaining = feats.map(f => ({ f, r: derived.featureRemaining[f.id] ?? { qs: 0, adj: 0 }, fp: featureProgress(index, f) }))
         .filter(x => x.r.qs + x.r.adj > 0).sort((a, b) => (b.r.qs + b.r.adj) - (a.r.qs + a.r.adj)).slice(0, 8)
       const shortReviewFile = files => {
@@ -3465,6 +3784,7 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
 
       return h(Fragment, null,
         h(PrdBar, { ctx, data }),
+        h(InitGuideCard, { ctx, data, feats }),
         h('div', { className: 'pdv-bar pdv-summary-tools' },
           !ctx.readOnly ? h('button', { className: 'pdv-btn', onClick: ctx.doSync, disabled: !ctx.projectId }, t('top.sync')) : null,
           !ctx.readOnly && ctx.code?.configured && ctx.code?.head

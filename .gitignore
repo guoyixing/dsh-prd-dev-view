@@ -10,6 +10,7 @@ coverage/
 !.env.example
 .npmrc
 .dsh/
+.orca/
 *.prdview.json
 *-研发视图.html
 antigravity/ui/.client-shim.mjs

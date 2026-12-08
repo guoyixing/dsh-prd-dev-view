@@ -28,16 +28,30 @@ import {
     exportViewHtml,
     getBindingState,
     getCodeStatus,
+    getGenerationState,
+    getWorkspaceRoot,
+    importViewData,
     inspectPrdFile,
+    isPluginInternalDir,
+    lintView,
     listCreateTasks,
+    listPrdCandidates,
     loadViewPayload,
     readJsonSafe,
     readPrdContent,
+    reportGenerationState,
     resolveView,
+    setActiveWorkspace,
     setDetectedWorkspaceRoot,
+    setPluginDataDir,
     setViewPrd,
     syncViewWithCode,
 } from './store.mjs';
+
+const dataDirArg = process.argv.find((a) => a.startsWith('--data-dir='));
+if (dataDirArg) {
+    setPluginDataDir(dataDirArg.slice('--data-dir='.length));
+}
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const APP_URI = 'ui://prd-dev-view/app.html';
@@ -69,15 +83,19 @@ async function refreshRootsFromClient() {
     try {
         const res = await server.listRoots();
         const roots = Array.isArray(res?.roots) ? res.roots : [];
-        const fileRoot = roots.find((r) => typeof r?.uri === 'string' && r.uri.startsWith('file://'));
-        if (fileRoot) {
-            const fsPath = fileURLToPath(fileRoot.uri);
-            if (fsPath && fs.existsSync(fsPath)) {
-                setDetectedWorkspaceRoot(fsPath);
-            }
+        const paths = roots
+            .filter((r) => typeof r?.uri === 'string' && r.uri.startsWith('file://'))
+            .map((r) => {
+                try { return fileURLToPath(r.uri); } catch { return ''; }
+            })
+            .filter((p) => p && fs.existsSync(p) && !isPluginInternalDir(p));
+        // 优先选择包含 .dsh/prd-views 的工作区根目录
+        const picked = paths.find((p) => fs.existsSync(path.join(p, '.dsh', 'prd-views'))) || paths[0];
+        if (picked) {
+            setDetectedWorkspaceRoot(picked);
         }
     } catch {
-        // 宿主不支持 roots/list 时自动回退到 process.cwd() 向上探测
+        // 宿主不支持 roots/list 时自动回退到钩子同步状态或 process.cwd() 向上探测
     }
 }
 
@@ -155,11 +173,13 @@ const TOOLS = [
     {
         name: 'open_prd_view',
         title: 'PRD 研发视图',
-        description: '打开或刷新 PRD 研发视图交互面板（侧边面板 / 左侧全屏入口），可选指定视图名、定位条目 ID（如 F05、Q03、A04），并支持直接打开功能卡片的脑图/流程图。',
+        description: '打开或刷新 PRD 研发视图交互面板（侧边面板 / 左侧全屏入口），可选指定视图名、定位条目 ID（如 F05、Q03、A04），直接打开功能卡片脑图/流程图，或传入 mode="create" 直接进入新建视图表单。',
         inputSchema: {
             type: 'object',
             properties: {
                 view: { type: 'string', description: '可选：指定要打开的研发视图名称' },
+                workspace: { type: 'string', description: '可选：切换当前工作区项目根目录绝对路径（多项目切换或自动探测未命中时使用）' },
+                mode: { type: 'string', enum: ['view', 'create'], description: '可选：传 create 可在面板中直接打开「新建研发视图」表单' },
                 focus: { type: 'string', description: '可选：打开后直接定位的条目 ID，如 F05 / Q03 / A04 / G01' },
                 openCard: { type: 'boolean', description: '可选：当 focus 为功能 ID（如 F05）时，是否直接进入完整功能卡片页' },
                 layout: { type: 'string', enum: ['mind', 'flow', 'simple'], description: '可选：配合 openCard=true 指定打开卡片子视图（mind=新逻辑与影响脑图，flow=关系流程图，simple=简版卡片）' },
@@ -192,19 +212,83 @@ const TOOLS = [
         },
     },
     {
+        name: 'prd_view_create',
+        title: '新建研发视图',
+        description: '在工作区 .dsh/prd-views/<视图名>/ 下新建一份 PRD 研发视图并自动绑定到当前会话。可选传入 prdPath（支持工作区相对路径或绝对路径的 .md 文件），自动托管 PRD 文档与其引用的本地图片并返回 prdFile/prdImages；不传 prdPath 时创建空视图（后续可在总览关联 PRD）。',
+        inputSchema: {
+            type: 'object',
+            properties: {
+                title: { type: 'string', description: '视图名称；若已提供 prdPath 且省略 title，自动取 PRD 文件名' },
+                prdPath: { type: 'string', description: '可选：PRD Markdown（.md）文件路径，支持工作区相对路径或绝对路径' },
+                branch: { type: 'string', description: '可选：关联 Git 分支（支持多分支或 * 通配符），省略则默认当前分支' },
+                location: { type: 'string', description: '可选：保存目录，默认工作区 .dsh/prd-views' },
+                workspace: { type: 'string', description: '可选：指定目标项目根目录绝对路径' },
+            },
+        },
+    },
+    {
+        name: 'prd_view_import',
+        title: '整包初始化或导入研发视图',
+        description: '向已存在的绑定视图一次性写入完整或骨架研发视图数据（objs/caps/features/issues/adjustments/rules/modules/objects/chain/lifecycle/objMap/cards），支持从草稿 JSON / 旧版 HTML 文件路径导入（source）或直接内联对象写入（data）。自动保留已托管的 meta.prd 与 creationTaskId、执行防删守卫、输出 lint 检查报告并重导出 HTML。',
+        inputSchema: {
+            type: 'object',
+            properties: {
+                view: { type: 'string', description: '可选：目标视图名称，省略使用当前绑定视图' },
+                source: { type: 'string', description: '可选：草稿 JSON（文件名勿以 .prdview.json 结尾）或旧版 HTML 文件路径（支持相对或绝对路径）' },
+                data: { type: 'object', description: '可选：内联研发视图数据对象（兼容 prd-dev-view/2 与旧版常量字段）；与 source 二选一' },
+                summary: { type: 'string', description: '可选：本次导入摘要（写入 log）' },
+                branch: { type: 'string', description: '可选：覆盖或补充代码分支说明' },
+                actor: { type: 'string', description: '默认 model' },
+            },
+        },
+    },
+    {
+        name: 'prd_view_lint',
+        title: '校验研发视图完整性',
+        description: '对当前研发视图执行完整语义、引用关系、状态主线覆盖及功能卡片完整度检查（cardProblems），返回 errors、warnings 与逐卡片缺失项清单。',
+        inputSchema: {
+            type: 'object',
+            properties: {
+                view: { type: 'string', description: '可选：指定视图名称' },
+            },
+        },
+    },
+    {
+        name: 'prd_view_generation',
+        title: '查询或上报初始化分析阶段',
+        description: '查询或上报 PRD 研发视图的真实初始化分析阶段（reading/code/cards/checking/complete/failed/interrupted），进度持久化并实时展示在面板顶部。上报 complete 时会强制运行 lint 与全量卡片完整性门禁检查，不通过将拒绝标记完成。',
+        inputSchema: {
+            type: 'object',
+            properties: {
+                view: { type: 'string', description: '可选：指定视图名称' },
+                phase: { type: 'string', enum: ['reading', 'code', 'cards', 'checking', 'complete', 'failed', 'interrupted'], description: '省略则仅查询当前状态；传入则上报新阶段' },
+                detail: { type: 'string', description: '上报阶段时必填：当前真实工作内容或完成摘要（不虚构进度）' },
+                featureIds: { type: 'array', items: { type: 'string' }, description: '可选：已确定的完整计划功能编号列表（每次传完整清单，不传增量）' },
+                completedFeatureIds: { type: 'array', items: { type: 'string' }, description: '可选：本批已写入并核对完整的卡片功能编号（累计去重）' },
+                error: { type: 'string', description: '可选：phase 为 failed/interrupted 时的失败或中断原因' },
+            },
+        },
+    },
+    {
         name: 'prd_view_list',
         title: '列出研发视图',
-        description: '列出当前工作区 .dsh/prd-views/ 下全部研发视图及当前绑定状态。',
-        inputSchema: { type: 'object', properties: {} },
+        description: '列出当前工作区 .dsh/prd-views/ 下全部研发视图及当前绑定状态；可选传 workspace 切换到指定项目目录。',
+        inputSchema: {
+            type: 'object',
+            properties: {
+                workspace: { type: 'string', description: '可选：切换到指定项目根目录绝对路径后再列出视图' },
+            },
+        },
     },
     {
         name: 'prd_view_bind',
         title: '绑定研发视图',
-        description: '绑定当前研发视图（面板与对话实时同步，不动 DSH 原 creationTaskId 字段）；传空字符串可取消绑定。',
+        description: '绑定当前研发视图（面板、对话与 Orca Bot 实时同步，不动 DSH 原 creationTaskId 字段）；可选传 workspace 切换目标项目/工作树根目录；传空字符串可取消绑定。',
         inputSchema: {
             type: 'object',
             properties: {
                 view: { type: 'string', description: '目标视图名称；传空表示解除绑定' },
+                workspace: { type: 'string', description: '可选：先切换到指定项目/工作树根目录绝对路径后再绑定（适合 Orca Bot 或多项目切换）' },
             },
         },
     },
@@ -261,6 +345,11 @@ const TOOLS = [
                 summary: { type: 'string', description: '本次修订摘要（写入 log）' },
                 actor: { type: 'string', description: '默认 model' },
                 meta: { type: 'object', description: '可选：更新 meta 局部字段' },
+                objs: { type: 'array', description: '可选：更新功能矩阵业务对象行（objs）' },
+                caps: { type: 'array', description: '可选：更新功能矩阵能力类型列（caps）' },
+                chain: { type: 'array', description: '可选：更新核心数据链（chain）' },
+                lifecycle: { type: 'object', description: '可选：更新状态主线（lifecycle）' },
+                objMap: { type: 'object', description: '可选：更新业务对象关系图（objMap）' },
                 updates: {
                     type: 'array',
                     items: { type: 'object' },
@@ -295,21 +384,80 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
     const { name, arguments: args = {} } = req.params;
     try {
         if (name === 'open_prd_view') {
+            if (args.workspace) {
+                setActiveWorkspace(args.workspace);
+            }
             return handleOpenPrdView(args);
         }
         if (name === 'prd_view_rpc') {
             return await handleAppRpc(args.endpoint, args.payload || {});
         }
+        if (name === 'prd_view_create') {
+            if (args.workspace) {
+                setActiveWorkspace(args.workspace);
+            }
+            const task = await createViewTask({
+                title: args.title,
+                prdPath: args.prdPath,
+                branch: args.branch,
+                location: args.location,
+            });
+            return okJson({
+                ok: true,
+                view: task.view,
+                title: task.title,
+                dataFile: task.dataFile,
+                prdFile: task.prdFile,
+                prdImages: task.prdImages,
+                prd: task.prd,
+                branch: task.form.branch,
+                nextStep: task.prdFile
+                    ? '视图已创建并自动绑定。接下来可按初始化分析流程：先调 prd_view_generation(phase="reading")，通读托管 PRD 与图片并对照代码，再通过 prd_view_import + 分批 prd_view_patch 写入内容。'
+                    : '空视图已创建并自动绑定。可结合代码或用户需求通过 prd_view_import / prd_view_patch 填充内容，或由用户在面板总览关联 PRD 文档。',
+            });
+        }
+        if (name === 'prd_view_import') {
+            return okJson(importViewData(args.view, {
+                source: args.source,
+                data: args.data,
+                summary: args.summary,
+                actor: args.actor || 'model',
+                branch: args.branch,
+            }));
+        }
+        if (name === 'prd_view_lint') {
+            return okJson(lintView(args.view));
+        }
+        if (name === 'prd_view_generation') {
+            if (!args.phase) {
+                return okJson(getGenerationState(args.view));
+            }
+            return okJson(reportGenerationState(args.view, {
+                phase: args.phase,
+                detail: args.detail,
+                featureIds: args.featureIds,
+                completedFeatureIds: args.completedFeatureIds,
+                error: args.error,
+            }));
+        }
         if (name === 'prd_view_list') {
+            if (args.workspace) {
+                setActiveWorkspace(args.workspace);
+            }
             const state = getBindingState();
             return okJson({ binding: state, views: discoverViews() });
         }
         if (name === 'prd_view_bind') {
+            if (args.workspace) {
+                setActiveWorkspace(args.workspace);
+            }
             const state = bindSession(undefined, args.view || null);
             return okJson(state);
         }
         if (name === 'prd_view_summary') {
             const payload = loadViewPayload(args.view);
+            const generation = getGenerationState(payload.project.id);
+            const lintRes = lintView(payload.project.id);
             const pendingReviews = [
                 ...(payload.data.features || []).map((x) => ({ col: 'features', x })),
                 ...(payload.data.issues || []).map((x) => ({ col: 'issues', x })),
@@ -321,8 +469,24 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
                 view: payload.project.id,
                 revision: payload.data.revision,
                 updatedAt: payload.data.updatedAt,
+                prdFile: payload.prdFile,
+                prdImages: payload.prdImages,
+                prdMissing: payload.prdMissing,
                 meta: payload.data.meta,
                 counts: payload.derived.counts,
+                generation: {
+                    phase: generation.phase,
+                    detail: generation.detail,
+                    done: generation.done,
+                    total: generation.total,
+                    error: generation.error,
+                    updatedAt: generation.updatedAt,
+                },
+                lintSummary: {
+                    errors: lintRes.errors.length,
+                    warnings: lintRes.warnings.length,
+                    cardProblemCount: lintRes.cardProblemCount,
+                },
                 pendingReviews,
                 recentLogs: (payload.data.log || []).slice(-5),
             });
@@ -340,6 +504,11 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
                     summary: args.summary,
                     actor: args.actor || 'model',
                     meta: args.meta,
+                    objs: args.objs,
+                    caps: args.caps,
+                    chain: args.chain,
+                    lifecycle: args.lifecycle,
+                    objMap: args.objMap,
                     updates: args.updates,
                     adds: args.adds,
                     cards: args.cards,
@@ -368,15 +537,18 @@ function handleOpenPrdView(args) {
     const structured = {
         view: state.project?.id || null,
         title: state.project?.title || null,
+        mode: args.mode || 'view',
         focus: args.focus || null,
         openCard: Boolean(args.openCard),
         layout: args.layout || null,
         source: state.source,
         availableViews: state.candidates.map((c) => c.id),
     };
-    const summaryText = state.project
-        ? `已打开研发视图面板：「${state.project.title}」（修订 ${state.project.revision}）${args.focus ? `，定位条目 ${args.focus}${args.openCard ? '（进入完整卡片）' : ''}` : ''}。`
-        : '已打开研发视图面板（当前工作区暂无已绑定视图，请在面板中选择）。';
+    const summaryText = args.mode === 'create'
+        ? '已在研发视图面板打开「新建研发视图」表单。'
+        : state.project
+            ? `已打开研发视图面板：「${state.project.title}」（修订 ${state.project.revision}）${args.focus ? `，定位条目 ${args.focus}${args.openCard ? '（进入完整卡片）' : ''}` : ''}。`
+            : '已打开研发视图面板（当前工作区暂无已绑定视图，请在面板中选择或新建）。';
 
     return {
         content: [{ type: 'text', text: summaryText }],
@@ -404,7 +576,17 @@ async function dispatchRpc(endpoint, payload) {
     // 面板统一不传写死的独立 sessionId，走统一活跃键，与对话 100% 同步
     const sid = undefined;
     switch (endpoint) {
-        case 'binding':
+        case 'binding': {
+            if (isPluginInternalDir(getWorkspaceRoot())) {
+                await Promise.race([
+                    refreshRootsFromClient(),
+                    new Promise((resolve) => setTimeout(resolve, 250)),
+                ]);
+            }
+            return getBindingState(sid);
+        }
+        case 'setWorkspace':
+            setActiveWorkspace(payload.workspace);
             return getBindingState(sid);
         case 'bind':
             return bindSession(sid, payload.project);
@@ -431,8 +613,12 @@ async function dispatchRpc(endpoint, payload) {
         }
         case 'inspectPrd':
             return inspectPrdFile(payload.path);
+        case 'listPrdCandidates':
+            return listPrdCandidates(payload.limit);
         case 'setPrd':
             return setViewPrd(payload.project, payload.path || undefined, sid);
+        case 'lint':
+            return lintView(payload.project, sid);
         case 'createTask':
             return createViewTask({ ...payload, sessionId: sid });
         case 'creationTasks':
@@ -442,16 +628,8 @@ async function dispatchRpc(endpoint, payload) {
         case 'setContext':
             latestFocusContext = String(payload.text || '');
             return { ok: true };
-        case 'getGeneration': {
-            const view = resolveView(payload.project, sid);
-            const data = readJsonSafe(view.jsonPath);
-            const hasContent = (data.features || []).length > 0;
-            return {
-                phase: hasContent ? 'complete' : 'pending',
-                quiet: hasContent,
-                updatedAt: data.updatedAt || null,
-            };
-        }
+        case 'getGeneration':
+            return getGenerationState(payload.project, sid);
         default:
             throw new Error(`当前版本暂未开放面板端点：${endpoint}`);
     }

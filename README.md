@@ -1,6 +1,6 @@
-# PRD 研发视图 · DSH & Antigravity 双端插件
+# PRD 研发视图 · DSH / Antigravity / Orca 三端插件
 
-在 **DeepSeek Harness (DSH)** 与 **Google Antigravity (AGY)** 中，将业务 PRD 文档与现有代码对照沉淀为一份结构化数据文件（`*.prdview.json`），提供可交互的研发视图面板（总览工作台、功能矩阵、新逻辑与影响脑图、关系流程图、冲突与改造清单、业务全貌、共用规则与 PRD 原文双向定位），支持 AI 聊天实时联动与离线单文件 HTML 导出。
+在 **DeepSeek Harness (DSH)**、**Google Antigravity (AGY)** 与 **Orca** 中，将业务 PRD 文档与现有代码对照沉淀为一份结构化数据文件（`*.prdview.json`），提供可交互的研发视图面板（总览工作台、功能矩阵、新逻辑与影响脑图、关系流程图、冲突与改造清单、业务全貌、共用规则与 PRD 原文双向定位），支持 AI 聊天/终端实时联动与离线单文件 HTML 导出。
 
 ## 安装方式
 
@@ -26,6 +26,23 @@
    - 安装到项目级共享目录（团队拉代码即生效）：`npx dsh-prd-dev-view install-agy --dir .agents/plugins/prd-dev-view`
    - 固定默认工作区：`npx dsh-prd-dev-view install-agy --workspace /path/to/repo`（不指定时自动按 MCP `roots/list` 与工作目录探测）
    - 查看安装状态 / 卸载：`npx dsh-prd-dev-view status` / `npx dsh-prd-dev-view uninstall-agy`
+
+### 方式三：Orca (`stablyai/orca`)
+
+仓库根目录已提供标准 Orca v2 插件清单（`orca-plugin.json`）及零依赖构建产物（右侧边栏面板、`.prdview.json` 自定义编辑器、后台 Worker 与内置 MCP Server，要求 Orca `>=1.4.291`）：
+
+1. **通过 `orca` CLI 从 GitHub 直接安装（推荐）**：
+   ```sh
+   orca plugin install guoyixing/dsh-prd-dev-view
+   ```
+2. **本地开发目录加载**：
+   - 在 Orca 桌面端打开 **`设置 → 插件 → 开发`**，添加本仓库根目录路径，审核启用即可。
+   - 或在命令行运行：`orca plugin dev load /path/to/dsh-prd-dev-view`
+3. **同步 Agent Skill（可选，推荐）**：
+   ```sh
+   npx dsh-prd-dev-view install-orca
+   ```
+   将 `prd-dev-view` Skill 同步到 `~/.agents/skills/prd-dev-view`，让 Orca 内运行的 Claude Code / Codex / OpenCode / Bot 自动遵循完整初始化与回写规范。
 
 ## 核心功能
 
@@ -85,7 +102,16 @@
    - 点击任意代码文件徽章，可自动打开文件并跳转到对应行号区间。
 4. **开发完成自动闭环**：让 AI 完成功能开发或 Bug 修复后，插件规则与钩子会阻止 AI 直接编辑 `.prdview.json`，引导其通过 `prd_view_patch` / `prd_view_sync` 更新进度、精确代码行号证据以及 `card.impl`（方案结论、逻辑树、影响面与验收项），并自动聚焦到该功能的「新逻辑与影响脑图」供你验收。
 
-### 日常研发协作（双端通用）
+### 在 Orca 中使用
+
+1. **右侧边栏面板 + 自动跟随 Worktree**：启用插件后点击右侧活动栏的「研发视图」图标即可打开交互面板；切换不同 Git Worktree 工作区时，Worker 会自动切换对应的 `.dsh/prd-views/` 并监听文件变动实时刷新，底部状态栏同步展示当前进度与待复核数（无视图的工作区自动隐藏）。
+2. **`.prdview.json` 自定义编辑器**：在 Orca 文件树中点击任意 `*.prdview.json` 文件将默认以完整研发视图标签页打开，随时可点右上角切换回 `Source` 查看原始 JSON；也兼容独立文件与远程只读文档。
+3. **与 Agent 终端 & MCP 联动**：
+   - 插件自动向 Orca 注册 `prd-dev-view` MCP Server（位于 **`设置 → MCP 服务器 → 来自插件`**）与 `agent.tool.before` 写守卫钩子，拦截 Agent 直接修改 `.prdview.json`、导出 HTML 或托管 PRD。
+   - 点击代码证据徽章直接调用 Orca `editor.open` 打开源码文件；点击「引用到终端」将条目填入当前工作区 Agent 终端输入框（不自动提交），点击「问 AI」直接发给当前工作区 Agent（可在 **`设置 → 插件 → PRD 研发视图`** 调整是否自动回车）。
+4. **命令面板快捷操作**：按命令面板快捷键即可运行「PRD 研发视图：同步代码基线 / 导出离线 HTML / 校验视图完整性 / 刷新工作区视图」。
+
+### 日常研发协作（三端通用）
 
 - **同步 PRD 变更**：原 PRD 文档更新后，在总览页点击「从原文件更新」或「更换 PRD...」，自动同步托管文档与本地图片，同时保持行号引用定位能力。
 - **多分支与代码基线追踪**：点击总览页「管理分支」可配置关注分支或 `*` 通配符；代码提交或切分支后点击「同步代码」，系统按代码证据比对基线变动并自动将受影响条目标记为「待复核」；逐项核对后点击「推进基线」更新基线快照。
@@ -109,11 +135,11 @@ npm test
 npm pack --dry-run
 ```
 
-修改 `client.js` 或 `antigravity/` 源码后，重新构建 Antigravity 零依赖产物与离线快照模板：
+修改 `client.js`、`antigravity/` 或 `orca/` 源码后，重新构建全部零依赖产物（Antigravity + Orca + 离线快照模板）：
 
 ```sh
 cd antigravity && npm install && cd ..
-npm run build:agy
+npm run build
 ```
 
 根仓库 `devDependencies`（React 18、jsdom）与 `antigravity/` 构建依赖（esbuild、MCP SDK）仅用于本地开发与构建，不随插件安装。测试覆盖模型/服务、创建任务、生成状态、Host 路由、界面行为与脱敏模板导出回归。

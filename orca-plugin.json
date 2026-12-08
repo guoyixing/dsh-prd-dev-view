@@ -1,0 +1,154 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "execution": "trusted-worker",
+  "id": "prd-dev-view",
+  "name": "PRD 研发视图",
+  "version": "1.0.0",
+  "description": "在 Orca 右侧边栏面板与 .prdview.json 自定义编辑器中浏览、新建、同步与更新 .dsh/prd-views/ 研发视图，支持总览工作台、功能矩阵、新逻辑与影响脑图、关系流程图、PRD 原文联动、Agent 读写守卫与 MCP 工具协同。",
+  "author": {
+    "name": "guoyixing",
+    "url": "https://github.com/guoyixing"
+  },
+  "repository": "https://github.com/guoyixing/dsh-prd-dev-view",
+  "homepage": "https://github.com/guoyixing/dsh-prd-dev-view#readme",
+  "license": "MIT",
+  "icon": "assets/orca-icon.png",
+  "engines": {
+    "orca": ">=1.4.291"
+  },
+  "pluginApi": 1,
+  "main": "dist/orca-worker.mjs",
+  "contributes": {
+    "panels": [
+      {
+        "id": "prd-dev-view",
+        "title": "研发视图",
+        "icon": "layers",
+        "entry": "dist/orca-panel.html",
+        "ui": "html",
+        "whenHidden": "keep"
+      }
+    ],
+    "customEditors": [
+      {
+        "id": "prdview-editor",
+        "title": "PRD 研发视图",
+        "extensions": [
+          ".prdview.json"
+        ],
+        "entry": "dist/orca-editor.html",
+        "priority": "default",
+        "contentKind": "text",
+        "frame": "any"
+      }
+    ],
+    "commands": [
+      {
+        "id": "prd-dev-view.sync",
+        "title": "PRD 研发视图：同步代码基线",
+        "when": "workspace"
+      },
+      {
+        "id": "prd-dev-view.export",
+        "title": "PRD 研发视图：导出离线 HTML",
+        "when": "workspace"
+      },
+      {
+        "id": "prd-dev-view.lint",
+        "title": "PRD 研发视图：校验视图完整性",
+        "when": "workspace"
+      },
+      {
+        "id": "prd-dev-view.refresh",
+        "title": "PRD 研发视图：刷新工作区视图",
+        "when": "workspace"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "prd-summary",
+        "text": "研发视图",
+        "icon": "layers",
+        "tone": "neutral",
+        "tooltip": "当前工作区的 PRD 研发视图进度与待复核统计（点击同步代码基线）",
+        "command": "prd-dev-view.sync"
+      }
+    ],
+    "events": [
+      {
+        "on": "workspace.changed"
+      },
+      {
+        "on": "agent.status.changed"
+      }
+    ],
+    "hooks": [
+      {
+        "event": "agent.tool.before",
+        "onError": "pass"
+      },
+      {
+        "event": "agent.tool.after",
+        "onError": "pass"
+      }
+    ],
+    "settings": [
+      {
+        "key": "guardAgentWrites",
+        "title": "拦截 Agent 直接修改视图产物",
+        "description": "通过 agent.tool.before 钩子拦截 Claude Code 等 Agent 直接编辑 .prdview.json、-研发视图.html 或托管 PRD 文件，引导改用 prd_view_patch MCP 工具。",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "sendToAgentEnter",
+        "title": "「问 AI」发送到 Agent 终端后自动回车",
+        "description": "点击功能卡片或脑图节点上的「问 AI」时，是否自动回车提交；关闭时仅填入终端输入区供编辑后手动发送。",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "showStatusBar",
+        "title": "在底部状态栏显示当前工作区研发视图进度",
+        "description": "当聚焦工作区存在 .dsh/prd-views/ 视图时，在 Orca 状态栏显示功能完成度与待复核数量；不含视图的工作区自动隐藏。",
+        "type": "boolean",
+        "default": true
+      }
+    ],
+    "mcpServers": [
+      {
+        "name": "prd-dev-view",
+        "command": "npx",
+        "args": [
+          "-y",
+          "dsh-prd-dev-view",
+          "mcp"
+        ]
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "workspace:write"
+    },
+    {
+      "kind": "agent:read"
+    },
+    {
+      "kind": "terminal:send"
+    },
+    {
+      "kind": "notifications:show"
+    },
+    {
+      "kind": "storage:own"
+    },
+    {
+      "kind": "settings:own"
+    }
+  ]
+}

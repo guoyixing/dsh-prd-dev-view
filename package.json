@@ -9,14 +9,16 @@
     "url": "git+https://github.com/guoyixing/dsh-prd-dev-view.git"
   },
   "bugs": { "url": "https://github.com/guoyixing/dsh-prd-dev-view/issues" },
-  "keywords": ["dsh", "deepseek-harness", "antigravity", "mcp", "mcp-app", "prd", "requirements", "plugin"],
+  "keywords": ["dsh", "deepseek-harness", "antigravity", "orca", "orca-plugin", "mcp", "mcp-app", "prd", "requirements", "plugin"],
   "publishConfig": { "access": "public", "registry": "https://registry.npmjs.org/" },
   "bin": {
     "dsh-prd-dev-view": "./bin/cli.mjs"
   },
   "scripts": {
     "test": "node test/run.mjs",
+    "build": "node antigravity/build.mjs",
     "build:agy": "node antigravity/build.mjs",
+    "build:orca": "node antigravity/build.mjs",
     "prepublishOnly": "npm test"
   },
   "devDependencies": {
@@ -24,7 +26,7 @@
     "react": "18.3.1",
     "react-dom": "18.3.1"
   },
-  "description": "PRD 研发视图（DSH + Antigravity 双端插件）：把 PRD 与代码对照整理成功能矩阵、完整功能卡片与逻辑脑图、冲突与改造总清单，支持面板交互评审、Git 基线同步与新版离线 HTML 导出。",
+  "description": "PRD 研发视图（DSH + Antigravity + Orca 三端插件）：把 PRD 与代码对照整理成功能矩阵、完整功能卡片与逻辑脑图、冲突与改造总清单，支持面板交互评审、自定义编辑器、Git 基线同步与新版离线 HTML 导出。",
   "type": "module",
   "engines": {
     "dsh": ">=0.2.2-rc.1 <0.3.0-0"
@@ -45,6 +47,7 @@
     "hooks",
     "hooks.json",
     "mcp_config.json",
+    "orca-plugin.json",
     "plugin.json",
     "rules",
     "skills",

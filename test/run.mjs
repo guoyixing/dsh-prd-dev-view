@@ -41,6 +41,8 @@ if (!process.exitCode) {
   const cases = [
     ['layout-regression.mjs'],
     ['feature-progress.mjs', ...(coreOnly ? [] : ['--dom', jsdomEntry])],
+    ['agy-init-flow.mjs', ...(coreOnly ? [] : ['--dom', jsdomEntry])],
+    ['orca-adapter.mjs', ...(coreOnly ? [] : ['--dom', jsdomEntry])],
     ['sanitized-template.mjs', ...(coreOnly ? [] : ['--dom', jsdomEntry])],
     ['generation-state.mjs'],
     ['create-tasks.mjs'],

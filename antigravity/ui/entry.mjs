@@ -129,10 +129,11 @@ function AgyPrdApp({ app, tabReg, pickerReg, caps }) {
             if (sc.view) {
                 void tabInjected.store.refresh(UNIFIED_SESSION_ID);
             }
-            if (sc.focus || sc.openCard || sc.layout) {
+            if (sc.focus || sc.openCard || sc.layout || sc.mode === 'create') {
                 setViewRequest({
                     view: 'prd-dev-view',
                     targetProject: sc.view || null,
+                    mode: sc.mode || 'view',
                     focus: sc.focus || null,
                     openCard: Boolean(sc.openCard),
                     layout: sc.layout || null,
@@ -213,9 +214,13 @@ function AgyPrdApp({ app, tabReg, pickerReg, caps }) {
         }, 250);
     }, [hasContext, syncModelContext]);
 
-    const insertDraft = useCallback((text, _explicit, meta) => {
+    const insertDraft = useCallback((text, explicit = true, meta) => {
         const clean = String(text || '').trim();
         if (!clean) {
+            return 'blocked';
+        }
+        // AGY 无法直接写入聊天输入框草稿；非显式自动预填不再悄悄塞进「待讨论条目」，避免造成“未初始化却挂了一句草稿”的困惑
+        if (explicit === false) {
             return 'blocked';
         }
         if (hasContext) {
@@ -224,10 +229,13 @@ function AgyPrdApp({ app, tabReg, pickerReg, caps }) {
             next.push({ key, text: clean });
             attachedRef.current = next.slice(-6);
             syncModelContext();
+            if (meta?.copyAlso && navigator.clipboard?.writeText) {
+                void navigator.clipboard.writeText(clean).catch(() => {});
+            }
             return 'applied';
         }
         if (navigator.clipboard?.writeText) {
-            void navigator.clipboard.writeText(clean);
+            void navigator.clipboard.writeText(clean).catch(() => {});
         }
         return 'applied';
     }, [hasContext, syncModelContext]);
@@ -238,9 +246,24 @@ function AgyPrdApp({ app, tabReg, pickerReg, caps }) {
     );
 
     const sendChat = useMemo(() => {
-        if (!hasMessage) {
+        // 只要处于对话关联面板（具备 message 或 updateModelContext 任一能力）就提供发送入口：
+        // 优先尝试 ui/message 直发；若宿主当前表面未开放 message 或返回错误，自动降级为“附到 prd-view://focus 胶囊 + 复制到剪贴板”
+        if (!hasMessage && !hasContext) {
             return undefined;
         }
+        const fallbackAttachOrCopy = (clean) => {
+            if (hasContext) {
+                const key = `send:${clean.slice(0, 64)}`;
+                const next = attachedRef.current.filter((item) => item.key !== key);
+                next.push({ key, text: clean });
+                attachedRef.current = next.slice(-6);
+                syncModelContext();
+            }
+            if (navigator.clipboard?.writeText) {
+                void navigator.clipboard.writeText(clean).catch(() => {});
+            }
+            return { ok: true, mode: hasContext ? 'attached' : 'copied' };
+        };
         return async (text) => {
             const clean = String(text || '').trim();
             if (!clean) {
@@ -252,20 +275,23 @@ function AgyPrdApp({ app, tabReg, pickerReg, caps }) {
             }
             lastSentAtRef.current = now;
             try {
-                await app.sendMessage({
+                const res = await app.sendMessage({
                     role: 'user',
                     content: [{ type: 'text', text: clean }],
                 });
+                if (res?.isError) {
+                    return fallbackAttachOrCopy(clean);
+                }
                 if (attachedRef.current.length) {
                     attachedRef.current = [];
                     syncModelContext();
                 }
-                return { ok: true };
-            } catch (err) {
-                return { ok: false, error: err?.message || String(err) };
+                return { ok: true, mode: 'sent' };
+            } catch {
+                return fallbackAttachOrCopy(clean);
             }
         };
-    }, [app, hasMessage, syncModelContext]);
+    }, [app, hasMessage, hasContext, syncModelContext]);
 
     const openFile = useCallback(async (rawPath, lineRange) => {
         const root = tabInjected.store.get(UNIFIED_SESSION_ID)?.value?.root || '';
@@ -334,6 +360,8 @@ function AgyPrdApp({ app, tabReg, pickerReg, caps }) {
                 sendChat,
                 quoteLabel,
                 openFile,
+                enableCreate: true,
+                allowEmptyPrd: true,
                 openView() {},
             }),
         ),

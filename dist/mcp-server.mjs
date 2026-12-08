@@ -857,9 +857,9 @@ var require_codegen = __commonJS({
       forOf(nameOrPrefix, iterable, forBody, varKind = scope_1.varKinds.const) {
         const name = this._scope.toName(nameOrPrefix);
         if (this.opts.es5) {
-          const arr = iterable instanceof code_1.Name ? iterable : this.var("_arr", iterable);
-          return this.forRange("_i", 0, (0, code_1._)`${arr}.length`, (i) => {
-            this.var(name, (0, code_1._)`${arr}[${i}]`);
+          const arr2 = iterable instanceof code_1.Name ? iterable : this.var("_arr", iterable);
+          return this.forRange("_i", 0, (0, code_1._)`${arr2}.length`, (i) => {
+            this.var(name, (0, code_1._)`${arr2}[${i}]`);
             forBody(name);
           });
         }
@@ -1058,9 +1058,9 @@ var require_util = __commonJS({
     exports.checkStrictMode = exports.getErrorPath = exports.Type = exports.useFunc = exports.setEvaluated = exports.evaluatedPropsToName = exports.mergeEvaluated = exports.eachItem = exports.unescapeJsonPointer = exports.escapeJsonPointer = exports.escapeFragment = exports.unescapeFragment = exports.schemaRefOrVal = exports.schemaHasRulesButRef = exports.schemaHasRules = exports.checkUnknownRules = exports.alwaysValidSchema = exports.toHash = void 0;
     var codegen_1 = require_codegen();
     var code_1 = require_code();
-    function toHash(arr) {
+    function toHash(arr2) {
       const hash = {};
-      for (const item of arr)
+      for (const item of arr2)
         hash[item] = true;
       return hash;
     }
@@ -2233,8 +2233,8 @@ var require_resolve = __commonJS({
       }
       return count;
     }
-    function getFullPath(resolver, id = "", normalize) {
-      if (normalize !== false)
+    function getFullPath(resolver, id = "", normalize2) {
+      if (normalize2 !== false)
         id = normalizeId(id);
       const p = resolver.parse(id);
       return _getFullPath(resolver, p);
@@ -3863,7 +3863,7 @@ var require_fast_uri = __commonJS({
       }
       return stringScheme;
     }
-    function normalize(uri, options) {
+    function normalize2(uri, options) {
       if (typeof uri === "string") {
         uri = /** @type {T} */
         normalizeString(uri, options);
@@ -4263,7 +4263,7 @@ var require_fast_uri = __commonJS({
     }
     var fastUri = {
       SCHEMES,
-      normalize,
+      normalize: normalize2,
       resolve,
       resolveComponent,
       equal,
@@ -4679,7 +4679,7 @@ var require_core = __commonJS({
       errorsText(errors = this.errors, { separator = ", ", dataVar = "data" } = {}) {
         if (!errors || errors.length === 0)
           return "No errors";
-        return errors.map((e) => `${dataVar}${e.instancePath} ${e.message}`).reduce((text, msg) => text + separator + msg);
+        return errors.map((e) => `${dataVar}${e.instancePath} ${e.message}`).reduce((text2, msg) => text2 + separator + msg);
       }
       $dataMetaSchema(metaSchema, keywordsJsonPointers) {
         const rules = this.RULES.all;
@@ -14379,21 +14379,488 @@ var StdioServerTransport = class {
 import crypto from "node:crypto";
 import { execFile, execFileSync } from "node:child_process";
 import fs2 from "node:fs";
+import os from "node:os";
 import path2 from "node:path";
 import { fileURLToPath as fileURLToPath2 } from "node:url";
 import { promisify } from "node:util";
+
+// lib/model.js
+var SCHEMA = "prd-dev-view/2";
+var ENUMS = {
+  featureStatus: ["new", "change", "minor", "ok", "pending"],
+  featureProgress: ["todo", "doing", "done", "verified"],
+  issueType: ["\u51B2\u7A81", "\u7F3A\u5931", "\u7B14\u8BEF"],
+  issueSev: ["block", "impact", "low"],
+  adjNature: ["merge", "new", "change", "pending", "confirm", "defer", "ok"],
+  modNeed: ["ok", "new", "change", "confirm", "pending"],
+  ruleUse: ["ok", "miss", "q", "new"],
+  issueProgress: ["open", "answered", "resolved", "wontfix", "superseded"],
+  adjProgress: ["todo", "doing", "done", "verified", "dropped", "superseded"]
+};
+var CLOSED = {
+  feature: /* @__PURE__ */ new Set(["done", "verified"]),
+  issue: /* @__PURE__ */ new Set(["resolved", "wontfix", "superseded"]),
+  adjustment: /* @__PURE__ */ new Set(["done", "verified", "dropped", "superseded"])
+};
+var LABELS = {
+  featureStatus: { new: "\u65B0\u589E", change: "\u6539\u9020", minor: "\u5C0F\u6539", ok: "\u65E0\u9700\u6539", pending: "\u5F85\u5B9A" },
+  featureProgress: { todo: "\u5F85\u5F00\u53D1", doing: "\u5F00\u53D1\u4E2D", done: "\u5DF2\u5B8C\u6210", verified: "\u5DF2\u9A8C\u8BC1", na: "\u65E0\u9700\u6539" },
+  issueSev: { block: "\u963B\u585E\u5F00\u53D1", impact: "\u5F71\u54CD\u884C\u4E3A", low: "\u6587\u6863\u95EE\u9898" },
+  adjNature: { merge: "\u5408\u5E76", new: "\u65B0\u589E", change: "\u6539\u9020", pending: "\u5F85\u5B9A", confirm: "\u9700\u786E\u8BA4", defer: "\u5EF6\u671F", ok: "\u65E0\u9700\u6539" },
+  modNeed: { ok: "\u65E0\u9700\u6539", new: "\u65B0\u589E", change: "\u9700\u6539\u52A8", confirm: "\u9700\u786E\u8BA4", pending: "\u5F85\u5B9A" },
+  issueProgress: { open: "\u5F85\u786E\u8BA4", answered: "\u5DF2\u7B54\u590D", resolved: "\u5DF2\u89E3\u51B3", wontfix: "\u4E0D\u5904\u7406", superseded: "\u88AB\u53D6\u4EE3" },
+  adjProgress: { todo: "\u5F85\u5904\u7406", doing: "\u8FDB\u884C\u4E2D", done: "\u5DF2\u5B8C\u6210", verified: "\u5DF2\u9A8C\u8BC1", dropped: "\u653E\u5F03", superseded: "\u88AB\u53D6\u4EE3" }
+};
+var KINDS = {
+  feature: "features",
+  issue: "issues",
+  adjustment: "adjustments",
+  rule: "rules",
+  module: "modules",
+  object: "objects"
+};
+var clone2 = (value) => value === void 0 ? void 0 : JSON.parse(JSON.stringify(value));
+var arr = (value) => Array.isArray(value) ? value : [];
+function normalize(input) {
+  const d = clone2(input) ?? {};
+  d.schema = SCHEMA;
+  d.revision = Number.isInteger(d.revision) ? d.revision : 0;
+  d.meta = d.meta ?? {};
+  d.meta.title = d.meta.title ?? "\u672A\u547D\u540D PRD";
+  for (const key of ["objs", "caps", "features", "issues", "adjustments", "rules", "modules", "objects", "chain", "log"]) {
+    d[key] = arr(d[key]);
+  }
+  d.lifecycle = d.lifecycle ?? { title: "", start: [], states: [], gaps: [], loops: [], always: [] };
+  d.objMap = d.objMap ?? { width: 1e3, height: 400, nodes: {}, edges: [] };
+  d.cards = d.cards ?? {};
+  for (const f of d.features) {
+    delete f.qs;
+    delete f.adj;
+    delete f.mods;
+    f.rel = arr(f.rel);
+    f.review = f.review ?? null;
+    if (f.progress !== void 0 && !ENUMS.featureProgress.includes(f.progress)) delete f.progress;
+    if (f.history !== void 0) f.history = arr(f.history);
+  }
+  for (const q of d.issues) {
+    q.features = arr(q.features);
+    q.progress = ENUMS.issueProgress.includes(q.progress) ? q.progress : "open";
+    q.history = arr(q.history);
+    q.evidence = arr(q.evidence);
+    q.review = q.review ?? null;
+  }
+  for (const a of d.adjustments) {
+    a.features = arr(a.features);
+    a.blocked = arr(a.blocked);
+    a.progress = ENUMS.adjProgress.includes(a.progress) ? a.progress : "todo";
+    a.history = arr(a.history);
+    a.evidence = arr(a.evidence);
+    a.review = a.review ?? null;
+  }
+  for (const m of d.modules) {
+    m.features = arr(m.features);
+    m.adj = arr(m.adj);
+    m.q = arr(m.q);
+  }
+  for (const g of d.rules) {
+    g.uses = g.uses ?? {};
+    g.q = arr(g.q);
+    g.adj = arr(g.adj);
+  }
+  for (const o of d.objects) o.features = arr(o.features);
+  return d;
+}
+var OpError = class extends Error {
+};
+function derive(data) {
+  const featureQs = {}, featureAdj = {}, featureMods = {}, featureRules = {}, featureObjects = {};
+  for (const f of data.features) {
+    featureQs[f.id] = [];
+    featureAdj[f.id] = [];
+    featureMods[f.id] = [];
+    featureRules[f.id] = {};
+    featureObjects[f.id] = [];
+  }
+  const push = (map, f, id) => {
+    if (map[f] && !map[f].includes(id)) map[f].push(id);
+  };
+  for (const q of data.issues) for (const f of q.features) push(featureQs, f, q.id);
+  for (const a of data.adjustments) for (const f of a.features) push(featureAdj, f, a.id);
+  for (const m of data.modules) for (const f of m.features) push(featureMods, f, m.id);
+  for (const o of data.objects) for (const f of o.features) push(featureObjects, f, o.id);
+  for (const g of data.rules) for (const [f, use] of Object.entries(g.uses)) if (featureRules[f]) featureRules[f][g.id] = use;
+  const issueAdj = {};
+  for (const q of data.issues) issueAdj[q.id] = [];
+  for (const a of data.adjustments) for (const q of a.blocked) if (issueAdj[q]) issueAdj[q].push(a.id);
+  const isClosed = (kind, item) => CLOSED[kind].has(item.progress);
+  const openIssues = new Set(data.issues.filter((q) => !isClosed("issue", q)).map((q) => q.id));
+  const issueById = new Map(data.issues.map((q) => [q.id, q]));
+  const adjById = new Map(data.adjustments.map((a) => [a.id, a]));
+  const blockedBy = {};
+  for (const a of data.adjustments) blockedBy[a.id] = a.blocked.filter((q) => openIssues.has(q));
+  const featureProgress = {};
+  for (const f of data.features) {
+    const adjs = featureAdj[f.id].map((id) => adjById.get(id)).filter(Boolean);
+    const qs = featureQs[f.id].map((id) => issueById.get(id)).filter(Boolean);
+    const adjTotal = adjs.length;
+    const adjDone = adjs.filter((a) => isClosed("adjustment", a)).length;
+    const adjActive = adjs.filter((a) => a.progress !== "dropped" && a.progress !== "superseded");
+    const qTotal = qs.length;
+    const qDone = qs.filter((q) => isClosed("issue", q)).length;
+    const qBlockOpen = qs.filter((q) => q.sev === "block" && !isClosed("issue", q)).length;
+    let state = "todo";
+    let source = "derived";
+    if (f.status === "ok") {
+      state = "na";
+      source = "status";
+    } else if (adjTotal > 0) {
+      if (adjDone === adjTotal) {
+        if (f.progress === "verified") {
+          state = "verified";
+          source = "explicit";
+        } else if (adjActive.length > 0 && adjActive.every((a) => a.progress === "verified")) {
+          state = "verified";
+          source = "derived";
+        } else {
+          state = "done";
+          source = "derived";
+        }
+      } else if (adjs.some((a) => a.progress === "doing") || adjDone > 0) {
+        state = "doing";
+        source = "derived";
+      } else if (f.progress === "doing") {
+        state = "doing";
+        source = "explicit";
+      } else {
+        state = "todo";
+        source = "derived";
+      }
+    } else if (ENUMS.featureProgress.includes(f.progress)) {
+      state = f.progress;
+      source = "explicit";
+    } else {
+      state = "todo";
+      source = "derived";
+    }
+    featureProgress[f.id] = { state, source, adjDone, adjTotal, qDone, qTotal, qBlockOpen };
+  }
+  const featureStates = Object.values(featureProgress);
+  const counts = {
+    features: data.features.length,
+    featuresNeedDev: featureStates.filter((x) => x.state !== "na").length,
+    featuresNoChange: featureStates.filter((x) => x.state === "na").length,
+    featuresTodo: featureStates.filter((x) => x.state === "todo").length,
+    featuresDoing: featureStates.filter((x) => x.state === "doing").length,
+    featuresDone: featureStates.filter((x) => x.state === "done" || x.state === "verified").length,
+    issues: data.issues.length,
+    issuesOpen: data.issues.filter((q) => !isClosed("issue", q)).length,
+    issuesBlockOpen: data.issues.filter((q) => q.sev === "block" && !isClosed("issue", q)).length,
+    adjustments: data.adjustments.length,
+    adjustmentsOpen: data.adjustments.filter((a) => !isClosed("adjustment", a)).length,
+    review: [...data.issues, ...data.adjustments, ...data.features].filter((x) => x.review?.state === "pending").length,
+    cardsMissing: data.features.filter((f) => !data.cards[f.id]).length
+  };
+  counts.closed = counts.issues - counts.issuesOpen + counts.adjustments - counts.adjustmentsOpen;
+  const featureRemaining = {};
+  for (const f of data.features) {
+    featureRemaining[f.id] = {
+      qs: featureQs[f.id].filter((id) => openIssues.has(id)).length,
+      adj: featureAdj[f.id].filter((id) => {
+        const a = adjById.get(id);
+        return a && !isClosed("adjustment", a);
+      }).length
+    };
+  }
+  const lastChange = (item) => item.history.length ? item.history[item.history.length - 1].at : void 0;
+  const rows = [
+    ...data.issues.map((q) => ({
+      id: q.id,
+      kind: "issue",
+      title: q.title,
+      type: q.type,
+      sev: q.sev,
+      nature: void 0,
+      progress: q.progress,
+      closed: isClosed("issue", q),
+      features: q.features,
+      review: q.review?.state === "pending",
+      lastChange: lastChange(q),
+      related: issueAdj[q.id]
+    })),
+    ...data.adjustments.map((a) => ({
+      id: a.id,
+      kind: "adjustment",
+      title: a.title,
+      type: "\u6539\u9020",
+      sev: void 0,
+      nature: a.status,
+      progress: a.progress,
+      closed: isClosed("adjustment", a),
+      features: a.features,
+      review: a.review?.state === "pending",
+      lastChange: lastChange(a),
+      related: a.blocked,
+      blockedBy: blockedBy[a.id]
+    }))
+  ];
+  return { featureQs, featureAdj, featureMods, featureRules, featureObjects, featureProgress, issueAdj, blockedBy, counts, featureRemaining, rows };
+}
+function assertNothingRemoved(before, after) {
+  const missing = [];
+  for (const key of Object.values(KINDS)) {
+    const ids = new Set(after[key].map((x) => x.id));
+    for (const item of before[key]) if (!ids.has(item.id)) missing.push(item.id);
+  }
+  for (const f of Object.keys(before.cards)) if (!after.cards[f]) missing.push(`\u5361\u7247 ${f}`);
+  if (missing.length) throw new OpError(`\u62D2\u7EDD\u4FDD\u5B58\uFF1A\u4EE5\u4E0B\u6761\u76EE\u5728\u65B0\u6570\u636E\u4E2D\u6D88\u5931\u4E86\uFF1A${missing.join("\u3001")}\u3002\u6761\u76EE\u53EA\u80FD\u5173\u95ED\u6216\u6807\u8BB0\u88AB\u53D6\u4EE3\uFF0C\u4E0D\u80FD\u5220\u9664\u3002`);
+}
+function lint(input) {
+  const rawFeatures = new Map(arr(input?.features).filter((f) => f?.id).map((f) => [f.id, f]));
+  const data = normalize(input);
+  const errors = [], warnings = [];
+  const ids = /* @__PURE__ */ new Map();
+  for (const [kind, key] of Object.entries(KINDS)) {
+    for (const item of data[key]) {
+      if (!item.id) {
+        errors.push(`${kind} \u7F3A\u5C11\u7F16\u53F7`);
+        continue;
+      }
+      if (ids.has(item.id)) errors.push(`\u7F16\u53F7\u91CD\u590D\uFF1A${item.id}`);
+      ids.set(item.id, kind);
+    }
+  }
+  const feat = new Set(data.features.map((f) => f.id));
+  const objIds = new Set(data.objs.map((o) => o.id ?? o));
+  const capIds = new Set(data.caps.map((c) => c.id ?? c));
+  for (const f of data.features) {
+    if (!ENUMS.featureStatus.includes(f.status)) errors.push(`${f.id} \u6027\u8D28 ${f.status} \u4E0D\u5408\u6CD5`);
+    const rawProg = rawFeatures.get(f.id)?.progress;
+    if (rawProg !== void 0 && !ENUMS.featureProgress.includes(rawProg)) {
+      errors.push(`${f.id} \u5F00\u53D1\u8FDB\u5EA6 ${rawProg} \u4E0D\u5408\u6CD5\uFF0C\u53EF\u7528\uFF1A${ENUMS.featureProgress.join(" / ")}`);
+    }
+    if (objIds.size && !objIds.has(f.obj)) errors.push(`${f.id} \u7684\u4E1A\u52A1\u5BF9\u8C61 ${f.obj} \u4E0D\u5728\u77E9\u9635\u884C\u91CC`);
+    if (capIds.size && !capIds.has(f.cap)) errors.push(`${f.id} \u7684\u80FD\u529B ${f.cap} \u4E0D\u5728\u77E9\u9635\u5217\u91CC`);
+    for (const r of f.rel) if (!feat.has(r)) errors.push(`${f.id} \u7684\u76F8\u5173\u529F\u80FD ${r} \u4E0D\u5B58\u5728`);
+    if (!data.cards[f.id]) errors.push(`${f.id} \u6CA1\u6709\u5B8C\u6574\u5361\u7247`);
+  }
+  for (const q of data.issues) {
+    if (!ENUMS.issueType.includes(q.type)) errors.push(`${q.id} \u7C7B\u578B ${q.type} \u4E0D\u5408\u6CD5`);
+    if (!ENUMS.issueSev.includes(q.sev)) errors.push(`${q.id} \u4E25\u91CD\u5EA6 ${q.sev} \u4E0D\u5408\u6CD5`);
+    for (const f of q.features) if (!feat.has(f)) errors.push(`${q.id} \u5173\u8054\u7684\u529F\u80FD ${f} \u4E0D\u5B58\u5728`);
+    if (!q.features.length) warnings.push(`${q.id} \u6CA1\u6709\u5173\u8054\u529F\u80FD`);
+    if (q.progress === "superseded" && !ids.has(q.supersededBy)) errors.push(`${q.id} \u88AB\u53D6\u4EE3\u4F46\u53D6\u4EE3\u8005\u4E0D\u5B58\u5728`);
+  }
+  for (const a of data.adjustments) {
+    if (!ENUMS.adjNature.includes(a.status)) errors.push(`${a.id} \u6027\u8D28 ${a.status} \u4E0D\u5408\u6CD5`);
+    for (const f of a.features) if (!feat.has(f)) errors.push(`${a.id} \u5173\u8054\u7684\u529F\u80FD ${f} \u4E0D\u5B58\u5728`);
+    for (const q of a.blocked) if (ids.get(q) !== "issue") errors.push(`${a.id} \u7684\u524D\u7F6E\u95EE\u9898 ${q} \u4E0D\u5B58\u5728`);
+    if (!a.features.length) warnings.push(`${a.id} \u6CA1\u6709\u5173\u8054\u529F\u80FD`);
+  }
+  for (const m of data.modules) {
+    if (!ENUMS.modNeed.includes(m.need)) errors.push(`${m.id} \u6539\u52A8\u7A0B\u5EA6 ${m.need} \u4E0D\u5408\u6CD5`);
+    for (const f of m.features) if (!feat.has(f)) errors.push(`${m.id} \u6D89\u53CA\u7684\u529F\u80FD ${f} \u4E0D\u5B58\u5728`);
+  }
+  for (const g of data.rules) {
+    for (const [f, use] of Object.entries(g.uses)) {
+      if (!feat.has(f)) errors.push(`${g.id} \u7684\u4F7F\u7528\u8868\u91CC ${f} \u4E0D\u5B58\u5728`);
+      if (!ENUMS.ruleUse.includes(use)) errors.push(`${g.id} \u5BF9 ${f} \u7684\u4F7F\u7528\u60C5\u51B5 ${use} \u4E0D\u5408\u6CD5`);
+    }
+  }
+  const lc = data.lifecycle;
+  const placed = /* @__PURE__ */ new Set();
+  for (const s of arr(lc.start)) placed.add(s.f);
+  for (const st of arr(lc.states)) for (const it of arr(st.items)) if (it.f) placed.add(it.f);
+  for (const g of arr(lc.gaps)) for (const side of ["fwd", "back", "extra"]) for (const it of arr(g?.[side])) if (it.f) placed.add(it.f);
+  for (const l of arr(lc.loops)) if (l.f) placed.add(l.f);
+  for (const s of arr(lc.always)) placed.add(s.f);
+  for (const p of placed) if (p && !feat.has(p)) errors.push(`\u72B6\u6001\u4E3B\u7EBF\u5F15\u7528\u4E86\u4E0D\u5B58\u5728\u7684\u529F\u80FD ${p}`);
+  if (arr(lc.states).length && arr(lc.gaps).length !== arr(lc.states).length - 1) errors.push("\u72B6\u6001\u4E3B\u7EBF\u7684\u7BAD\u5934\u6570\u91CF\u5E94\u7B49\u4E8E\u72B6\u6001\u6570\u51CF\u4E00");
+  for (const f of data.features) if (arr(lc.states).length && !placed.has(f.id)) warnings.push(`${f.id} \u6CA1\u6709\u51FA\u73B0\u5728\u72B6\u6001\u4E3B\u7EBF\u4E0A`);
+  const d = derive(data);
+  const adjById = new Map(data.adjustments.map((a) => [a.id, a]));
+  for (const f of data.features) {
+    const linkedAdjs = d.featureAdj[f.id].map((id) => adjById.get(id)).filter(Boolean);
+    const hasWorkAdj = linkedAdjs.some((a) => a.status !== "ok");
+    if (f.status === "ok" && (hasWorkAdj || Boolean(data.cards[f.id]?.impl))) {
+      warnings.push(`${f.id} \u6027\u8D28\u4E3A\u201C\u65E0\u9700\u6539(ok)\u201D\uFF0C\u4F46\u5173\u8054\u4E86\u6539\u52A8\u9879\u6216\u5DF2\u8BB0\u5F55\u5B9E\u73B0\u8111\u56FE(card.impl)\uFF0C\u7591\u4F3C\u5F00\u53D1\u5B8C\u6210\u540E\u8BEF\u6539 status`);
+    }
+    if (f.progress && CLOSED.feature.has(f.progress) && d.featureRemaining[f.id]?.adj > 0) {
+      warnings.push(`${f.id} \u663E\u5F0F\u8FDB\u5EA6\u4E3A\u201C${LABELS.featureProgress[f.progress]}\u201D\uFF0C\u4F46\u4ECD\u6709 ${d.featureRemaining[f.id].adj} \u9879\u5173\u8054\u6539\u9020\u672A\u5173\u95ED`);
+    }
+  }
+  for (const [fid, card] of Object.entries(data.cards)) {
+    if (!feat.has(fid)) {
+      errors.push(`\u5361\u7247 ${fid} \u5BF9\u5E94\u7684\u529F\u80FD\u4E0D\u5B58\u5728`);
+      continue;
+    }
+    const stages = arr(card.stages);
+    if (stages.length < 2) errors.push(`${fid} \u5361\u7247\u9636\u6BB5\u5C11\u4E8E 2 \u4E2A`);
+    const local = /* @__PURE__ */ new Set();
+    for (const p of arr(card.pre)) local.add(p.id);
+    for (const r of arr(card.rules)) local.add(r.id);
+    for (const c of arr(card.compat)) local.add(c.id);
+    for (const st of stages.slice(1)) for (const s of arr(card.steps?.[st.id])) local.add(s.id);
+    for (const x of arr(card.adj)) local.add(x.id);
+    for (const x of arr(card.qs)) local.add(x.id);
+    for (const r of arr(card.related)) local.add(r.id);
+    const stageIds = new Set(stages.map((s) => s.id));
+    for (const sid of Object.keys(card.steps ?? {})) if (!stageIds.has(sid)) errors.push(`${fid} \u5361\u7247\u7684\u6B65\u9AA4\u6302\u5728\u4E0D\u5B58\u5728\u7684\u9636\u6BB5 ${sid}`);
+    if (stages[0] && arr(card.steps?.[stages[0].id]).length) warnings.push(`${fid} \u7B2C 1 \u4E2A\u9636\u6BB5\u653E\u4E86\u5904\u7406\u6B65\u9AA4\uFF08\u7B2C 1 \u9636\u6BB5\u53EA\u653E\u524D\u7F6E\u6761\u4EF6\uFF09`);
+    const ruleIds = new Set(arr(card.rules).map((r) => r.id));
+    const attached = /* @__PURE__ */ new Set();
+    for (const st of stages) for (const s of arr(card.steps?.[st.id])) {
+      for (const r of arr(s.rules)) {
+        attached.add(r);
+        if (!ruleIds.has(r)) errors.push(`${fid} \u6B65\u9AA4 ${s.id} \u5F15\u7528\u4E86\u4E0D\u5B58\u5728\u7684\u89C4\u5219 ${r}`);
+      }
+      for (const l of arr(s.links)) if (!local.has(l) && !ids.has(l)) warnings.push(`${fid} \u6B65\u9AA4 ${s.id} \u7684\u5173\u8054 ${l} \u65E0\u6CD5\u89E3\u6790`);
+    }
+    for (const r of ruleIds) if (!attached.has(r)) warnings.push(`${fid} \u89C4\u5219 ${r} \u6CA1\u6709\u6302\u5728\u4EFB\u4F55\u6B65\u9AA4\u4E0A`);
+    const cardQs = new Set(arr(card.qs).map((x) => x.id));
+    const cardAdj = new Set(arr(card.adj).map((x) => x.id));
+    if (card.banner?.adj) cardAdj.add(card.banner.adj);
+    for (const q of d.featureQs[fid]) if (!cardQs.has(q)) warnings.push(`${fid} \u5361\u7247\u91CC\u7F3A\u5C11\u95EE\u9898 ${q} \u7684\u4F4D\u7F6E`);
+    for (const a of d.featureAdj[fid]) if (!cardAdj.has(a)) warnings.push(`${fid} \u5361\u7247\u91CC\u7F3A\u5C11\u8C03\u6574 ${a} \u7684\u4F4D\u7F6E`);
+    for (const x of [...arr(card.qs), ...arr(card.adj), ...arr(card.compat)]) {
+      const span = arr(x.span);
+      if (span.length === 2 && (span[0] < 0 || span[1] >= stages.length || span[0] > span[1])) errors.push(`${fid} \u4E2D ${x.id} \u7684\u8DE8\u5EA6 [${span}] \u8D85\u51FA\u9636\u6BB5\u8303\u56F4`);
+    }
+    for (const x of arr(card.qs)) if (ids.get(x.id) !== "issue") errors.push(`${fid} \u5361\u7247\u5F15\u7528\u4E86\u4E0D\u5B58\u5728\u7684\u95EE\u9898 ${x.id}`);
+    for (const x of arr(card.adj)) if (ids.get(x.id) !== "adjustment") errors.push(`${fid} \u5361\u7247\u5F15\u7528\u4E86\u4E0D\u5B58\u5728\u7684\u8C03\u6574 ${x.id}`);
+  }
+  return { errors, warnings };
+}
+
+// lib/legacy.js
+import vm from "node:vm";
+var DATA_START = "const PRD_META";
+var APP_MARKER = /\/\*\s*=+\s*\r?\n\s*二、应用/g;
+var LEGACY_CONSTS = ["PRD_META", "OBJS", "CAPS", "FEAT", "QS", "ADJ", "GRULES", "MODS", "OBJ", "CHAIN", "LIFECYCLE", "OBJ_MAP", "DEEP", "CODE_NOTE", "NOTE_STATIC"];
+function dataRange(html) {
+  const start = html.indexOf(DATA_START);
+  if (start < 0) throw new Error("\u6CA1\u6709\u627E\u5230\u300Cconst PRD_META\u300D\uFF0C\u4E0D\u662F PRD \u7814\u53D1\u89C6\u56FE HTML");
+  let end = -1;
+  for (const m of html.matchAll(APP_MARKER)) if (m.index > start) {
+    end = m.index;
+    break;
+  }
+  if (end < 0) throw new Error("\u6CA1\u6709\u627E\u5230\u300C\u4E8C\u3001\u5E94\u7528\u300D\u5206\u9694\u6CE8\u91CA");
+  return { start, end };
+}
+function readLegacyConstants(html) {
+  const { start, end } = dataRange(html);
+  const code = html.slice(start, end);
+  const ret = LEGACY_CONSTS.map((n) => `${n}: typeof ${n} === 'undefined' ? undefined : ${n}`).join(",\n");
+  const script = new vm.Script(`(function(){
+${code}
+;return {${ret}};})()`, { filename: "prd-data.js" });
+  return script.runInNewContext({}, { timeout: 5e3 });
+}
+var uniq = (list) => [...new Set(list)];
+function fromLegacy(L, extraMeta = {}) {
+  const feats = (L.FEAT ?? []).map((f) => ({ ...f }));
+  const issues = (L.QS ?? []).map((q) => ({ ...q, features: [...q.features ?? []] }));
+  const adjs = (L.ADJ ?? []).map((a) => ({ ...a, features: [...a.features ?? []], blocked: [...a.blocked ?? []] }));
+  const mods = (L.MODS ?? []).map((m) => ({ ...m, features: [...m.features ?? []] }));
+  const byId = (list) => Object.fromEntries(list.map((x) => [x.id, x]));
+  const qMap = byId(issues), aMap = byId(adjs), mMap = byId(mods);
+  for (const f of feats) {
+    for (const q of f.qs ?? []) if (qMap[q]) qMap[q].features = uniq([...qMap[q].features, f.id]);
+    for (const a of f.adj ?? []) if (aMap[a]) aMap[a].features = uniq([...aMap[a].features, f.id]);
+    for (const m of f.mods ?? []) if (mMap[m]) mMap[m].features = uniq([...mMap[m].features, f.id]);
+  }
+  const at = (/* @__PURE__ */ new Date()).toISOString();
+  for (const q of issues) {
+    q.progress = "open";
+    q.history = [{ at, op: "import", actor: "import" }];
+  }
+  for (const a of adjs) {
+    if (a.status === "ok") {
+      a.progress = "done";
+      a.history = [{ at, op: "import", actor: "import", from: "todo", to: "done", reason: "\u5BFC\u5165\u65F6\u6027\u8D28\u4E3A\u201C\u65E0\u9700\u6539\u201D" }];
+    } else {
+      a.progress = "todo";
+      a.history = [{ at, op: "import", actor: "import" }];
+    }
+  }
+  const cards = {};
+  for (const [fid, card] of Object.entries(L.DEEP ?? {})) {
+    const { scenarios, mock, ...rest } = card ?? {};
+    void scenarios;
+    void mock;
+    cards[fid] = stripScn(rest);
+  }
+  const meta = { ...L.PRD_META ?? {}, ...extraMeta };
+  if (L.CODE_NOTE && !meta.codeNote) meta.codeNote = L.CODE_NOTE;
+  return normalize({
+    schema: SCHEMA,
+    revision: 0,
+    meta,
+    objs: L.OBJS ?? [],
+    caps: L.CAPS ?? [],
+    features: feats,
+    issues,
+    adjustments: adjs,
+    rules: L.GRULES ?? [],
+    modules: mods,
+    objects: L.OBJ ?? [],
+    chain: L.CHAIN ?? [],
+    lifecycle: L.LIFECYCLE ?? void 0,
+    objMap: L.OBJ_MAP ?? void 0,
+    cards,
+    log: [{ rev: 0, at, actor: "import", summary: "\u4ECE\u65E7\u7248 HTML \u5BFC\u5165", ops: 0 }]
+  });
+}
+function stripScn(value) {
+  if (Array.isArray(value)) return value.map(stripScn);
+  if (value && typeof value === "object") {
+    const out = {};
+    for (const [k, v] of Object.entries(value)) if (k !== "scn") out[k] = stripScn(v);
+    return out;
+  }
+  return value;
+}
+
+// lib/snapshot.js
+var SNAPSHOT_SCRIPT_ID = "pdv-snapshot-data";
+function isSnapshotHtml(html) {
+  return typeof html === "string" && html.includes(`id="${SNAPSHOT_SCRIPT_ID}"`);
+}
+function readSnapshotData(html) {
+  const re = new RegExp(`<script[^>]*\\bid=["']${SNAPSHOT_SCRIPT_ID}["'][^>]*>([\\s\\S]*?)<\\/script>`, "i");
+  const m = String(html ?? "").match(re);
+  if (!m) throw new Error("\u672A\u627E\u5230\u65B0\u7248\u7814\u53D1\u89C6\u56FE\u5FEB\u7167\u6570\u636E\u6BB5");
+  const snap = JSON.parse(m[1]);
+  const raw = snap?.payload?.data ?? snap?.data;
+  if (!raw || typeof raw !== "object") throw new Error("\u5FEB\u7167\u6570\u636E\u683C\u5F0F\u5F02\u5E38\uFF1A\u7F3A\u5C11 data");
+  return normalize(raw);
+}
+
+// lib/generation-state.js
+var GENERATION_PHASES = ["reading", "code", "cards", "checking", "complete", "failed", "interrupted"];
+var text = (value) => typeof value === "string" && Boolean(value.trim());
+function cardProblems(card) {
+  if (!card || typeof card !== "object" || Array.isArray(card)) return ["\u7F3A\u5C11\u5361\u7247"];
+  const problems = [];
+  if (!text(card.title)) problems.push("\u7F3A\u5C11\u5361\u7247\u6807\u9898");
+  if (!text(card.lead)) problems.push("\u7F3A\u5C11\u529F\u80FD\u8BF4\u660E lead");
+  const stages = Array.isArray(card.stages) ? card.stages : [];
+  if (stages.length < 3) problems.push("\u81F3\u5C11\u9700\u8981 3 \u4E2A\u9636\u6BB5");
+  if (stages.some((stage) => !text(stage?.id) || !text(stage?.name)) || new Set(stages.map((stage) => stage?.id)).size !== stages.length) problems.push("\u9636\u6BB5\u7F16\u53F7\u548C\u540D\u79F0\u987B\u5B8C\u6574\u4E14\u7F16\u53F7\u552F\u4E00");
+  if (!Array.isArray(card.pre) || !card.pre.length || card.pre.some((item) => !text(item?.id) || !text(item?.cond) || !text(item?.act))) problems.push("\u524D\u7F6E\u6761\u4EF6\u987B\u5305\u542B id\u3001cond\u3001act");
+  if (Array.isArray(card.steps?.[stages[0]?.id]) && card.steps[stages[0].id].length) problems.push("\u7B2C\u4E00\u4E2A\u9636\u6BB5\u53EA\u80FD\u653E\u524D\u7F6E\u6761\u4EF6");
+  for (const stage of stages.slice(1)) {
+    const steps = card.steps?.[stage?.id];
+    if (!Array.isArray(steps) || !steps.length || steps.some((step) => !text(step?.id) || !text(step?.t) || !text(step?.d))) problems.push(`\u9636\u6BB5 ${stage?.id ?? "?"} \u7F3A\u5C11\u5B8C\u6574\u5904\u7406\u6B65\u9AA4 id\u3001t\u3001d`);
+  }
+  return problems;
+}
 
 // lib/prd-doc.js
 import { promises as fs, existsSync } from "node:fs";
 import path from "node:path";
 import { createHash, randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
-
-// lib/model.js
-var OpError = class extends Error {
-};
-
-// lib/prd-doc.js
 import { setTimeout as delay } from "node:timers/promises";
 async function renameWithRetry(from, to) {
   for (let attempt = 0; ; attempt++) {
@@ -14423,20 +14890,20 @@ function cleanPath(input) {
 async function readMarkdown(file, size) {
   if (size > PRD_MAX) throw new OpError("PRD \u6587\u6863\u8FC7\u5927\uFF08\u4E0A\u9650 8 MB\uFF09");
   const buf = await fs.readFile(file);
-  let text, encoding = "utf-8";
+  let text2, encoding = "utf-8";
   try {
-    text = new TextDecoder("utf-8", { fatal: true }).decode(buf);
+    text2 = new TextDecoder("utf-8", { fatal: true }).decode(buf);
   } catch {
     try {
-      text = new TextDecoder("gbk").decode(buf);
+      text2 = new TextDecoder("gbk").decode(buf);
       encoding = "gbk";
     } catch {
-      text = buf.toString("utf8");
+      text2 = buf.toString("utf8");
     }
   }
-  text = text.replace(/^\uFEFF/, "");
-  if (!text.trim()) throw new OpError("PRD \u6587\u6863\u662F\u7A7A\u7684");
-  return { text, encoding, bytes: buf.length };
+  text2 = text2.replace(/^\uFEFF/, "");
+  if (!text2.trim()) throw new OpError("PRD \u6587\u6863\u662F\u7A7A\u7684");
+  return { text: text2, encoding, bytes: buf.length };
 }
 async function checkSource(input) {
   const src = cleanPath(input);
@@ -14461,31 +14928,31 @@ function rangeSet(ranges) {
     return false;
   };
 }
-function codeRanges(text) {
+function codeRanges(text2) {
   const out = [];
   const fence = /^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^ {0,3}\1[^\n]*$|(?![\s\S]))/gm;
-  for (const m of text.matchAll(fence)) out.push([m.index, m.index + m[0].length]);
+  for (const m of text2.matchAll(fence)) out.push([m.index, m.index + m[0].length]);
   const indented = /(?:^|\n[ \t]*\n)((?:(?: {4}|\t)[^\n]*(?:\n|$))+)/g;
-  for (const m of text.matchAll(indented)) {
+  for (const m of text2.matchAll(indented)) {
     const s = m.index + m[0].length - m[1].length;
     out.push([s, s + m[1].length]);
   }
   const inline = /(`+)(?!`)[\s\S]*?(?<!`)\1(?!`)/g;
-  for (const m of text.matchAll(inline)) {
+  for (const m of text2.matchAll(inline)) {
     if (!m[0].includes("\n\n")) out.push([m.index, m.index + m[0].length]);
   }
   return out;
 }
-function readBracket(text, i) {
-  if (text[i] !== "[") return -1;
+function readBracket(text2, i) {
+  if (text2[i] !== "[") return -1;
   let depth = 0;
-  for (let j = i; j < text.length; j++) {
-    const c = text[j];
+  for (let j = i; j < text2.length; j++) {
+    const c = text2[j];
     if (c === "\\") {
       j++;
       continue;
     }
-    if (c === "\n" && text[j + 1] === "\n") return -1;
+    if (c === "\n" && text2[j + 1] === "\n") return -1;
     if (c === "[") depth++;
     else if (c === "]") {
       depth--;
@@ -14494,17 +14961,17 @@ function readBracket(text, i) {
   }
   return -1;
 }
-function readDest(text, i) {
+function readDest(text2, i) {
   let j = i;
-  while (text[j] === " " || text[j] === "	") j++;
-  if (text[j] === "<") {
-    const k2 = text.indexOf(">", j + 1);
-    if (k2 < 0 || text.slice(j + 1, k2).includes("\n")) return null;
+  while (text2[j] === " " || text2[j] === "	") j++;
+  if (text2[j] === "<") {
+    const k2 = text2.indexOf(">", j + 1);
+    if (k2 < 0 || text2.slice(j + 1, k2).includes("\n")) return null;
     return { start: j + 1, end: k2, angle: true };
   }
   let depth = 0, k = j;
-  for (; k < text.length; k++) {
-    const c = text[k];
+  for (; k < text2.length; k++) {
+    const c = text2[k];
     if (c === "\\") {
       k++;
       continue;
@@ -14519,26 +14986,26 @@ function readDest(text, i) {
   return k > j ? { start: j, end: k, angle: false } : null;
 }
 var normLabel = (s) => s.trim().replace(/\s+/g, " ").toLowerCase();
-function findImageRefs(text) {
+function findImageRefs(text2) {
   const refs = [];
-  const inCode = rangeSet(codeRanges(text));
+  const inCode = rangeSet(codeRanges(text2));
   const used = /* @__PURE__ */ new Set();
-  for (let i = text.indexOf("!["); i >= 0; i = text.indexOf("![", i + 1)) {
-    if (inCode(i) || i > 0 && text[i - 1] === "\\") continue;
-    const close = readBracket(text, i + 1);
+  for (let i = text2.indexOf("!["); i >= 0; i = text2.indexOf("![", i + 1)) {
+    if (inCode(i) || i > 0 && text2[i - 1] === "\\") continue;
+    const close = readBracket(text2, i + 1);
     if (close < 0) continue;
-    if (text[close] === "(") {
-      const d = readDest(text, close + 1);
-      if (d) refs.push({ start: d.start, end: d.end, url: text.slice(d.start, d.end), angle: d.angle });
-    } else if (text[close] === "[") {
-      const c2 = readBracket(text, close);
-      if (c2 > 0) used.add(normLabel(text.slice(close + 1, c2 - 1) || text.slice(i + 2, close - 1)));
+    if (text2[close] === "(") {
+      const d = readDest(text2, close + 1);
+      if (d) refs.push({ start: d.start, end: d.end, url: text2.slice(d.start, d.end), angle: d.angle });
+    } else if (text2[close] === "[") {
+      const c2 = readBracket(text2, close);
+      if (c2 > 0) used.add(normLabel(text2.slice(close + 1, c2 - 1) || text2.slice(i + 2, close - 1)));
     } else {
-      used.add(normLabel(text.slice(i + 2, close - 1)));
+      used.add(normLabel(text2.slice(i + 2, close - 1)));
     }
   }
   const def = /^ {0,3}\[([^\]\n]+)\]:[ \t]*(<[^>\n]*>|[^\s]+)/gm;
-  for (let m; m = def.exec(text); ) {
+  for (let m; m = def.exec(text2); ) {
     if (inCode(m.index) || !used.has(normLabel(m[1]))) continue;
     let raw = m[2], start = m.index + m[0].length - raw.length;
     const angle = raw.startsWith("<");
@@ -14549,7 +15016,7 @@ function findImageRefs(text) {
     refs.push({ start, end: start + raw.length, url: raw, angle });
   }
   const img = /<img\b[^>]*?(?<![\w-])src\s*=\s*(?:(["'])([^"'>]*?)\1|([^\s"'=<>`]+))/gi;
-  for (let m; m = img.exec(text); ) {
+  for (let m; m = img.exec(text2); ) {
     if (inCode(m.index)) continue;
     const raw = m[2] ?? m[3];
     const end = m.index + m[0].length - (m[1] ? 1 : 0);
@@ -14582,9 +15049,9 @@ function classify(url, baseDir) {
   const cands = [...new Set([toAbs(u), toAbs(u.replace(/[?#].*$/, ""))].filter(Boolean))];
   return cands.length ? { kind: "local", cands } : { kind: "skip" };
 }
-function lineIndex(text) {
+function lineIndex(text2) {
   const starts = [0];
-  for (let i = 0; i < text.length; i++) if (text.charCodeAt(i) === 10) starts.push(i + 1);
+  for (let i = 0; i < text2.length; i++) if (text2.charCodeAt(i) === 10) starts.push(i + 1);
   return (pos) => {
     let lo = 0, hi = starts.length - 1;
     while (lo < hi) {
@@ -14598,10 +15065,10 @@ function lineIndex(text) {
 async function inspectPrd(input, { onProgress } = {}) {
   await onProgress?.({ stage: "inspect" });
   const { source, size } = await checkSource(input);
-  const { text, encoding, bytes } = await readMarkdown(source, size);
+  const { text: text2, encoding, bytes } = await readMarkdown(source, size);
   const baseDir = path.dirname(source);
-  const refs = findImageRefs(text);
-  const lineOf = lineIndex(text);
+  const refs = findImageRefs(text2);
+  const lineOf = lineIndex(text2);
   const images = /* @__PURE__ */ new Map(), missing = /* @__PURE__ */ new Map(), notImage = /* @__PURE__ */ new Map();
   const statCache = /* @__PURE__ */ new Map();
   const stat = async (p) => {
@@ -14655,7 +15122,7 @@ async function inspectPrd(input, { onProgress } = {}) {
   const list = [...images.values()];
   const totalBytes = list.reduce((s, x) => s + x.size, 0);
   if (totalBytes > ASSETS_MAX) throw new OpError(`\u5F15\u7528\u7684\u56FE\u7247\u5408\u8BA1 ${Math.round(totalBytes / 1048576)} MB\uFF0C\u8D85\u8FC7\u4E0A\u9650 200 MB`);
-  const info = { source, name: path.basename(source), text, encoding, bytes, images: list, missing: [...missing.values()], notImage: [...notImage.values()], remote, inline, totalBytes };
+  const info = { source, name: path.basename(source), text: text2, encoding, bytes, images: list, missing: [...missing.values()], notImage: [...notImage.values()], remote, inline, totalBytes };
   await onProgress?.({ stage: "inspect", inspection: summarize(info) });
   return info;
 }
@@ -14685,16 +15152,16 @@ function planPrd(info) {
     const rel = `${assetsName}/${fname}`;
     for (const r of img.refs) edits.push({ ...r, to: linkText(rel, r) });
   }
-  let text = info.text;
+  let text2 = info.text;
   for (const e of edits.sort((a, b) => b.start - a.start)) {
     const s = e.angle ? e.start - 1 : e.start;
     const t = e.angle ? e.end + 1 : e.end;
-    text = text.slice(0, s) + e.to + text.slice(t);
+    text2 = text2.slice(0, s) + e.to + text2.slice(t);
   }
-  if (text.split("\n").length !== info.text.split("\n").length) throw new OpError("\u6539\u5199\u56FE\u7247\u94FE\u63A5\u65F6\u884C\u6570\u53D1\u751F\u53D8\u5316\uFF0C\u5DF2\u53D6\u6D88");
-  const sig = createHash("sha1").update(text);
+  if (text2.split("\n").length !== info.text.split("\n").length) throw new OpError("\u6539\u5199\u56FE\u7247\u94FE\u63A5\u65F6\u884C\u6570\u53D1\u751F\u53D8\u5316\uFF0C\u5DF2\u53D6\u6D88");
+  const sig = createHash("sha1").update(text2);
   for (const f of files) sig.update(`\0${f.name}\0${f.size}\0${f.mtimeMs}`);
-  return { mdName, assetsName: files.length ? assetsName : void 0, text, files, sig: sig.digest("hex").slice(0, 12) };
+  return { mdName, assetsName: files.length ? assetsName : void 0, text: text2, files, sig: sig.digest("hex").slice(0, 12) };
 }
 function samePrd(plan, oldMeta) {
   return Boolean(oldMeta && oldMeta.file === plan.mdName && (oldMeta.assets ?? void 0) === plan.assetsName && oldMeta.sig === plan.sig);
@@ -14825,6 +15292,7 @@ var execFileAsync = promisify(execFile);
 var discoverCache = /* @__PURE__ */ new Map();
 var prdContentCache = /* @__PURE__ */ new Map();
 var codeStatusCache = /* @__PURE__ */ new Map();
+var mainWorktreeCache = /* @__PURE__ */ new Map();
 var branchCache = { value: "", at: 0 };
 var COLLECTIONS = ["features", "issues", "adjustments", "rules", "modules", "objects"];
 var CLOSED_PROGRESS = {
@@ -14864,16 +15332,123 @@ var ENUM_RULES = {
 var ACTIVE_SESSION_KEY = "active";
 var createTaskStore = /* @__PURE__ */ new Map();
 var detectedWorkspaceRoot = "";
+var pluginDataDir = "";
+var activeWsCache = { mtimeMs: -1, activeWorkspace: "", recentWorkspaces: [] };
+var lastHookWorkspace = "";
+function setPluginDataDir(dir) {
+  const clean = String(dir || "").trim();
+  pluginDataDir = clean && !clean.includes("${") ? path2.resolve(clean) : "";
+  activeWsCache = { mtimeMs: -1, activeWorkspace: "", recentWorkspaces: [] };
+}
+function getSharedStateDirs() {
+  const dirs = [];
+  const seen = /* @__PURE__ */ new Set();
+  const push = (raw) => {
+    const s = String(raw || "").trim();
+    if (!s || s.includes("${")) return;
+    const abs = path2.resolve(s);
+    const k = abs.toLowerCase();
+    if (!seen.has(k)) {
+      seen.add(k);
+      dirs.push(abs);
+    }
+  };
+  if (process.env.PRD_VIEW_STATE_DIR) {
+    push(process.env.PRD_VIEW_STATE_DIR);
+    return dirs;
+  }
+  push(pluginDataDir);
+  push(process.env.PLUGIN_DATA);
+  push(path2.join(os.tmpdir(), "agy-prd-dev-view-state"));
+  return dirs;
+}
+function isPluginInternalDir(dir) {
+  const norm = toPosix(dir).toLowerCase();
+  return norm.includes("/.gemini/config/plugins/") || norm.includes("/.agents/plugins/");
+}
+function clearWorkspaceCaches() {
+  discoverCache.clear();
+  prdContentCache.clear();
+  codeStatusCache.clear();
+  mainWorktreeCache.clear();
+  branchCache = { value: "", at: 0 };
+}
+function readActiveWorkspaceState() {
+  let newestFile = "";
+  let newestMtime = -1;
+  for (const dir of getSharedStateDirs()) {
+    const file = path2.join(dir, "active-workspace.json");
+    if (!fs2.existsSync(file)) continue;
+    try {
+      const st = fs2.statSync(file);
+      if (st.mtimeMs > newestMtime) {
+        newestMtime = st.mtimeMs;
+        newestFile = file;
+      }
+    } catch {
+    }
+  }
+  if (!newestFile) {
+    return { activeWorkspace: "", recentWorkspaces: [] };
+  }
+  try {
+    if (activeWsCache.mtimeMs === newestMtime && activeWsCache.file === newestFile) {
+      return activeWsCache;
+    }
+    const raw = JSON.parse(fs2.readFileSync(newestFile, "utf8"));
+    const active = typeof raw?.activeWorkspace === "string" && raw.activeWorkspace.trim() && fs2.existsSync(raw.activeWorkspace) ? path2.resolve(raw.activeWorkspace) : "";
+    const recent = Array.isArray(raw?.recentWorkspaces) ? raw.recentWorkspaces.filter((p) => typeof p === "string" && p.trim() && fs2.existsSync(p)).map((p) => toPosix(path2.resolve(p))) : [];
+    activeWsCache = { file: newestFile, mtimeMs: newestMtime, activeWorkspace: active, recentWorkspaces: recent };
+    if (active && active !== lastHookWorkspace) {
+      lastHookWorkspace = active;
+      clearWorkspaceCaches();
+    }
+    return activeWsCache;
+  } catch {
+    return { activeWorkspace: "", recentWorkspaces: [] };
+  }
+}
+function setActiveWorkspace(dir) {
+  const cleaned = cleanPath(dir);
+  if (!cleaned) {
+    throw new Error("\u8BF7\u586B\u5199\u6709\u6548\u7684\u9879\u76EE\u5DE5\u4F5C\u533A\u76EE\u5F55\u8DEF\u5F84\u3002");
+  }
+  const abs = path2.resolve(cleaned);
+  if (!fs2.existsSync(abs) || !fs2.statSync(abs).isDirectory()) {
+    throw new Error(`\u5DE5\u4F5C\u533A\u76EE\u5F55\u4E0D\u5B58\u5728\u6216\u4E0D\u662F\u6587\u4EF6\u5939\uFF1A${abs}`);
+  }
+  detectedWorkspaceRoot = abs;
+  clearWorkspaceCaches();
+  const prev = readActiveWorkspaceState();
+  const normAbs = toPosix(abs);
+  const recent = [
+    normAbs,
+    ...(prev.recentWorkspaces || []).filter((x) => x.toLowerCase() !== normAbs.toLowerCase())
+  ].slice(0, 12);
+  const payload = `${JSON.stringify({
+    activeWorkspace: normAbs,
+    recentWorkspaces: recent,
+    updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+  }, null, 2)}
+`;
+  for (const stateDir of getSharedStateDirs()) {
+    try {
+      fs2.mkdirSync(stateDir, { recursive: true });
+      fs2.writeFileSync(path2.join(stateDir, "active-workspace.json"), payload, "utf8");
+    } catch {
+    }
+  }
+  activeWsCache = { file: "", mtimeMs: -1, activeWorkspace: abs, recentWorkspaces: recent };
+  lastHookWorkspace = abs;
+  return abs;
+}
 function setDetectedWorkspaceRoot(dir) {
   const clean = dir ? path2.resolve(dir) : "";
   if (clean === detectedWorkspaceRoot) {
     return;
   }
   detectedWorkspaceRoot = clean;
-  discoverCache.clear();
-  prdContentCache.clear();
-  codeStatusCache.clear();
-  branchCache = { value: "", at: 0 };
+  clearWorkspaceCaches();
 }
 function locateWorkspaceFromCwd(startDir) {
   let dir = path2.resolve(startDir || process.cwd());
@@ -14896,19 +15471,98 @@ function getWorkspaceRoot() {
   if (detectedWorkspaceRoot) {
     return detectedWorkspaceRoot;
   }
+  const hookState = readActiveWorkspaceState();
+  if (hookState.activeWorkspace && !isPluginInternalDir(hookState.activeWorkspace)) {
+    return hookState.activeWorkspace;
+  }
   return locateWorkspaceFromCwd(process.cwd());
+}
+function hasViewsInDir(viewsDir) {
+  if (!viewsDir || !fs2.existsSync(viewsDir)) {
+    return false;
+  }
+  try {
+    const entries = fs2.readdirSync(viewsDir, { withFileTypes: true });
+    for (const entry of entries) {
+      if (!entry.isDirectory()) continue;
+      const sub = path2.join(viewsDir, entry.name);
+      const files = fs2.readdirSync(sub);
+      if (files.some((f) => f.endsWith(".prdview.json"))) {
+        return true;
+      }
+    }
+  } catch {
+    return false;
+  }
+  return false;
+}
+function getMainWorktreeRoot(workspaceRoot = getWorkspaceRoot()) {
+  const absRoot = workspaceRoot ? path2.resolve(workspaceRoot) : "";
+  if (!absRoot || !fs2.existsSync(absRoot)) {
+    return "";
+  }
+  const cacheKey = absRoot.toLowerCase();
+  if (mainWorktreeCache.has(cacheKey)) {
+    return mainWorktreeCache.get(cacheKey);
+  }
+  let mainRoot = "";
+  try {
+    const raw = execFileSync("git", ["rev-parse", "--git-common-dir"], {
+      cwd: absRoot,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+      windowsHide: true
+    }).trim();
+    if (raw) {
+      const commonGitDir = path2.isAbsolute(raw) ? path2.resolve(raw) : path2.resolve(absRoot, raw);
+      if (path2.basename(commonGitDir).toLowerCase() === ".git") {
+        const candidate = path2.dirname(commonGitDir);
+        if (candidate.toLowerCase() !== absRoot.toLowerCase() && fs2.existsSync(candidate)) {
+          mainRoot = candidate;
+        }
+      }
+    }
+  } catch {
+    mainRoot = "";
+  }
+  mainWorktreeCache.set(cacheKey, mainRoot);
+  return mainRoot;
 }
 function getViewsDir() {
   if (process.env.PRD_VIEWS_DIR) {
     return path2.resolve(process.env.PRD_VIEWS_DIR);
   }
-  return path2.join(getWorkspaceRoot(), ".dsh", "prd-views");
+  const root = getWorkspaceRoot();
+  const localDir = path2.join(root, ".dsh", "prd-views");
+  if (hasViewsInDir(localDir)) {
+    return localDir;
+  }
+  const mainRoot = getMainWorktreeRoot(root);
+  if (mainRoot) {
+    const mainDir = path2.join(mainRoot, ".dsh", "prd-views");
+    if (hasViewsInDir(mainDir)) {
+      return mainDir;
+    }
+  }
+  return localDir;
 }
 function getBindingsFile() {
   return path2.join(getViewsDir(), ".session-bindings.json");
 }
 function getSourcesFile() {
   return path2.join(getViewsDir(), ".prd-sources.json");
+}
+function getGenerationFile() {
+  return path2.join(getViewsDir(), ".generation-state.json");
+}
+var RUNNING_GEN_PHASES = /* @__PURE__ */ new Set(["reading", "code", "cards", "checking"]);
+var generationBootRecovered = /* @__PURE__ */ new Set();
+function resolveWorkspacePath(inputPath) {
+  const cleaned = cleanPath(inputPath);
+  if (!cleaned) {
+    return "";
+  }
+  return path2.isAbsolute(cleaned) ? path2.resolve(cleaned) : path2.resolve(getWorkspaceRoot(), cleaned);
 }
 function getConversationId(explicitSessionId) {
   const raw = String(explicitSessionId || process.env.ANTIGRAVITY_CONVERSATION_ID || "").trim();
@@ -15069,6 +15723,7 @@ function discoverViews() {
       metaInfo = {
         title: data?.meta?.title || entry.name,
         branch: data?.meta?.branch || "",
+        branches: parseAllowedBranches(data?.meta),
         revision: data?.revision ?? 0,
         updatedAt: data?.updatedAt || ""
       };
@@ -15079,6 +15734,7 @@ function discoverViews() {
       name: entry.name,
       title: metaInfo.title,
       branch: metaInfo.branch,
+      branches: metaInfo.branches || parseAllowedBranches({ branch: metaInfo.branch }),
       revision: metaInfo.revision,
       updatedAt: metaInfo.updatedAt,
       dirPath,
@@ -15149,7 +15805,8 @@ function getBindingState(sessionId) {
   const sid = getConversationId(sessionId);
   const views = discoverViews();
   const bindings = readBindings();
-  const entry = bindings[sid] ?? bindings[ACTIVE_SESSION_KEY];
+  const ownEntry = bindings[sid];
+  const sharedEntry = sid === ACTIVE_SESSION_KEY ? void 0 : bindings[ACTIVE_SESSION_KEY];
   const branch = getCurrentGitBranch();
   const candidates = views.map((v) => ({
     id: v.id,
@@ -15158,16 +15815,21 @@ function getBindingState(sessionId) {
     dataFile: v.dataFile,
     scope: v.scope,
     branch: v.branch,
+    branches: v.branches || parseAllowedBranches({ branch: v.branch }),
     revision: v.revision
   }));
+  const branchHits = branch ? candidates.filter((c) => {
+    const allowed = parseAllowedBranches({ branch: c.branch, branches: c.branches });
+    return allowed.length > 0 && allowed.some((pat) => matchBranchPattern(branch, pat));
+  }) : [];
   let project = null;
   let source = "none";
-  if (entry) {
-    if (entry.view === null) {
+  if (ownEntry) {
+    if (ownEntry.view === null) {
       project = null;
       source = "explicit-none";
     } else {
-      const matched = candidates.find((c) => c.id === entry.view);
+      const matched = candidates.find((c) => c.id === ownEntry.view);
       if (matched) {
         project = matched;
         source = "session";
@@ -15175,21 +15837,40 @@ function getBindingState(sessionId) {
         source = "missing";
       }
     }
-  } else {
-    const branchHits = branch ? candidates.filter((c) => c.branch === branch) : [];
-    if (branchHits.length === 1) {
-      project = branchHits[0];
-      source = "branch";
-    } else if (candidates.length > 0) {
-      const latest = [...views].sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))[0];
-      project = candidates.find((c) => c.id === latest.id) || candidates[0];
-      source = "default";
+  } else if (branchHits.length === 1) {
+    project = branchHits[0];
+    source = "branch";
+  } else if (sharedEntry) {
+    if (sharedEntry.view === null) {
+      project = null;
+      source = "explicit-none";
+    } else {
+      const matched = candidates.find((c) => c.id === sharedEntry.view);
+      if (matched) {
+        project = matched;
+        source = "session";
+      } else {
+        source = "missing";
+      }
     }
+  } else if (candidates.length > 0) {
+    const latest = [...views].sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))[0];
+    project = candidates.find((c) => c.id === latest.id) || candidates[0];
+    source = "default";
   }
+  const root = getWorkspaceRoot();
+  const viewsDir = getViewsDir();
+  const localViewsDir = path2.join(root, ".dsh", "prd-views");
+  const inherited = path2.resolve(viewsDir).toLowerCase() !== path2.resolve(localViewsDir).toLowerCase();
+  const hookState = readActiveWorkspaceState();
   return {
     sessionId: sid,
-    root: toPosix(getWorkspaceRoot()),
+    root: toPosix(root),
+    workspaceIsPluginDir: isPluginInternalDir(root),
+    recentWorkspaces: hookState.recentWorkspaces || [],
     viewsRel: ".dsh/prd-views",
+    viewsDir: toPosix(viewsDir),
+    viewsInheritedFrom: inherited ? toPosix(path2.dirname(path2.dirname(viewsDir))) : "",
     currentBranch: branch,
     source,
     project,
@@ -15430,6 +16111,8 @@ function loadViewPayload(viewId, sessionId) {
   const derived = computeDerived(data);
   const prdName = data.meta?.prd?.file;
   const prdFullPath = prdName ? path2.join(view.dirPath, prdName) : null;
+  const prdAssetsName = data.meta?.prd?.assets || data.meta?.prd?.assetsDir;
+  const prdAssetsPath = prdAssetsName ? path2.join(view.dirPath, prdAssetsName) : null;
   const prdMissing = Boolean(prdFullPath && !fs2.existsSync(prdFullPath));
   const savedSource = readPrdSources()[view.id];
   const prdSource = savedSource ? { path: savedSource, exists: fs2.existsSync(savedSource) } : null;
@@ -15444,6 +16127,7 @@ function loadViewPayload(viewId, sessionId) {
     data,
     derived,
     prdFile: prdFullPath ? toPosix(prdFullPath) : null,
+    prdImages: prdAssetsPath && fs2.existsSync(prdAssetsPath) ? toPosix(prdAssetsPath) : null,
     prdMissing,
     prdSource
   };
@@ -15559,19 +16243,112 @@ function readPrdContent(viewId, sessionId) {
   prdContentCache.set(mdPath, { key: prdCacheKey, value: payloadValue });
   return payloadValue;
 }
+var SKIP_SCAN_DIRS = /* @__PURE__ */ new Set([
+  ".git",
+  ".dsh",
+  ".gemini",
+  ".agents",
+  "node_modules",
+  "dist",
+  "build",
+  "target",
+  ".next",
+  ".nuxt",
+  "vendor",
+  "coverage",
+  ".idea",
+  ".vscode",
+  "out",
+  "tmp"
+]);
+var LOW_PRIORITY_MD = /* @__PURE__ */ new Set([
+  "readme.md",
+  "changelog.md",
+  "license.md",
+  "contributing.md",
+  "agents.md",
+  "claude.md",
+  "skill.md",
+  "code_of_conduct.md",
+  "security.md"
+]);
+function listPrdCandidates(limit = 30) {
+  const root = getWorkspaceRoot();
+  if (!root || !fs2.existsSync(root)) {
+    return { root: toPosix(root), candidates: [] };
+  }
+  const found = [];
+  const walk = (dir, depth) => {
+    if (depth > 3 || found.length >= 200) {
+      return;
+    }
+    let entries;
+    try {
+      entries = fs2.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      if (entry.isDirectory()) {
+        if (SKIP_SCAN_DIRS.has(entry.name) || entry.name.startsWith(".")) {
+          continue;
+        }
+        walk(path2.join(dir, entry.name), depth + 1);
+      } else if (entry.isFile() && /\.(md|markdown)$/i.test(entry.name)) {
+        const abs = path2.join(dir, entry.name);
+        let stat;
+        try {
+          stat = fs2.statSync(abs);
+        } catch {
+          continue;
+        }
+        if (stat.size <= 0 || stat.size > 8 * 1024 * 1024) {
+          continue;
+        }
+        const rel = toPosix(path2.relative(root, abs));
+        const lowerName = entry.name.toLowerCase();
+        const lowerRel = rel.toLowerCase();
+        let score = 1;
+        if (LOW_PRIORITY_MD.has(lowerName)) {
+          score = 0;
+        } else if (/prd|需求|规格|设计|方案|功能清单|spec/i.test(lowerName)) {
+          score = 3;
+        } else if (/^(docs?|prd|requirements?|specs?)\//i.test(lowerRel)) {
+          score = 2;
+        }
+        found.push({
+          relPath: rel,
+          absPath: toPosix(abs),
+          name: entry.name,
+          size: stat.size,
+          mtimeMs: stat.mtimeMs,
+          updatedAt: new Date(stat.mtimeMs).toISOString(),
+          priority: score
+        });
+      }
+    }
+  };
+  walk(root, 0);
+  found.sort((a, b) => b.priority - a.priority || b.mtimeMs - a.mtimeMs);
+  return {
+    root: toPosix(root),
+    candidates: found.slice(0, limit).map(({ mtimeMs: _m, ...rest }) => rest)
+  };
+}
 async function inspectPrdFile(inputPath) {
-  const info = await inspectPrd(inputPath);
+  const resolved = resolveWorkspacePath(inputPath);
+  const info = await inspectPrd(resolved || inputPath);
   return summarize(info);
 }
 async function setViewPrd(viewId, newPath, sessionId) {
   const view = resolveView(viewId, sessionId);
   const data = readJsonSafe(view.jsonPath);
   const oldMeta = data.meta?.prd || null;
-  const sourcePath = newPath || readPrdSources()[view.id];
-  if (!sourcePath) {
+  const rawSource = newPath ? resolveWorkspacePath(newPath) : readPrdSources()[view.id];
+  if (!rawSource) {
     throw new Error("\u672A\u627E\u5230\u539F PRD \u6587\u4EF6\u8DEF\u5F84\uFF0C\u8BF7\u4F7F\u7528\u300C\u66F4\u6362 PRD\u300D\u91CD\u65B0\u6307\u5B9A\u3002");
   }
-  const info = await inspectPrd(sourcePath);
+  const info = await inspectPrd(rawSource);
   const plan = planPrd(info);
   if (!newPath && samePrd(plan, oldMeta)) {
     return { unchanged: true, prdFile: oldMeta.file, prd: summarize(info), verb: "\u66F4\u65B0" };
@@ -15609,12 +16386,21 @@ async function setViewPrd(viewId, newPath, sessionId) {
   };
 }
 async function createViewTask({ sessionId, requestId, title, branch, location, prdPath }) {
-  const safeTitle = String(title || "").trim();
+  const rawPrd = String(prdPath || "").trim();
+  let info = null;
+  let plan = null;
+  if (rawPrd) {
+    const resolvedPrd = resolveWorkspacePath(rawPrd);
+    info = await inspectPrd(resolvedPrd);
+    plan = planPrd(info);
+  }
+  const derivedTitle = info ? info.name.replace(/\.(md|markdown)$/i, "") : "";
+  const safeTitle = String(title || derivedTitle || "").trim();
   if (!safeTitle) {
-    throw new Error("\u8BF7\u586B\u5199\u89C6\u56FE\u540D\u79F0\u3002");
+    throw new Error("\u8BF7\u586B\u5199\u89C6\u56FE\u540D\u79F0\uFF08\u6216\u63D0\u4F9B PRD \u6587\u6863\u8DEF\u5F84\u4EE5\u81EA\u52A8\u5E26\u51FA\u540D\u79F0\uFF09\u3002");
   }
   const dirName = safeTitle.replace(/[\\/:*?"<>|]/g, "_").trim();
-  if (!dirName) {
+  if (!dirName || /^\.+$/.test(dirName)) {
     throw new Error("\u89C6\u56FE\u540D\u79F0\u5305\u542B\u975E\u6CD5\u5B57\u7B26\u3002");
   }
   const baseDir = location ? path2.isAbsolute(location) ? path2.resolve(location) : path2.resolve(getWorkspaceRoot(), location) : getViewsDir();
@@ -15626,29 +16412,31 @@ async function createViewTask({ sessionId, requestId, title, branch, location, p
   }
   const taskId = requestId || crypto.randomUUID();
   const now = (/* @__PURE__ */ new Date()).toISOString();
-  const info = await inspectPrd(prdPath);
-  const plan = planPrd(info);
   fs2.mkdirSync(targetDir, { recursive: true });
-  const staged = await writePrd({
-    dir: targetDir,
-    plan,
-    info,
-    oldMeta: null,
-    isProtected: () => false
-  });
+  let staged = null;
+  if (info && plan) {
+    staged = await writePrd({
+      dir: targetDir,
+      plan,
+      info,
+      oldMeta: null,
+      isProtected: () => false
+    });
+  }
+  const meta = {
+    title: safeTitle,
+    branch: String(branch || getCurrentGitBranch() || "").trim(),
+    badge: "",
+    codeNote: "",
+    scopeNote: "",
+    baseline: getGitHead() || void 0,
+    baselineAt: now,
+    ...staged ? { prd: staged.meta } : {}
+  };
   const data = {
     schema: "prd-dev-view/2",
     revision: 0,
-    meta: {
-      title: safeTitle,
-      branch: String(branch || getCurrentGitBranch() || "").trim(),
-      badge: "",
-      codeNote: "",
-      scopeNote: "",
-      baseline: getGitHead() || void 0,
-      baselineAt: now,
-      prd: staged.meta
-    },
+    meta,
     objs: [],
     caps: ["\u65B0\u589E", "\u4FEE\u6539", "\u5220\u9664", "\u67E5\u8BE2", "\u6D41\u7A0B", "\u5F15\u7528\u4E0E\u5173\u8054", "\u5BFC\u5165\u5BFC\u51FA", "\u81EA\u52A8\u5904\u7406", "\u751F\u547D\u5468\u671F"],
     features: [],
@@ -15666,25 +16454,42 @@ async function createViewTask({ sessionId, requestId, title, branch, location, p
   };
   try {
     writeViewJson(jsonPath, data);
-    await staged.commit();
-    writePrdSource(dirName, info.source);
+    if (staged) {
+      await staged.commit();
+      writePrdSource(dirName, info.source);
+    }
+    discoverCache.clear();
     exportViewHtml({ id: dirName, dirPath: targetDir, jsonPath, htmlPath }, data);
   } catch (err) {
-    await staged.rollback().catch(() => {
-    });
+    if (staged) {
+      await staged.rollback().catch(() => {
+      });
+    }
     throw err;
   }
   const binding = bindSession(sessionId, dirName);
+  const prdFile = staged ? toPosix(path2.join(targetDir, staged.meta.file)) : null;
+  const prdAssetsName = staged?.meta?.assets || staged?.meta?.assetsDir;
+  const prdImages = prdAssetsName ? toPosix(path2.join(targetDir, prdAssetsName)) : null;
   const task = {
     id: taskId,
     sessionId: getConversationId(sessionId),
     status: "completed",
     stage: "complete",
-    form: { title: safeTitle, branch: data.meta.branch, location, prdPath },
-    created: binding.project,
-    prdFile: toPosix(path2.join(targetDir, staged.meta.file)),
+    form: { title: safeTitle, branch: data.meta.branch, location, prdPath: rawPrd },
+    created: {
+      ...binding.project,
+      prdFile,
+      prdImages
+    },
+    view: dirName,
+    title: safeTitle,
+    dataFile: toPosix(jsonPath),
+    prdFile,
+    prdImages,
+    prd: info ? summarize(info) : null,
     updatedAt: (/* @__PURE__ */ new Date()).toISOString(),
-    progress: { completed: plan.files.length, total: plan.files.length }
+    progress: { completed: plan ? plan.files.length : 0, total: plan ? plan.files.length : 0 }
   };
   createTaskStore.set(taskId, task);
   return task;
@@ -15692,6 +16497,355 @@ async function createViewTask({ sessionId, requestId, title, branch, location, p
 function listCreateTasks(sessionId) {
   const sid = getConversationId(sessionId);
   return [...createTaskStore.values()].filter((t) => t.sessionId === sid);
+}
+function lintViewData(data) {
+  const normalized = normalize(data);
+  const base = lint(normalized);
+  const cardIssues = {};
+  let cardProblemCount = 0;
+  for (const f of normalized.features) {
+    const probs = cardProblems(normalized.cards?.[f.id]);
+    if (probs.length > 0) {
+      cardIssues[f.id] = probs;
+      cardProblemCount += probs.length;
+    }
+  }
+  return {
+    errors: base.errors,
+    warnings: base.warnings,
+    cardProblems: cardIssues,
+    cardProblemCount,
+    ok: base.errors.length === 0 && cardProblemCount === 0
+  };
+}
+function lintView(viewId, sessionId) {
+  const view = resolveView(viewId, sessionId);
+  const data = readJsonSafe(view.jsonPath);
+  const res = lintViewData(data);
+  return {
+    view: view.id,
+    revision: data.revision ?? 0,
+    ...res
+  };
+}
+function importViewData(viewId, { source, data: inlineData, summary, actor = "model", branch }, sessionId) {
+  const view = resolveView(viewId, sessionId);
+  const old = normalize(readJsonSafe(view.jsonPath));
+  let nextData;
+  if (source) {
+    const absSource = resolveWorkspacePath(source);
+    if (!absSource || !fs2.existsSync(absSource)) {
+      throw new Error(`\u5BFC\u5165\u6E90\u6587\u4EF6\u4E0D\u5B58\u5728\uFF1A${source}`);
+    }
+    const text2 = fs2.readFileSync(absSource, "utf8");
+    if (/\.html?$/i.test(absSource)) {
+      nextData = isSnapshotHtml(text2) ? readSnapshotData(text2) : fromLegacy(readLegacyConstants(text2));
+    } else {
+      const raw = JSON.parse(text2);
+      const looksLegacy = raw && raw.schema !== SCHEMA && (raw.FEAT || raw.PRD_META || raw.QS || raw.ADJ);
+      nextData = looksLegacy ? fromLegacy(raw) : normalize(raw);
+    }
+  } else if (inlineData && typeof inlineData === "object" && !Array.isArray(inlineData)) {
+    const looksLegacy = inlineData.schema !== SCHEMA && (inlineData.FEAT || inlineData.PRD_META || inlineData.QS || inlineData.ADJ);
+    nextData = looksLegacy ? fromLegacy(inlineData) : normalize(inlineData);
+  } else {
+    throw new Error("\u8BF7\u63D0\u4F9B source\uFF08\u8349\u7A3F JSON / \u65E7\u7248 HTML \u8DEF\u5F84\uFF09\u6216 data\uFF08\u7ED3\u6784\u5316\u7814\u53D1\u89C6\u56FE\u5BF9\u8C61\uFF09\u3002");
+  }
+  nextData.meta = nextData.meta || {};
+  if (!nextData.meta.title || nextData.meta.title === "\u672A\u547D\u540D PRD") {
+    nextData.meta.title = old.meta?.title || view.title;
+  }
+  if (branch) {
+    nextData.meta.branch = String(branch).trim();
+  } else if (!nextData.meta.branch && old.meta?.branch) {
+    nextData.meta.branch = old.meta.branch;
+  }
+  if (old.meta?.prd) {
+    nextData.meta.prd = old.meta.prd;
+  } else {
+    delete nextData.meta.prd;
+  }
+  if (old.meta?.creationTaskId) {
+    nextData.meta.creationTaskId = old.meta.creationTaskId;
+  } else {
+    delete nextData.meta.creationTaskId;
+  }
+  if (old.meta?.baseline) {
+    nextData.meta.baseline = old.meta.baseline;
+    nextData.meta.baselineAt = old.meta.baselineAt;
+  } else if (!nextData.meta.baseline) {
+    const head = getGitHead();
+    if (head) {
+      nextData.meta.baseline = head;
+      nextData.meta.baselineAt = (/* @__PURE__ */ new Date()).toISOString();
+    }
+  }
+  delete nextData.meta.repo;
+  for (const col of ["features", "issues", "adjustments"]) {
+    for (const item of nextData[col] || []) {
+      validateEnumFields(col, item, item.id || "?");
+    }
+  }
+  assertNothingRemoved(old, nextData);
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  nextData.revision = (Number(old.revision) || 0) + 1;
+  nextData.updatedAt = now;
+  nextData.log = [
+    ...Array.isArray(old.log) ? old.log : [],
+    {
+      rev: nextData.revision,
+      at: now,
+      actor,
+      summary: summary || `\u521D\u59CB\u5316\u5BFC\u5165\u7814\u53D1\u89C6\u56FE\uFF08${nextData.features.length} \u4E2A\u529F\u80FD\uFF09`,
+      ops: nextData.features.length + nextData.issues.length + nextData.adjustments.length
+    }
+  ].slice(-500);
+  writeViewJson(view.jsonPath, nextData);
+  discoverCache.clear();
+  codeStatusCache.clear();
+  const exported = exportViewHtml(view, nextData);
+  const derived = computeDerived(nextData);
+  const check2 = lintViewData(nextData);
+  return {
+    ok: true,
+    view: view.id,
+    revision: nextData.revision,
+    updatedAt: nextData.updatedAt,
+    counts: derived.counts,
+    lint: {
+      errors: check2.errors.length,
+      warnings: check2.warnings.length,
+      cardProblemCount: check2.cardProblemCount,
+      firstErrors: check2.errors.slice(0, 8),
+      firstWarnings: check2.warnings.slice(0, 8)
+    },
+    htmlExported: true,
+    htmlPath: toPosix(path2.relative(getWorkspaceRoot(), exported.htmlPath)),
+    fingerprint: exported.fingerprint
+  };
+}
+function readGenerationStore() {
+  const file = getGenerationFile();
+  let store = { version: 1, views: {} };
+  if (fs2.existsSync(file)) {
+    try {
+      const raw = JSON.parse(fs2.readFileSync(file, "utf8"));
+      if (raw && raw.version === 1 && raw.views && typeof raw.views === "object" && !Array.isArray(raw.views)) {
+        store = raw;
+      }
+    } catch {
+      store = { version: 1, views: {} };
+    }
+  }
+  const key = path2.resolve(file).toLowerCase();
+  if (!generationBootRecovered.has(key)) {
+    generationBootRecovered.add(key);
+    let changed = false;
+    const now = (/* @__PURE__ */ new Date()).toISOString();
+    for (const rec of Object.values(store.views)) {
+      if (!rec || !RUNNING_GEN_PHASES.has(rec.phase)) {
+        continue;
+      }
+      if (rec.pid && rec.pid === process.pid) {
+        continue;
+      }
+      rec.previousPhase = rec.phase;
+      rec.phase = "interrupted";
+      rec.error = "\u670D\u52A1\u5DF2\u91CD\u542F\uFF0C\u539F\u521D\u59CB\u5316\u5206\u6790\u9636\u6BB5\u72B6\u6001\u65E0\u6CD5\u7EE7\u7EED\u786E\u8BA4\uFF1B\u53EF\u4ECE\u65AD\u70B9\u7EE7\u7EED\u5E76\u91CD\u65B0\u4E0A\u62A5\u8FDB\u5EA6\u3002";
+      rec.interruptedAt = now;
+      rec.updatedAt = now;
+      changed = true;
+    }
+    if (changed) {
+      writeGenerationStore(store);
+    }
+  }
+  return store;
+}
+function writeGenerationStore(store) {
+  const file = getGenerationFile();
+  fs2.mkdirSync(path2.dirname(file), { recursive: true });
+  fs2.writeFileSync(file, `${JSON.stringify(store, null, 2)}
+`, "utf8");
+}
+function validateIdArray(value, fieldName) {
+  if (!Array.isArray(value) || value.some((id) => typeof id !== "string" || !id.trim() || id !== id.trim())) {
+    throw new Error(`${fieldName} \u5FC5\u987B\u662F\u975E\u7A7A\u5B57\u7B26\u4E32\u7F16\u53F7\u7684\u6570\u7EC4`);
+  }
+  if (new Set(value).size !== value.length) {
+    throw new Error(`${fieldName} \u4E0D\u5141\u8BB8\u91CD\u590D\u7F16\u53F7`);
+  }
+  return [...value];
+}
+function buildGenerationSnapshot(view, data, rec) {
+  const normalized = normalize(data);
+  const derived = computeDerived(normalized);
+  const counts = {
+    ...derived.counts,
+    rules: normalized.rules.length,
+    modules: normalized.modules.length,
+    objects: normalized.objects.length,
+    cards: Object.keys(normalized.cards || {}).length
+  };
+  if (!rec && normalized.features.length > 0) {
+    return {
+      project: view.id,
+      projectId: view.id,
+      phase: "complete",
+      quiet: true,
+      detail: "",
+      startedAt: null,
+      updatedAt: normalized.updatedAt || null,
+      lastReportedAt: null,
+      completedAt: normalized.updatedAt || null,
+      interruptedAt: null,
+      previousPhase: null,
+      featureIds: null,
+      reportedCompletedFeatureIds: [],
+      completedFeatureIds: [],
+      invalidFeatureIds: [],
+      done: normalized.features.length,
+      total: null,
+      error: null,
+      counts,
+      revision: normalized.revision ?? 0,
+      lint: null,
+      validatedRevision: null
+    };
+  }
+  const base = {
+    project: view.id,
+    projectId: view.id,
+    sessionId: rec?.sessionId ?? null,
+    phase: rec?.phase ?? "pending",
+    quiet: false,
+    detail: rec?.detail ?? "\u89C6\u56FE\u5DF2\u521B\u5EFA\uFF0C\u5185\u5BB9\u5F85\u751F\u6210\u3002",
+    startedAt: rec?.startedAt ?? null,
+    updatedAt: rec?.updatedAt ?? normalized.updatedAt ?? null,
+    lastReportedAt: rec?.lastReportedAt ?? null,
+    completedAt: rec?.completedAt ?? null,
+    interruptedAt: rec?.interruptedAt ?? null,
+    previousPhase: rec?.previousPhase ?? null,
+    featureIds: rec?.featureIds ?? null,
+    reportedCompletedFeatureIds: rec?.completedFeatureIds ?? [],
+    completedFeatureIds: [],
+    invalidFeatureIds: [],
+    done: 0,
+    total: rec?.featureIds?.length ?? null,
+    error: rec?.error ?? null,
+    counts,
+    revision: normalized.revision ?? 0,
+    lint: rec?.lint ?? null,
+    validatedRevision: rec?.validatedRevision ?? null
+  };
+  const featureSet = new Set(normalized.features.map((f) => f.id));
+  const planSet = new Set(base.featureIds ?? []);
+  for (const id of base.reportedCompletedFeatureIds) {
+    if (planSet.has(id) && featureSet.has(id) && cardProblems(normalized.cards?.[id]).length === 0) {
+      base.completedFeatureIds.push(id);
+    } else {
+      base.invalidFeatureIds.push(id);
+    }
+  }
+  base.done = base.completedFeatureIds.length;
+  if (base.phase === "complete" && (base.done !== base.total || featureSet.size !== planSet.size || [...featureSet].some((id) => !planSet.has(id)))) {
+    base.phase = "interrupted";
+    base.error = "\u5B8C\u6210\u68C0\u67E5\u540E\u529F\u80FD\u6E05\u5355\u5DF2\u53D8\u5316\u6216\u5B58\u5728\u4E0D\u5B8C\u6574\u5361\u7247\uFF0C\u9700\u8981\u91CD\u65B0\u68C0\u67E5\u5E76\u4E0A\u62A5 complete\u3002";
+  }
+  if (base.phase === "complete" && !base.error) {
+    base.quiet = true;
+  }
+  return base;
+}
+function getGenerationState(viewId, sessionId) {
+  const view = resolveView(viewId, sessionId);
+  const data = readJsonSafe(view.jsonPath);
+  const store = readGenerationStore();
+  return buildGenerationSnapshot(view, data, store.views[view.id] || null);
+}
+function reportGenerationState(viewId, args, sessionId) {
+  if (!args || !GENERATION_PHASES.includes(args.phase)) {
+    throw new Error(`\u751F\u6210\u9636\u6BB5 phase \u5FC5\u987B\u662F\uFF1A${GENERATION_PHASES.join(" / ")}`);
+  }
+  if (typeof args.detail !== "string" || !args.detail.trim()) {
+    throw new Error("\u751F\u6210\u8FDB\u5EA6\u4E0A\u62A5\u5FC5\u987B\u63D0\u4F9B\u975E\u7A7A\u8BF4\u660E detail");
+  }
+  if (args.error !== void 0 && typeof args.error !== "string") {
+    throw new Error("error \u5FC5\u987B\u662F\u5B57\u7B26\u4E32");
+  }
+  const plan = args.featureIds === void 0 ? void 0 : validateIdArray(args.featureIds, "featureIds");
+  const completed = args.completedFeatureIds === void 0 ? [] : validateIdArray(args.completedFeatureIds, "completedFeatureIds");
+  const view = resolveView(viewId, sessionId);
+  const data = normalize(readJsonSafe(view.jsonPath));
+  const store = readGenerationStore();
+  const previous = store.views[view.id] || null;
+  const fresh = !previous || args.phase === "reading" && !RUNNING_GEN_PHASES.has(previous.phase);
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  const rec = {
+    ...fresh ? {} : previous,
+    projectId: view.id,
+    sessionId: getConversationId(sessionId),
+    pid: process.pid,
+    phase: args.phase,
+    detail: args.detail.trim(),
+    startedAt: fresh ? now : previous.startedAt,
+    updatedAt: now,
+    lastReportedAt: now,
+    completedAt: null,
+    interruptedAt: null,
+    previousPhase: null,
+    featureIds: plan ?? (fresh ? null : previous.featureIds),
+    completedFeatureIds: fresh ? [] : [...previous.completedFeatureIds || []],
+    error: null,
+    validatedRevision: null,
+    lint: null
+  };
+  if (completed.length && rec.featureIds === null) {
+    throw new Error("\u786E\u8BA4\u5361\u7247\u524D\u5FC5\u987B\u5148\u901A\u8FC7 featureIds \u4E0A\u62A5\u5B8C\u6574\u529F\u80FD\u8BA1\u5212");
+  }
+  if (completed.some((id) => !rec.featureIds.includes(id))) {
+    throw new Error("completedFeatureIds \u5305\u542B\u8BA1\u5212 featureIds \u4E4B\u5916\u7684\u7F16\u53F7");
+  }
+  rec.completedFeatureIds = [
+    .../* @__PURE__ */ new Set([...rec.completedFeatureIds.filter((id) => rec.featureIds?.includes(id)), ...completed])
+  ];
+  if (args.phase === "failed" || args.phase === "interrupted") {
+    rec.error = args.error?.trim() || rec.detail;
+  }
+  if (args.phase === "interrupted") {
+    rec.interruptedAt = now;
+  }
+  if (args.phase === "complete") {
+    const check2 = lintViewData(data);
+    const errors = [...check2.errors];
+    const actual = data.features.map((f) => f.id);
+    if (!rec.featureIds?.length) {
+      errors.push("\u5C1A\u672A\u4E0A\u62A5\u975E\u7A7A\u529F\u80FD\u8BA1\u5212 featureIds");
+    } else if (actual.length !== rec.featureIds.length || actual.some((id) => !rec.featureIds.includes(id))) {
+      errors.push("\u529F\u80FD\u8BA1\u5212 featureIds \u4E0E\u5B9E\u9645\u529F\u80FD\u6E05\u5355\u4E0D\u4E00\u81F4");
+    }
+    for (const id of rec.featureIds ?? []) {
+      if (!rec.completedFeatureIds.includes(id)) {
+        errors.push(`${id} \u5C1A\u672A\u5728 completedFeatureIds \u4E2D\u786E\u8BA4\u5361\u7247\u5B8C\u6210`);
+      }
+      for (const prob of cardProblems(data.cards?.[id])) {
+        errors.push(`${id} ${prob}`);
+      }
+    }
+    if (errors.length > 0) {
+      rec.phase = "failed";
+      rec.error = `\u62D2\u7EDD\u6807\u8BB0\u751F\u6210\u5B8C\u6210\uFF1A${errors.join("\uFF1B")}`;
+      store.views[view.id] = rec;
+      writeGenerationStore(store);
+      throw new Error(rec.error);
+    }
+    rec.validatedRevision = data.revision ?? 0;
+    rec.completedAt = now;
+    rec.lint = { errors: 0, warnings: check2.warnings.length, revision: data.revision ?? 0 };
+  }
+  store.views[view.id] = rec;
+  writeGenerationStore(store);
+  return buildGenerationSnapshot(view, data, rec);
 }
 function applyUiOps(viewId, { ops, reason, expectRevision, actor = "user" }, sessionId) {
   const view = resolveView(viewId, sessionId);
@@ -15823,11 +16977,29 @@ function applyPatch(viewId, patch, { skipEvidenceCheck = false, autoExport = tru
   const actor = patch.actor || "model";
   let ops = 0;
   if (patch.meta && typeof patch.meta === "object") {
-    const { creationTaskId: _ignored, ...safeMeta } = patch.meta;
+    const { creationTaskId: _ignored, prd: _ignoredPrd, ...safeMeta } = patch.meta;
     Object.assign(data.meta, safeMeta);
     codeStatusCache.clear();
     discoverCache.clear();
     ops += Object.keys(safeMeta).length;
+  }
+  for (const arrField of ["objs", "caps", "chain"]) {
+    if (patch[arrField] !== void 0) {
+      if (!Array.isArray(patch[arrField])) {
+        throw new Error(`patch.${arrField} \u5FC5\u987B\u662F\u6570\u7EC4\u3002`);
+      }
+      data[arrField] = patch[arrField];
+      ops += 1;
+    }
+  }
+  for (const objField of ["lifecycle", "objMap"]) {
+    if (patch[objField] !== void 0) {
+      if (!patch[objField] || typeof patch[objField] !== "object" || Array.isArray(patch[objField])) {
+        throw new Error(`patch.${objField} \u5FC5\u987B\u662F\u5BF9\u8C61\u3002`);
+      }
+      data[objField] = patch[objField];
+      ops += 1;
+    }
   }
   for (const upd of patch.updates || []) {
     const { collection, id, set, unset, reason, confirmNoChange } = upd || {};
@@ -16119,14 +17291,14 @@ function exportViewHtml(view, dataArg) {
     } : { configured: false },
     prdDoc: prdDoc?.available ? prdDoc : null
   };
-  const fingerprint = crypto.createHash("sha256").update(JSON.stringify(data)).digest("hex").slice(0, 16);
-  const headerLine = `<!-- prd-dev-view:generated format=v2 revision=${data.revision ?? 0} fingerprint=${fingerprint} \u2014 \u7531 PRD \u7814\u53D1\u89C6\u56FE\u63D2\u4EF6\u751F\u6210\uFF0C\u8BF7\u52FF\u76F4\u63A5\u4FEE\u6539\uFF1B\u4FEE\u6539\u6570\u636E\u6587\u4EF6\u540E\u91CD\u65B0\u5BFC\u51FA -->`;
+  const fingerprint2 = crypto.createHash("sha256").update(JSON.stringify(data)).digest("hex").slice(0, 16);
+  const headerLine = `<!-- prd-dev-view:generated format=v2 revision=${data.revision ?? 0} fingerprint=${fingerprint2} \u2014 \u7531 PRD \u7814\u53D1\u89C6\u56FE\u63D2\u4EF6\u751F\u6210\uFF0C\u8BF7\u52FF\u76F4\u63A5\u4FEE\u6539\uFF1B\u4FEE\u6539\u6570\u636E\u6587\u4EF6\u540E\u91CD\u65B0\u5BFC\u51FA -->`;
   const safeJson = safeJsonForScript(snapshot);
   const rendered = template.replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${escapeHtmlAttr(title)} - \u7814\u53D1\u89C6\u56FE</title>`).replace(SNAPSHOT_PLACEHOLDER, () => safeJson);
   const output = `${headerLine}
 ${rendered}`;
   fs2.writeFileSync(view.htmlPath, output, "utf8");
-  return { htmlPath: view.htmlPath, file: toPosix(path2.relative(getWorkspaceRoot(), view.htmlPath)), revision: data.revision, fingerprint };
+  return { htmlPath: view.htmlPath, file: toPosix(path2.relative(getWorkspaceRoot(), view.htmlPath)), revision: data.revision, fingerprint: fingerprint2 };
 }
 function validateEnumFields(collection, fields, id) {
   const rules = ENUM_RULES[collection];
@@ -16176,6 +17348,10 @@ function validateEvidenceList(groups) {
 }
 
 // antigravity/server/index.mjs
+var dataDirArg = process.argv.find((a) => a.startsWith("--data-dir="));
+if (dataDirArg) {
+  setPluginDataDir(dataDirArg.slice("--data-dir=".length));
+}
 var __dirname = path3.dirname(fileURLToPath3(import.meta.url));
 var APP_URI = "ui://prd-dev-view/app.html";
 var FOCUS_URI = "prd-view://focus";
@@ -16204,12 +17380,16 @@ async function refreshRootsFromClient() {
   try {
     const res = await server.listRoots();
     const roots = Array.isArray(res?.roots) ? res.roots : [];
-    const fileRoot = roots.find((r) => typeof r?.uri === "string" && r.uri.startsWith("file://"));
-    if (fileRoot) {
-      const fsPath = fileURLToPath3(fileRoot.uri);
-      if (fsPath && fs3.existsSync(fsPath)) {
-        setDetectedWorkspaceRoot(fsPath);
+    const paths = roots.filter((r) => typeof r?.uri === "string" && r.uri.startsWith("file://")).map((r) => {
+      try {
+        return fileURLToPath3(r.uri);
+      } catch {
+        return "";
       }
+    }).filter((p) => p && fs3.existsSync(p) && !isPluginInternalDir(p));
+    const picked = paths.find((p) => fs3.existsSync(path3.join(p, ".dsh", "prd-views"))) || paths[0];
+    if (picked) {
+      setDetectedWorkspaceRoot(picked);
     }
   } catch {
   }
@@ -16242,14 +17422,14 @@ server.setRequestHandler(ListResourcesRequestSchema, async () => ({
 }));
 server.setRequestHandler(ReadResourceRequestSchema, async (req) => {
   if (req.params.uri === FOCUS_URI) {
-    let text = latestFocusContext;
-    if (!text) {
+    let text2 = latestFocusContext;
+    if (!text2) {
       try {
         const view = resolveView();
         const data = readJsonSafe(view.jsonPath);
-        text = `\u89C6\u56FE\uFF1A${data.meta?.title || view.title}\uFF08\u4FEE\u8BA2 ${data.revision ?? 0}\uFF09`;
+        text2 = `\u89C6\u56FE\uFF1A${data.meta?.title || view.title}\uFF08\u4FEE\u8BA2 ${data.revision ?? 0}\uFF09`;
       } catch {
-        text = "\u5F53\u524D\u672A\u7ED1\u5B9A\u7814\u53D1\u89C6\u56FE\u3002";
+        text2 = "\u5F53\u524D\u672A\u7ED1\u5B9A\u7814\u53D1\u89C6\u56FE\u3002";
       }
     }
     return {
@@ -16257,7 +17437,7 @@ server.setRequestHandler(ReadResourceRequestSchema, async (req) => {
         {
           uri: FOCUS_URI,
           mimeType: "text/plain",
-          text
+          text: text2
         }
       ]
     };
@@ -16284,11 +17464,13 @@ var TOOLS = [
   {
     name: "open_prd_view",
     title: "PRD \u7814\u53D1\u89C6\u56FE",
-    description: "\u6253\u5F00\u6216\u5237\u65B0 PRD \u7814\u53D1\u89C6\u56FE\u4EA4\u4E92\u9762\u677F\uFF08\u4FA7\u8FB9\u9762\u677F / \u5DE6\u4FA7\u5168\u5C4F\u5165\u53E3\uFF09\uFF0C\u53EF\u9009\u6307\u5B9A\u89C6\u56FE\u540D\u3001\u5B9A\u4F4D\u6761\u76EE ID\uFF08\u5982 F05\u3001Q03\u3001A04\uFF09\uFF0C\u5E76\u652F\u6301\u76F4\u63A5\u6253\u5F00\u529F\u80FD\u5361\u7247\u7684\u8111\u56FE/\u6D41\u7A0B\u56FE\u3002",
+    description: '\u6253\u5F00\u6216\u5237\u65B0 PRD \u7814\u53D1\u89C6\u56FE\u4EA4\u4E92\u9762\u677F\uFF08\u4FA7\u8FB9\u9762\u677F / \u5DE6\u4FA7\u5168\u5C4F\u5165\u53E3\uFF09\uFF0C\u53EF\u9009\u6307\u5B9A\u89C6\u56FE\u540D\u3001\u5B9A\u4F4D\u6761\u76EE ID\uFF08\u5982 F05\u3001Q03\u3001A04\uFF09\uFF0C\u76F4\u63A5\u6253\u5F00\u529F\u80FD\u5361\u7247\u8111\u56FE/\u6D41\u7A0B\u56FE\uFF0C\u6216\u4F20\u5165 mode="create" \u76F4\u63A5\u8FDB\u5165\u65B0\u5EFA\u89C6\u56FE\u8868\u5355\u3002',
     inputSchema: {
       type: "object",
       properties: {
         view: { type: "string", description: "\u53EF\u9009\uFF1A\u6307\u5B9A\u8981\u6253\u5F00\u7684\u7814\u53D1\u89C6\u56FE\u540D\u79F0" },
+        workspace: { type: "string", description: "\u53EF\u9009\uFF1A\u5207\u6362\u5F53\u524D\u5DE5\u4F5C\u533A\u9879\u76EE\u6839\u76EE\u5F55\u7EDD\u5BF9\u8DEF\u5F84\uFF08\u591A\u9879\u76EE\u5207\u6362\u6216\u81EA\u52A8\u63A2\u6D4B\u672A\u547D\u4E2D\u65F6\u4F7F\u7528\uFF09" },
+        mode: { type: "string", enum: ["view", "create"], description: "\u53EF\u9009\uFF1A\u4F20 create \u53EF\u5728\u9762\u677F\u4E2D\u76F4\u63A5\u6253\u5F00\u300C\u65B0\u5EFA\u7814\u53D1\u89C6\u56FE\u300D\u8868\u5355" },
         focus: { type: "string", description: "\u53EF\u9009\uFF1A\u6253\u5F00\u540E\u76F4\u63A5\u5B9A\u4F4D\u7684\u6761\u76EE ID\uFF0C\u5982 F05 / Q03 / A04 / G01" },
         openCard: { type: "boolean", description: "\u53EF\u9009\uFF1A\u5F53 focus \u4E3A\u529F\u80FD ID\uFF08\u5982 F05\uFF09\u65F6\uFF0C\u662F\u5426\u76F4\u63A5\u8FDB\u5165\u5B8C\u6574\u529F\u80FD\u5361\u7247\u9875" },
         layout: { type: "string", enum: ["mind", "flow", "simple"], description: "\u53EF\u9009\uFF1A\u914D\u5408 openCard=true \u6307\u5B9A\u6253\u5F00\u5361\u7247\u5B50\u89C6\u56FE\uFF08mind=\u65B0\u903B\u8F91\u4E0E\u5F71\u54CD\u8111\u56FE\uFF0Cflow=\u5173\u7CFB\u6D41\u7A0B\u56FE\uFF0Csimple=\u7B80\u7248\u5361\u7247\uFF09" }
@@ -16321,19 +17503,83 @@ var TOOLS = [
     }
   },
   {
+    name: "prd_view_create",
+    title: "\u65B0\u5EFA\u7814\u53D1\u89C6\u56FE",
+    description: "\u5728\u5DE5\u4F5C\u533A .dsh/prd-views/<\u89C6\u56FE\u540D>/ \u4E0B\u65B0\u5EFA\u4E00\u4EFD PRD \u7814\u53D1\u89C6\u56FE\u5E76\u81EA\u52A8\u7ED1\u5B9A\u5230\u5F53\u524D\u4F1A\u8BDD\u3002\u53EF\u9009\u4F20\u5165 prdPath\uFF08\u652F\u6301\u5DE5\u4F5C\u533A\u76F8\u5BF9\u8DEF\u5F84\u6216\u7EDD\u5BF9\u8DEF\u5F84\u7684 .md \u6587\u4EF6\uFF09\uFF0C\u81EA\u52A8\u6258\u7BA1 PRD \u6587\u6863\u4E0E\u5176\u5F15\u7528\u7684\u672C\u5730\u56FE\u7247\u5E76\u8FD4\u56DE prdFile/prdImages\uFF1B\u4E0D\u4F20 prdPath \u65F6\u521B\u5EFA\u7A7A\u89C6\u56FE\uFF08\u540E\u7EED\u53EF\u5728\u603B\u89C8\u5173\u8054 PRD\uFF09\u3002",
+    inputSchema: {
+      type: "object",
+      properties: {
+        title: { type: "string", description: "\u89C6\u56FE\u540D\u79F0\uFF1B\u82E5\u5DF2\u63D0\u4F9B prdPath \u4E14\u7701\u7565 title\uFF0C\u81EA\u52A8\u53D6 PRD \u6587\u4EF6\u540D" },
+        prdPath: { type: "string", description: "\u53EF\u9009\uFF1APRD Markdown\uFF08.md\uFF09\u6587\u4EF6\u8DEF\u5F84\uFF0C\u652F\u6301\u5DE5\u4F5C\u533A\u76F8\u5BF9\u8DEF\u5F84\u6216\u7EDD\u5BF9\u8DEF\u5F84" },
+        branch: { type: "string", description: "\u53EF\u9009\uFF1A\u5173\u8054 Git \u5206\u652F\uFF08\u652F\u6301\u591A\u5206\u652F\u6216 * \u901A\u914D\u7B26\uFF09\uFF0C\u7701\u7565\u5219\u9ED8\u8BA4\u5F53\u524D\u5206\u652F" },
+        location: { type: "string", description: "\u53EF\u9009\uFF1A\u4FDD\u5B58\u76EE\u5F55\uFF0C\u9ED8\u8BA4\u5DE5\u4F5C\u533A .dsh/prd-views" },
+        workspace: { type: "string", description: "\u53EF\u9009\uFF1A\u6307\u5B9A\u76EE\u6807\u9879\u76EE\u6839\u76EE\u5F55\u7EDD\u5BF9\u8DEF\u5F84" }
+      }
+    }
+  },
+  {
+    name: "prd_view_import",
+    title: "\u6574\u5305\u521D\u59CB\u5316\u6216\u5BFC\u5165\u7814\u53D1\u89C6\u56FE",
+    description: "\u5411\u5DF2\u5B58\u5728\u7684\u7ED1\u5B9A\u89C6\u56FE\u4E00\u6B21\u6027\u5199\u5165\u5B8C\u6574\u6216\u9AA8\u67B6\u7814\u53D1\u89C6\u56FE\u6570\u636E\uFF08objs/caps/features/issues/adjustments/rules/modules/objects/chain/lifecycle/objMap/cards\uFF09\uFF0C\u652F\u6301\u4ECE\u8349\u7A3F JSON / \u65E7\u7248 HTML \u6587\u4EF6\u8DEF\u5F84\u5BFC\u5165\uFF08source\uFF09\u6216\u76F4\u63A5\u5185\u8054\u5BF9\u8C61\u5199\u5165\uFF08data\uFF09\u3002\u81EA\u52A8\u4FDD\u7559\u5DF2\u6258\u7BA1\u7684 meta.prd \u4E0E creationTaskId\u3001\u6267\u884C\u9632\u5220\u5B88\u536B\u3001\u8F93\u51FA lint \u68C0\u67E5\u62A5\u544A\u5E76\u91CD\u5BFC\u51FA HTML\u3002",
+    inputSchema: {
+      type: "object",
+      properties: {
+        view: { type: "string", description: "\u53EF\u9009\uFF1A\u76EE\u6807\u89C6\u56FE\u540D\u79F0\uFF0C\u7701\u7565\u4F7F\u7528\u5F53\u524D\u7ED1\u5B9A\u89C6\u56FE" },
+        source: { type: "string", description: "\u53EF\u9009\uFF1A\u8349\u7A3F JSON\uFF08\u6587\u4EF6\u540D\u52FF\u4EE5 .prdview.json \u7ED3\u5C3E\uFF09\u6216\u65E7\u7248 HTML \u6587\u4EF6\u8DEF\u5F84\uFF08\u652F\u6301\u76F8\u5BF9\u6216\u7EDD\u5BF9\u8DEF\u5F84\uFF09" },
+        data: { type: "object", description: "\u53EF\u9009\uFF1A\u5185\u8054\u7814\u53D1\u89C6\u56FE\u6570\u636E\u5BF9\u8C61\uFF08\u517C\u5BB9 prd-dev-view/2 \u4E0E\u65E7\u7248\u5E38\u91CF\u5B57\u6BB5\uFF09\uFF1B\u4E0E source \u4E8C\u9009\u4E00" },
+        summary: { type: "string", description: "\u53EF\u9009\uFF1A\u672C\u6B21\u5BFC\u5165\u6458\u8981\uFF08\u5199\u5165 log\uFF09" },
+        branch: { type: "string", description: "\u53EF\u9009\uFF1A\u8986\u76D6\u6216\u8865\u5145\u4EE3\u7801\u5206\u652F\u8BF4\u660E" },
+        actor: { type: "string", description: "\u9ED8\u8BA4 model" }
+      }
+    }
+  },
+  {
+    name: "prd_view_lint",
+    title: "\u6821\u9A8C\u7814\u53D1\u89C6\u56FE\u5B8C\u6574\u6027",
+    description: "\u5BF9\u5F53\u524D\u7814\u53D1\u89C6\u56FE\u6267\u884C\u5B8C\u6574\u8BED\u4E49\u3001\u5F15\u7528\u5173\u7CFB\u3001\u72B6\u6001\u4E3B\u7EBF\u8986\u76D6\u53CA\u529F\u80FD\u5361\u7247\u5B8C\u6574\u5EA6\u68C0\u67E5\uFF08cardProblems\uFF09\uFF0C\u8FD4\u56DE errors\u3001warnings \u4E0E\u9010\u5361\u7247\u7F3A\u5931\u9879\u6E05\u5355\u3002",
+    inputSchema: {
+      type: "object",
+      properties: {
+        view: { type: "string", description: "\u53EF\u9009\uFF1A\u6307\u5B9A\u89C6\u56FE\u540D\u79F0" }
+      }
+    }
+  },
+  {
+    name: "prd_view_generation",
+    title: "\u67E5\u8BE2\u6216\u4E0A\u62A5\u521D\u59CB\u5316\u5206\u6790\u9636\u6BB5",
+    description: "\u67E5\u8BE2\u6216\u4E0A\u62A5 PRD \u7814\u53D1\u89C6\u56FE\u7684\u771F\u5B9E\u521D\u59CB\u5316\u5206\u6790\u9636\u6BB5\uFF08reading/code/cards/checking/complete/failed/interrupted\uFF09\uFF0C\u8FDB\u5EA6\u6301\u4E45\u5316\u5E76\u5B9E\u65F6\u5C55\u793A\u5728\u9762\u677F\u9876\u90E8\u3002\u4E0A\u62A5 complete \u65F6\u4F1A\u5F3A\u5236\u8FD0\u884C lint \u4E0E\u5168\u91CF\u5361\u7247\u5B8C\u6574\u6027\u95E8\u7981\u68C0\u67E5\uFF0C\u4E0D\u901A\u8FC7\u5C06\u62D2\u7EDD\u6807\u8BB0\u5B8C\u6210\u3002",
+    inputSchema: {
+      type: "object",
+      properties: {
+        view: { type: "string", description: "\u53EF\u9009\uFF1A\u6307\u5B9A\u89C6\u56FE\u540D\u79F0" },
+        phase: { type: "string", enum: ["reading", "code", "cards", "checking", "complete", "failed", "interrupted"], description: "\u7701\u7565\u5219\u4EC5\u67E5\u8BE2\u5F53\u524D\u72B6\u6001\uFF1B\u4F20\u5165\u5219\u4E0A\u62A5\u65B0\u9636\u6BB5" },
+        detail: { type: "string", description: "\u4E0A\u62A5\u9636\u6BB5\u65F6\u5FC5\u586B\uFF1A\u5F53\u524D\u771F\u5B9E\u5DE5\u4F5C\u5185\u5BB9\u6216\u5B8C\u6210\u6458\u8981\uFF08\u4E0D\u865A\u6784\u8FDB\u5EA6\uFF09" },
+        featureIds: { type: "array", items: { type: "string" }, description: "\u53EF\u9009\uFF1A\u5DF2\u786E\u5B9A\u7684\u5B8C\u6574\u8BA1\u5212\u529F\u80FD\u7F16\u53F7\u5217\u8868\uFF08\u6BCF\u6B21\u4F20\u5B8C\u6574\u6E05\u5355\uFF0C\u4E0D\u4F20\u589E\u91CF\uFF09" },
+        completedFeatureIds: { type: "array", items: { type: "string" }, description: "\u53EF\u9009\uFF1A\u672C\u6279\u5DF2\u5199\u5165\u5E76\u6838\u5BF9\u5B8C\u6574\u7684\u5361\u7247\u529F\u80FD\u7F16\u53F7\uFF08\u7D2F\u8BA1\u53BB\u91CD\uFF09" },
+        error: { type: "string", description: "\u53EF\u9009\uFF1Aphase \u4E3A failed/interrupted \u65F6\u7684\u5931\u8D25\u6216\u4E2D\u65AD\u539F\u56E0" }
+      }
+    }
+  },
+  {
     name: "prd_view_list",
     title: "\u5217\u51FA\u7814\u53D1\u89C6\u56FE",
-    description: "\u5217\u51FA\u5F53\u524D\u5DE5\u4F5C\u533A .dsh/prd-views/ \u4E0B\u5168\u90E8\u7814\u53D1\u89C6\u56FE\u53CA\u5F53\u524D\u7ED1\u5B9A\u72B6\u6001\u3002",
-    inputSchema: { type: "object", properties: {} }
+    description: "\u5217\u51FA\u5F53\u524D\u5DE5\u4F5C\u533A .dsh/prd-views/ \u4E0B\u5168\u90E8\u7814\u53D1\u89C6\u56FE\u53CA\u5F53\u524D\u7ED1\u5B9A\u72B6\u6001\uFF1B\u53EF\u9009\u4F20 workspace \u5207\u6362\u5230\u6307\u5B9A\u9879\u76EE\u76EE\u5F55\u3002",
+    inputSchema: {
+      type: "object",
+      properties: {
+        workspace: { type: "string", description: "\u53EF\u9009\uFF1A\u5207\u6362\u5230\u6307\u5B9A\u9879\u76EE\u6839\u76EE\u5F55\u7EDD\u5BF9\u8DEF\u5F84\u540E\u518D\u5217\u51FA\u89C6\u56FE" }
+      }
+    }
   },
   {
     name: "prd_view_bind",
     title: "\u7ED1\u5B9A\u7814\u53D1\u89C6\u56FE",
-    description: "\u7ED1\u5B9A\u5F53\u524D\u7814\u53D1\u89C6\u56FE\uFF08\u9762\u677F\u4E0E\u5BF9\u8BDD\u5B9E\u65F6\u540C\u6B65\uFF0C\u4E0D\u52A8 DSH \u539F creationTaskId \u5B57\u6BB5\uFF09\uFF1B\u4F20\u7A7A\u5B57\u7B26\u4E32\u53EF\u53D6\u6D88\u7ED1\u5B9A\u3002",
+    description: "\u7ED1\u5B9A\u5F53\u524D\u7814\u53D1\u89C6\u56FE\uFF08\u9762\u677F\u3001\u5BF9\u8BDD\u4E0E Orca Bot \u5B9E\u65F6\u540C\u6B65\uFF0C\u4E0D\u52A8 DSH \u539F creationTaskId \u5B57\u6BB5\uFF09\uFF1B\u53EF\u9009\u4F20 workspace \u5207\u6362\u76EE\u6807\u9879\u76EE/\u5DE5\u4F5C\u6811\u6839\u76EE\u5F55\uFF1B\u4F20\u7A7A\u5B57\u7B26\u4E32\u53EF\u53D6\u6D88\u7ED1\u5B9A\u3002",
     inputSchema: {
       type: "object",
       properties: {
-        view: { type: "string", description: "\u76EE\u6807\u89C6\u56FE\u540D\u79F0\uFF1B\u4F20\u7A7A\u8868\u793A\u89E3\u9664\u7ED1\u5B9A" }
+        view: { type: "string", description: "\u76EE\u6807\u89C6\u56FE\u540D\u79F0\uFF1B\u4F20\u7A7A\u8868\u793A\u89E3\u9664\u7ED1\u5B9A" },
+        workspace: { type: "string", description: "\u53EF\u9009\uFF1A\u5148\u5207\u6362\u5230\u6307\u5B9A\u9879\u76EE/\u5DE5\u4F5C\u6811\u6839\u76EE\u5F55\u7EDD\u5BF9\u8DEF\u5F84\u540E\u518D\u7ED1\u5B9A\uFF08\u9002\u5408 Orca Bot \u6216\u591A\u9879\u76EE\u5207\u6362\uFF09" }
       }
     }
   },
@@ -16390,6 +17636,11 @@ var TOOLS = [
         summary: { type: "string", description: "\u672C\u6B21\u4FEE\u8BA2\u6458\u8981\uFF08\u5199\u5165 log\uFF09" },
         actor: { type: "string", description: "\u9ED8\u8BA4 model" },
         meta: { type: "object", description: "\u53EF\u9009\uFF1A\u66F4\u65B0 meta \u5C40\u90E8\u5B57\u6BB5" },
+        objs: { type: "array", description: "\u53EF\u9009\uFF1A\u66F4\u65B0\u529F\u80FD\u77E9\u9635\u4E1A\u52A1\u5BF9\u8C61\u884C\uFF08objs\uFF09" },
+        caps: { type: "array", description: "\u53EF\u9009\uFF1A\u66F4\u65B0\u529F\u80FD\u77E9\u9635\u80FD\u529B\u7C7B\u578B\u5217\uFF08caps\uFF09" },
+        chain: { type: "array", description: "\u53EF\u9009\uFF1A\u66F4\u65B0\u6838\u5FC3\u6570\u636E\u94FE\uFF08chain\uFF09" },
+        lifecycle: { type: "object", description: "\u53EF\u9009\uFF1A\u66F4\u65B0\u72B6\u6001\u4E3B\u7EBF\uFF08lifecycle\uFF09" },
+        objMap: { type: "object", description: "\u53EF\u9009\uFF1A\u66F4\u65B0\u4E1A\u52A1\u5BF9\u8C61\u5173\u7CFB\u56FE\uFF08objMap\uFF09" },
         updates: {
           type: "array",
           items: { type: "object" },
@@ -16422,21 +17673,78 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
   const { name, arguments: args = {} } = req.params;
   try {
     if (name === "open_prd_view") {
+      if (args.workspace) {
+        setActiveWorkspace(args.workspace);
+      }
       return handleOpenPrdView(args);
     }
     if (name === "prd_view_rpc") {
       return await handleAppRpc(args.endpoint, args.payload || {});
     }
+    if (name === "prd_view_create") {
+      if (args.workspace) {
+        setActiveWorkspace(args.workspace);
+      }
+      const task = await createViewTask({
+        title: args.title,
+        prdPath: args.prdPath,
+        branch: args.branch,
+        location: args.location
+      });
+      return okJson({
+        ok: true,
+        view: task.view,
+        title: task.title,
+        dataFile: task.dataFile,
+        prdFile: task.prdFile,
+        prdImages: task.prdImages,
+        prd: task.prd,
+        branch: task.form.branch,
+        nextStep: task.prdFile ? '\u89C6\u56FE\u5DF2\u521B\u5EFA\u5E76\u81EA\u52A8\u7ED1\u5B9A\u3002\u63A5\u4E0B\u6765\u53EF\u6309\u521D\u59CB\u5316\u5206\u6790\u6D41\u7A0B\uFF1A\u5148\u8C03 prd_view_generation(phase="reading")\uFF0C\u901A\u8BFB\u6258\u7BA1 PRD \u4E0E\u56FE\u7247\u5E76\u5BF9\u7167\u4EE3\u7801\uFF0C\u518D\u901A\u8FC7 prd_view_import + \u5206\u6279 prd_view_patch \u5199\u5165\u5185\u5BB9\u3002' : "\u7A7A\u89C6\u56FE\u5DF2\u521B\u5EFA\u5E76\u81EA\u52A8\u7ED1\u5B9A\u3002\u53EF\u7ED3\u5408\u4EE3\u7801\u6216\u7528\u6237\u9700\u6C42\u901A\u8FC7 prd_view_import / prd_view_patch \u586B\u5145\u5185\u5BB9\uFF0C\u6216\u7531\u7528\u6237\u5728\u9762\u677F\u603B\u89C8\u5173\u8054 PRD \u6587\u6863\u3002"
+      });
+    }
+    if (name === "prd_view_import") {
+      return okJson(importViewData(args.view, {
+        source: args.source,
+        data: args.data,
+        summary: args.summary,
+        actor: args.actor || "model",
+        branch: args.branch
+      }));
+    }
+    if (name === "prd_view_lint") {
+      return okJson(lintView(args.view));
+    }
+    if (name === "prd_view_generation") {
+      if (!args.phase) {
+        return okJson(getGenerationState(args.view));
+      }
+      return okJson(reportGenerationState(args.view, {
+        phase: args.phase,
+        detail: args.detail,
+        featureIds: args.featureIds,
+        completedFeatureIds: args.completedFeatureIds,
+        error: args.error
+      }));
+    }
     if (name === "prd_view_list") {
+      if (args.workspace) {
+        setActiveWorkspace(args.workspace);
+      }
       const state = getBindingState();
       return okJson({ binding: state, views: discoverViews() });
     }
     if (name === "prd_view_bind") {
+      if (args.workspace) {
+        setActiveWorkspace(args.workspace);
+      }
       const state = bindSession(void 0, args.view || null);
       return okJson(state);
     }
     if (name === "prd_view_summary") {
       const payload = loadViewPayload(args.view);
+      const generation = getGenerationState(payload.project.id);
+      const lintRes = lintView(payload.project.id);
       const pendingReviews = [
         ...(payload.data.features || []).map((x) => ({ col: "features", x })),
         ...(payload.data.issues || []).map((x) => ({ col: "issues", x })),
@@ -16446,8 +17754,24 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
         view: payload.project.id,
         revision: payload.data.revision,
         updatedAt: payload.data.updatedAt,
+        prdFile: payload.prdFile,
+        prdImages: payload.prdImages,
+        prdMissing: payload.prdMissing,
         meta: payload.data.meta,
         counts: payload.derived.counts,
+        generation: {
+          phase: generation.phase,
+          detail: generation.detail,
+          done: generation.done,
+          total: generation.total,
+          error: generation.error,
+          updatedAt: generation.updatedAt
+        },
+        lintSummary: {
+          errors: lintRes.errors.length,
+          warnings: lintRes.warnings.length,
+          cardProblemCount: lintRes.cardProblemCount
+        },
         pendingReviews,
         recentLogs: (payload.data.log || []).slice(-5)
       });
@@ -16465,6 +17789,11 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
           summary: args.summary,
           actor: args.actor || "model",
           meta: args.meta,
+          objs: args.objs,
+          caps: args.caps,
+          chain: args.chain,
+          lifecycle: args.lifecycle,
+          objMap: args.objMap,
           updates: args.updates,
           adds: args.adds,
           cards: args.cards
@@ -16492,13 +17821,14 @@ function handleOpenPrdView(args) {
   const structured = {
     view: state.project?.id || null,
     title: state.project?.title || null,
+    mode: args.mode || "view",
     focus: args.focus || null,
     openCard: Boolean(args.openCard),
     layout: args.layout || null,
     source: state.source,
     availableViews: state.candidates.map((c) => c.id)
   };
-  const summaryText = state.project ? `\u5DF2\u6253\u5F00\u7814\u53D1\u89C6\u56FE\u9762\u677F\uFF1A\u300C${state.project.title}\u300D\uFF08\u4FEE\u8BA2 ${state.project.revision}\uFF09${args.focus ? `\uFF0C\u5B9A\u4F4D\u6761\u76EE ${args.focus}${args.openCard ? "\uFF08\u8FDB\u5165\u5B8C\u6574\u5361\u7247\uFF09" : ""}` : ""}\u3002` : "\u5DF2\u6253\u5F00\u7814\u53D1\u89C6\u56FE\u9762\u677F\uFF08\u5F53\u524D\u5DE5\u4F5C\u533A\u6682\u65E0\u5DF2\u7ED1\u5B9A\u89C6\u56FE\uFF0C\u8BF7\u5728\u9762\u677F\u4E2D\u9009\u62E9\uFF09\u3002";
+  const summaryText = args.mode === "create" ? "\u5DF2\u5728\u7814\u53D1\u89C6\u56FE\u9762\u677F\u6253\u5F00\u300C\u65B0\u5EFA\u7814\u53D1\u89C6\u56FE\u300D\u8868\u5355\u3002" : state.project ? `\u5DF2\u6253\u5F00\u7814\u53D1\u89C6\u56FE\u9762\u677F\uFF1A\u300C${state.project.title}\u300D\uFF08\u4FEE\u8BA2 ${state.project.revision}\uFF09${args.focus ? `\uFF0C\u5B9A\u4F4D\u6761\u76EE ${args.focus}${args.openCard ? "\uFF08\u8FDB\u5165\u5B8C\u6574\u5361\u7247\uFF09" : ""}` : ""}\u3002` : "\u5DF2\u6253\u5F00\u7814\u53D1\u89C6\u56FE\u9762\u677F\uFF08\u5F53\u524D\u5DE5\u4F5C\u533A\u6682\u65E0\u5DF2\u7ED1\u5B9A\u89C6\u56FE\uFF0C\u8BF7\u5728\u9762\u677F\u4E2D\u9009\u62E9\u6216\u65B0\u5EFA\uFF09\u3002";
   return {
     content: [{ type: "text", text: summaryText }],
     structuredContent: structured
@@ -16522,7 +17852,17 @@ async function handleAppRpc(endpoint, payload) {
 async function dispatchRpc(endpoint, payload) {
   const sid = void 0;
   switch (endpoint) {
-    case "binding":
+    case "binding": {
+      if (isPluginInternalDir(getWorkspaceRoot())) {
+        await Promise.race([
+          refreshRootsFromClient(),
+          new Promise((resolve) => setTimeout(resolve, 250))
+        ]);
+      }
+      return getBindingState(sid);
+    }
+    case "setWorkspace":
+      setActiveWorkspace(payload.workspace);
       return getBindingState(sid);
     case "bind":
       return bindSession(sid, payload.project);
@@ -16549,8 +17889,12 @@ async function dispatchRpc(endpoint, payload) {
     }
     case "inspectPrd":
       return inspectPrdFile(payload.path);
+    case "listPrdCandidates":
+      return listPrdCandidates(payload.limit);
     case "setPrd":
       return setViewPrd(payload.project, payload.path || void 0, sid);
+    case "lint":
+      return lintView(payload.project, sid);
     case "createTask":
       return createViewTask({ ...payload, sessionId: sid });
     case "creationTasks":
@@ -16560,16 +17904,8 @@ async function dispatchRpc(endpoint, payload) {
     case "setContext":
       latestFocusContext = String(payload.text || "");
       return { ok: true };
-    case "getGeneration": {
-      const view = resolveView(payload.project, sid);
-      const data = readJsonSafe(view.jsonPath);
-      const hasContent = (data.features || []).length > 0;
-      return {
-        phase: hasContent ? "complete" : "pending",
-        quiet: hasContent,
-        updatedAt: data.updatedAt || null
-      };
-    }
+    case "getGeneration":
+      return getGenerationState(payload.project, sid);
     default:
       throw new Error(`\u5F53\u524D\u7248\u672C\u6682\u672A\u5F00\u653E\u9762\u677F\u7AEF\u70B9\uFF1A${endpoint}`);
   }

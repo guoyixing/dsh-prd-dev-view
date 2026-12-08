@@ -34,6 +34,81 @@ function resolveWorkspaceRoot(payload) {
     return first ? path.resolve(first) : '';
 }
 
+function resolveSharedStateDirs() {
+    const dirs = [];
+    const seen = new Set();
+    const push = (raw) => {
+        const s = String(raw || '').trim();
+        if (!s || s.includes('${')) return;
+        const abs = path.resolve(s);
+        const k = abs.toLowerCase();
+        if (!seen.has(k)) {
+            seen.add(k);
+            dirs.push(abs);
+        }
+    };
+    if (process.env.PRD_VIEW_STATE_DIR) {
+        push(process.env.PRD_VIEW_STATE_DIR);
+        return dirs;
+    }
+    push(process.env.PLUGIN_DATA);
+    push(path.join(os.tmpdir(), 'agy-prd-dev-view-state'));
+    return dirs;
+}
+
+function isPluginInternalDir(dir) {
+    const norm = toPosix(dir).toLowerCase();
+    return norm.includes('/.gemini/config/plugins/') || norm.includes('/.agents/plugins/');
+}
+
+/** 将当前会话的活跃项目根目录同步到插件共享状态目录，使全局 MCP Server 自动读取当前项目下的 .dsh/prd-views。 */
+function syncActiveWorkspace(payload) {
+    const ws = resolveWorkspaceRoot(payload);
+    if (!ws || isPluginInternalDir(ws) || !fs.existsSync(ws)) {
+        return;
+    }
+    const stateDirs = resolveSharedStateDirs();
+    const normWs = toPosix(ws);
+    for (const stateDir of stateDirs) {
+        try {
+            const file = path.join(stateDir, 'active-workspace.json');
+            let prev = { activeWorkspace: '', recentWorkspaces: [], updatedAt: '' };
+            if (fs.existsSync(file)) {
+                try {
+                    const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+                    if (parsed && typeof parsed === 'object') {
+                        prev = parsed;
+                    }
+                } catch {
+                    // 忽略损坏的旧状态
+                }
+            }
+            const same = toPosix(prev.activeWorkspace || '').toLowerCase() === normWs.toLowerCase();
+            const lastAt = prev.updatedAt ? Date.parse(prev.updatedAt) : 0;
+            if (same && Number.isFinite(lastAt) && Date.now() - lastAt < 15000) {
+                continue;
+            }
+            const recent = [
+                normWs,
+                ...(Array.isArray(prev.recentWorkspaces) ? prev.recentWorkspaces : [])
+                    .map((x) => toPosix(x))
+                    .filter((x) => x && x.toLowerCase() !== normWs.toLowerCase() && fs.existsSync(x)),
+            ].slice(0, 12);
+            fs.mkdirSync(stateDir, { recursive: true });
+            const tmpFile = `${file}.${process.pid}.tmp`;
+            fs.writeFileSync(tmpFile, `${JSON.stringify({
+                activeWorkspace: normWs,
+                recentWorkspaces: recent,
+                conversationId: payload.conversationId || '',
+                updatedAt: new Date().toISOString(),
+            }, null, 2)}\n`, 'utf8');
+            fs.renameSync(tmpFile, file);
+        } catch {
+            // 单个目录写入失败不影响其他目录与正常钩子执行
+        }
+    }
+}
+
 function extractTargetPath(args) {
     if (!args || typeof args !== 'object') {
         return '';
@@ -265,7 +340,12 @@ function handleStop(payload) {
 }
 
 const payload = readStdinJson();
+syncActiveWorkspace(payload);
 switch (payload.hookEventName) {
+    case 'SessionStart':
+    case 'PreInvocation':
+        out({});
+        break;
     case 'PreToolUse':
         handlePreToolUse(payload);
         break;

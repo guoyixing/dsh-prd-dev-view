@@ -11,15 +11,21 @@
 import crypto from 'node:crypto';
 import { execFile, execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { summarize as formatInspect, inspectPrd as rawInspectPrd, planPrd, samePrd, writePrd } from '../../lib/prd-doc.js';
+import { assertNothingRemoved, lint as modelLint, normalize, SCHEMA } from '../../lib/model.js';
+import { fromLegacy, readLegacyConstants } from '../../lib/legacy.js';
+import { isSnapshotHtml, readSnapshotData } from '../../lib/snapshot.js';
+import { cardProblems, GENERATION_PHASES } from '../../lib/generation-state.js';
+import { cleanPath, summarize as formatInspect, inspectPrd as rawInspectPrd, planPrd, samePrd, writePrd } from '../../lib/prd-doc.js';
 
 const execFileAsync = promisify(execFile);
 const discoverCache = new Map();
 const prdContentCache = new Map();
 const codeStatusCache = new Map();
+const mainWorktreeCache = new Map();
 let branchCache = { value: '', at: 0 };
 
 export const COLLECTIONS = ['features', 'issues', 'adjustments', 'rules', 'modules', 'objects'];
@@ -65,6 +71,127 @@ const ENUM_RULES = {
 const ACTIVE_SESSION_KEY = 'active';
 const createTaskStore = new Map();
 let detectedWorkspaceRoot = '';
+let pluginDataDir = '';
+let activeWsCache = { mtimeMs: -1, activeWorkspace: '', recentWorkspaces: [] };
+let lastHookWorkspace = '';
+
+export function setPluginDataDir(dir) {
+    const clean = String(dir || '').trim();
+    pluginDataDir = clean && !clean.includes('${') ? path.resolve(clean) : '';
+    activeWsCache = { mtimeMs: -1, activeWorkspace: '', recentWorkspaces: [] };
+}
+
+function getSharedStateDirs() {
+    const dirs = [];
+    const seen = new Set();
+    const push = (raw) => {
+        const s = String(raw || '').trim();
+        if (!s || s.includes('${')) return;
+        const abs = path.resolve(s);
+        const k = abs.toLowerCase();
+        if (!seen.has(k)) {
+            seen.add(k);
+            dirs.push(abs);
+        }
+    };
+    if (process.env.PRD_VIEW_STATE_DIR) {
+        push(process.env.PRD_VIEW_STATE_DIR);
+        return dirs;
+    }
+    push(pluginDataDir);
+    push(process.env.PLUGIN_DATA);
+    push(path.join(os.tmpdir(), 'agy-prd-dev-view-state'));
+    return dirs;
+}
+
+export function isPluginInternalDir(dir) {
+    const norm = toPosix(dir).toLowerCase();
+    return norm.includes('/.gemini/config/plugins/') || norm.includes('/.agents/plugins/');
+}
+
+function clearWorkspaceCaches() {
+    discoverCache.clear();
+    prdContentCache.clear();
+    codeStatusCache.clear();
+    mainWorktreeCache.clear();
+    branchCache = { value: '', at: 0 };
+}
+
+function readActiveWorkspaceState() {
+    let newestFile = '';
+    let newestMtime = -1;
+    for (const dir of getSharedStateDirs()) {
+        const file = path.join(dir, 'active-workspace.json');
+        if (!fs.existsSync(file)) continue;
+        try {
+            const st = fs.statSync(file);
+            if (st.mtimeMs > newestMtime) {
+                newestMtime = st.mtimeMs;
+                newestFile = file;
+            }
+        } catch {
+            // 忽略单个路径访问异常
+        }
+    }
+    if (!newestFile) {
+        return { activeWorkspace: '', recentWorkspaces: [] };
+    }
+    try {
+        if (activeWsCache.mtimeMs === newestMtime && activeWsCache.file === newestFile) {
+            return activeWsCache;
+        }
+        const raw = JSON.parse(fs.readFileSync(newestFile, 'utf8'));
+        const active = typeof raw?.activeWorkspace === 'string' && raw.activeWorkspace.trim() && fs.existsSync(raw.activeWorkspace)
+            ? path.resolve(raw.activeWorkspace)
+            : '';
+        const recent = Array.isArray(raw?.recentWorkspaces)
+            ? raw.recentWorkspaces.filter((p) => typeof p === 'string' && p.trim() && fs.existsSync(p)).map((p) => toPosix(path.resolve(p)))
+            : [];
+        activeWsCache = { file: newestFile, mtimeMs: newestMtime, activeWorkspace: active, recentWorkspaces: recent };
+        if (active && active !== lastHookWorkspace) {
+            lastHookWorkspace = active;
+            clearWorkspaceCaches();
+        }
+        return activeWsCache;
+    } catch {
+        return { activeWorkspace: '', recentWorkspaces: [] };
+    }
+}
+
+export function setActiveWorkspace(dir) {
+    const cleaned = cleanPath(dir);
+    if (!cleaned) {
+        throw new Error('请填写有效的项目工作区目录路径。');
+    }
+    const abs = path.resolve(cleaned);
+    if (!fs.existsSync(abs) || !fs.statSync(abs).isDirectory()) {
+        throw new Error(`工作区目录不存在或不是文件夹：${abs}`);
+    }
+    detectedWorkspaceRoot = abs;
+    clearWorkspaceCaches();
+    const prev = readActiveWorkspaceState();
+    const normAbs = toPosix(abs);
+    const recent = [
+        normAbs,
+        ...(prev.recentWorkspaces || []).filter((x) => x.toLowerCase() !== normAbs.toLowerCase()),
+    ].slice(0, 12);
+    const payload = `${JSON.stringify({
+        activeWorkspace: normAbs,
+        recentWorkspaces: recent,
+        updatedAt: new Date().toISOString(),
+    }, null, 2)}\n`;
+    for (const stateDir of getSharedStateDirs()) {
+        try {
+            fs.mkdirSync(stateDir, { recursive: true });
+            fs.writeFileSync(path.join(stateDir, 'active-workspace.json'), payload, 'utf8');
+        } catch {
+            // 忽略单个状态目录写入异常
+        }
+    }
+    activeWsCache = { file: '', mtimeMs: -1, activeWorkspace: abs, recentWorkspaces: recent };
+    lastHookWorkspace = abs;
+    return abs;
+}
 
 export function setDetectedWorkspaceRoot(dir) {
     const clean = dir ? path.resolve(dir) : '';
@@ -72,10 +199,7 @@ export function setDetectedWorkspaceRoot(dir) {
         return;
     }
     detectedWorkspaceRoot = clean;
-    discoverCache.clear();
-    prdContentCache.clear();
-    codeStatusCache.clear();
-    branchCache = { value: '', at: 0 };
+    clearWorkspaceCaches();
 }
 
 function locateWorkspaceFromCwd(startDir) {
@@ -100,14 +224,85 @@ export function getWorkspaceRoot() {
     if (detectedWorkspaceRoot) {
         return detectedWorkspaceRoot;
     }
+    const hookState = readActiveWorkspaceState();
+    if (hookState.activeWorkspace && !isPluginInternalDir(hookState.activeWorkspace)) {
+        return hookState.activeWorkspace;
+    }
     return locateWorkspaceFromCwd(process.cwd());
+}
+
+function hasViewsInDir(viewsDir) {
+    if (!viewsDir || !fs.existsSync(viewsDir)) {
+        return false;
+    }
+    try {
+        const entries = fs.readdirSync(viewsDir, { withFileTypes: true });
+        for (const entry of entries) {
+            if (!entry.isDirectory()) continue;
+            const sub = path.join(viewsDir, entry.name);
+            const files = fs.readdirSync(sub);
+            if (files.some((f) => f.endsWith('.prdview.json'))) {
+                return true;
+            }
+        }
+    } catch {
+        return false;
+    }
+    return false;
+}
+
+/** 若给定目录是 Git Worktree，解析其主仓库根目录；非 linked worktree 或解析失败返回空串。 */
+export function getMainWorktreeRoot(workspaceRoot = getWorkspaceRoot()) {
+    const absRoot = workspaceRoot ? path.resolve(workspaceRoot) : '';
+    if (!absRoot || !fs.existsSync(absRoot)) {
+        return '';
+    }
+    const cacheKey = absRoot.toLowerCase();
+    if (mainWorktreeCache.has(cacheKey)) {
+        return mainWorktreeCache.get(cacheKey);
+    }
+    let mainRoot = '';
+    try {
+        const raw = execFileSync('git', ['rev-parse', '--git-common-dir'], {
+            cwd: absRoot,
+            encoding: 'utf8',
+            stdio: ['ignore', 'pipe', 'ignore'],
+            windowsHide: true,
+        }).trim();
+        if (raw) {
+            const commonGitDir = path.isAbsolute(raw) ? path.resolve(raw) : path.resolve(absRoot, raw);
+            if (path.basename(commonGitDir).toLowerCase() === '.git') {
+                const candidate = path.dirname(commonGitDir);
+                if (candidate.toLowerCase() !== absRoot.toLowerCase() && fs.existsSync(candidate)) {
+                    mainRoot = candidate;
+                }
+            }
+        }
+    } catch {
+        mainRoot = '';
+    }
+    mainWorktreeCache.set(cacheKey, mainRoot);
+    return mainRoot;
 }
 
 export function getViewsDir() {
     if (process.env.PRD_VIEWS_DIR) {
         return path.resolve(process.env.PRD_VIEWS_DIR);
     }
-    return path.join(getWorkspaceRoot(), '.dsh', 'prd-views');
+    const root = getWorkspaceRoot();
+    const localDir = path.join(root, '.dsh', 'prd-views');
+    if (hasViewsInDir(localDir)) {
+        return localDir;
+    }
+    // 当前为 Git Worktree 且本工作树尚未存放视图时，自动继承主仓库的 .dsh/prd-views
+    const mainRoot = getMainWorktreeRoot(root);
+    if (mainRoot) {
+        const mainDir = path.join(mainRoot, '.dsh', 'prd-views');
+        if (hasViewsInDir(mainDir)) {
+            return mainDir;
+        }
+    }
+    return localDir;
 }
 
 function getBindingsFile() {
@@ -116,6 +311,21 @@ function getBindingsFile() {
 
 function getSourcesFile() {
     return path.join(getViewsDir(), '.prd-sources.json');
+}
+
+function getGenerationFile() {
+    return path.join(getViewsDir(), '.generation-state.json');
+}
+
+const RUNNING_GEN_PHASES = new Set(['reading', 'code', 'cards', 'checking']);
+let generationBootRecovered = new Set();
+
+function resolveWorkspacePath(inputPath) {
+    const cleaned = cleanPath(inputPath);
+    if (!cleaned) {
+        return '';
+    }
+    return path.isAbsolute(cleaned) ? path.resolve(cleaned) : path.resolve(getWorkspaceRoot(), cleaned);
 }
 
 export function getConversationId(explicitSessionId) {
@@ -294,6 +504,7 @@ export function discoverViews() {
             metaInfo = {
                 title: data?.meta?.title || entry.name,
                 branch: data?.meta?.branch || '',
+                branches: parseAllowedBranches(data?.meta),
                 revision: data?.revision ?? 0,
                 updatedAt: data?.updatedAt || '',
             };
@@ -304,6 +515,7 @@ export function discoverViews() {
             name: entry.name,
             title: metaInfo.title,
             branch: metaInfo.branch,
+            branches: metaInfo.branches || parseAllowedBranches({ branch: metaInfo.branch }),
             revision: metaInfo.revision,
             updatedAt: metaInfo.updatedAt,
             dirPath,
@@ -378,7 +590,8 @@ export function getBindingState(sessionId) {
     const sid = getConversationId(sessionId);
     const views = discoverViews();
     const bindings = readBindings();
-    const entry = bindings[sid] ?? bindings[ACTIVE_SESSION_KEY];
+    const ownEntry = bindings[sid];
+    const sharedEntry = sid === ACTIVE_SESSION_KEY ? undefined : bindings[ACTIVE_SESSION_KEY];
     const branch = getCurrentGitBranch();
     const candidates = views.map((v) => ({
         id: v.id,
@@ -387,18 +600,26 @@ export function getBindingState(sessionId) {
         dataFile: v.dataFile,
         scope: v.scope,
         branch: v.branch,
+        branches: v.branches || parseAllowedBranches({ branch: v.branch }),
         revision: v.revision,
     }));
+
+    const branchHits = branch
+        ? candidates.filter((c) => {
+            const allowed = parseAllowedBranches({ branch: c.branch, branches: c.branches });
+            return allowed.length > 0 && allowed.some((pat) => matchBranchPattern(branch, pat));
+        })
+        : [];
 
     let project = null;
     let source = 'none';
 
-    if (entry) {
-        if (entry.view === null) {
+    if (ownEntry) {
+        if (ownEntry.view === null) {
             project = null;
             source = 'explicit-none';
         } else {
-            const matched = candidates.find((c) => c.id === entry.view);
+            const matched = candidates.find((c) => c.id === ownEntry.view);
             if (matched) {
                 project = matched;
                 source = 'session';
@@ -406,27 +627,63 @@ export function getBindingState(sessionId) {
                 source = 'missing';
             }
         }
-    } else {
-        const branchHits = branch ? candidates.filter((c) => c.branch === branch) : [];
-        if (branchHits.length === 1) {
-            project = branchHits[0];
-            source = 'branch';
-        } else if (candidates.length > 0) {
-            const latest = [...views].sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))[0];
-            project = candidates.find((c) => c.id === latest.id) || candidates[0];
-            source = 'default';
+    } else if (branchHits.length === 1) {
+        // 独立工作树/新会话尚未手动绑定时，优先按当前分支（含多分支与 * 通配符）自动命中对应视图
+        project = branchHits[0];
+        source = 'branch';
+    } else if (sharedEntry) {
+        if (sharedEntry.view === null) {
+            project = null;
+            source = 'explicit-none';
+        } else {
+            const matched = candidates.find((c) => c.id === sharedEntry.view);
+            if (matched) {
+                project = matched;
+                source = 'session';
+            } else {
+                source = 'missing';
+            }
         }
+    } else if (candidates.length > 0) {
+        const latest = [...views].sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))[0];
+        project = candidates.find((c) => c.id === latest.id) || candidates[0];
+        source = 'default';
     }
 
+    const root = getWorkspaceRoot();
+    const viewsDir = getViewsDir();
+    const localViewsDir = path.join(root, '.dsh', 'prd-views');
+    const inherited = path.resolve(viewsDir).toLowerCase() !== path.resolve(localViewsDir).toLowerCase();
+    const hookState = readActiveWorkspaceState();
     return {
         sessionId: sid,
-        root: toPosix(getWorkspaceRoot()),
+        root: toPosix(root),
+        workspaceIsPluginDir: isPluginInternalDir(root),
+        recentWorkspaces: hookState.recentWorkspaces || [],
         viewsRel: '.dsh/prd-views',
+        viewsDir: toPosix(viewsDir),
+        viewsInheritedFrom: inherited ? toPosix(path.dirname(path.dirname(viewsDir))) : '',
         currentBranch: branch,
         source,
         project,
         candidates,
     };
+}
+
+/** 仅同步统一活跃键（供工作区切换后让 MCP Server / Bot 自动跟随当前工作树解析出的视图，不覆盖各工作树独立绑定）。 */
+export function syncActiveBinding(projectId) {
+    if (!projectId) return;
+    try {
+        const view = findView(projectId);
+        const bindings = readBindings();
+        if (bindings[ACTIVE_SESSION_KEY]?.view === view.id) {
+            return;
+        }
+        bindings[ACTIVE_SESSION_KEY] = { view: view.id, boundAt: new Date().toISOString() };
+        writeBindings(bindings);
+    } catch {
+        // 忽略同步异常
+    }
 }
 
 export function bindSession(sessionId, projectId) {
@@ -685,6 +942,8 @@ export function loadViewPayload(viewId, sessionId) {
     const derived = computeDerived(data);
     const prdName = data.meta?.prd?.file;
     const prdFullPath = prdName ? path.join(view.dirPath, prdName) : null;
+    const prdAssetsName = data.meta?.prd?.assets || data.meta?.prd?.assetsDir;
+    const prdAssetsPath = prdAssetsName ? path.join(view.dirPath, prdAssetsName) : null;
     const prdMissing = Boolean(prdFullPath && !fs.existsSync(prdFullPath));
     const savedSource = readPrdSources()[view.id];
     const prdSource = savedSource
@@ -702,6 +961,7 @@ export function loadViewPayload(viewId, sessionId) {
         data,
         derived,
         prdFile: prdFullPath ? toPosix(prdFullPath) : null,
+        prdImages: prdAssetsPath && fs.existsSync(prdAssetsPath) ? toPosix(prdAssetsPath) : null,
         prdMissing,
         prdSource,
     };
@@ -825,10 +1085,85 @@ export function readPrdContent(viewId, sessionId) {
     return payloadValue;
 }
 
-// ==================== PRD 托管与视图新建（复刻 DSH） ====================
+// ==================== PRD 托管与视图新建（复刻 DSH + 增强 AGY 能力） ====================
+
+const SKIP_SCAN_DIRS = new Set([
+    '.git', '.dsh', '.gemini', '.agents', 'node_modules', 'dist', 'build', 'target',
+    '.next', '.nuxt', 'vendor', 'coverage', '.idea', '.vscode', 'out', 'tmp',
+]);
+const LOW_PRIORITY_MD = new Set([
+    'readme.md', 'changelog.md', 'license.md', 'contributing.md',
+    'agents.md', 'claude.md', 'skill.md', 'code_of_conduct.md', 'security.md',
+]);
+
+/** 扫描工作区中的候选 Markdown 文档（供面板新建表单快速选择，优先展示 PRD/需求/设计类文档）。 */
+export function listPrdCandidates(limit = 30) {
+    const root = getWorkspaceRoot();
+    if (!root || !fs.existsSync(root)) {
+        return { root: toPosix(root), candidates: [] };
+    }
+    const found = [];
+    const walk = (dir, depth) => {
+        if (depth > 3 || found.length >= 200) {
+            return;
+        }
+        let entries;
+        try {
+            entries = fs.readdirSync(dir, { withFileTypes: true });
+        } catch {
+            return;
+        }
+        for (const entry of entries) {
+            if (entry.isDirectory()) {
+                if (SKIP_SCAN_DIRS.has(entry.name) || entry.name.startsWith('.')) {
+                    continue;
+                }
+                walk(path.join(dir, entry.name), depth + 1);
+            } else if (entry.isFile() && /\.(md|markdown)$/i.test(entry.name)) {
+                const abs = path.join(dir, entry.name);
+                let stat;
+                try {
+                    stat = fs.statSync(abs);
+                } catch {
+                    continue;
+                }
+                if (stat.size <= 0 || stat.size > 8 * 1024 * 1024) {
+                    continue;
+                }
+                const rel = toPosix(path.relative(root, abs));
+                const lowerName = entry.name.toLowerCase();
+                const lowerRel = rel.toLowerCase();
+                let score = 1;
+                if (LOW_PRIORITY_MD.has(lowerName)) {
+                    score = 0;
+                } else if (/prd|需求|规格|设计|方案|功能清单|spec/i.test(lowerName)) {
+                    score = 3;
+                } else if (/^(docs?|prd|requirements?|specs?)\//i.test(lowerRel)) {
+                    score = 2;
+                }
+                found.push({
+                    relPath: rel,
+                    absPath: toPosix(abs),
+                    name: entry.name,
+                    size: stat.size,
+                    mtimeMs: stat.mtimeMs,
+                    updatedAt: new Date(stat.mtimeMs).toISOString(),
+                    priority: score,
+                });
+            }
+        }
+    };
+    walk(root, 0);
+    found.sort((a, b) => (b.priority - a.priority) || (b.mtimeMs - a.mtimeMs));
+    return {
+        root: toPosix(root),
+        candidates: found.slice(0, limit).map(({ mtimeMs: _m, ...rest }) => rest),
+    };
+}
 
 export async function inspectPrdFile(inputPath) {
-    const info = await rawInspectPrd(inputPath);
+    const resolved = resolveWorkspacePath(inputPath);
+    const info = await rawInspectPrd(resolved || inputPath);
     return formatInspect(info);
 }
 
@@ -836,12 +1171,12 @@ export async function setViewPrd(viewId, newPath, sessionId) {
     const view = resolveView(viewId, sessionId);
     const data = readJsonSafe(view.jsonPath);
     const oldMeta = data.meta?.prd || null;
-    const sourcePath = newPath || readPrdSources()[view.id];
-    if (!sourcePath) {
+    const rawSource = newPath ? resolveWorkspacePath(newPath) : readPrdSources()[view.id];
+    if (!rawSource) {
         throw new Error('未找到原 PRD 文件路径，请使用「更换 PRD」重新指定。');
     }
 
-    const info = await rawInspectPrd(sourcePath);
+    const info = await rawInspectPrd(rawSource);
     const plan = planPrd(info);
     if (!newPath && samePrd(plan, oldMeta)) {
         return { unchanged: true, prdFile: oldMeta.file, prd: formatInspect(info), verb: '更新' };
@@ -882,12 +1217,22 @@ export async function setViewPrd(viewId, newPath, sessionId) {
 }
 
 export async function createViewTask({ sessionId, requestId, title, branch, location, prdPath }) {
-    const safeTitle = String(title || '').trim();
+    const rawPrd = String(prdPath || '').trim();
+    let info = null;
+    let plan = null;
+    if (rawPrd) {
+        const resolvedPrd = resolveWorkspacePath(rawPrd);
+        info = await rawInspectPrd(resolvedPrd);
+        plan = planPrd(info);
+    }
+
+    const derivedTitle = info ? info.name.replace(/\.(md|markdown)$/i, '') : '';
+    const safeTitle = String(title || derivedTitle || '').trim();
     if (!safeTitle) {
-        throw new Error('请填写视图名称。');
+        throw new Error('请填写视图名称（或提供 PRD 文档路径以自动带出名称）。');
     }
     const dirName = safeTitle.replace(/[\\/:*?"<>|]/g, '_').trim();
-    if (!dirName) {
+    if (!dirName || /^\.+$/.test(dirName)) {
         throw new Error('视图名称包含非法字符。');
     }
 
@@ -903,31 +1248,34 @@ export async function createViewTask({ sessionId, requestId, title, branch, loca
 
     const taskId = requestId || crypto.randomUUID();
     const now = new Date().toISOString();
-    const info = await rawInspectPrd(prdPath);
-    const plan = planPrd(info);
     fs.mkdirSync(targetDir, { recursive: true });
 
-    const staged = await writePrd({
-        dir: targetDir,
-        plan,
-        info,
-        oldMeta: null,
-        isProtected: () => false,
-    });
+    let staged = null;
+    if (info && plan) {
+        staged = await writePrd({
+            dir: targetDir,
+            plan,
+            info,
+            oldMeta: null,
+            isProtected: () => false,
+        });
+    }
+
+    const meta = {
+        title: safeTitle,
+        branch: String(branch || getCurrentGitBranch() || '').trim(),
+        badge: '',
+        codeNote: '',
+        scopeNote: '',
+        baseline: getGitHead() || undefined,
+        baselineAt: now,
+        ...(staged ? { prd: staged.meta } : {}),
+    };
 
     const data = {
         schema: 'prd-dev-view/2',
         revision: 0,
-        meta: {
-            title: safeTitle,
-            branch: String(branch || getCurrentGitBranch() || '').trim(),
-            badge: '',
-            codeNote: '',
-            scopeNote: '',
-            baseline: getGitHead() || undefined,
-            baselineAt: now,
-            prd: staged.meta,
-        },
+        meta,
         objs: [],
         caps: ['新增', '修改', '删除', '查询', '流程', '引用与关联', '导入导出', '自动处理', '生命周期'],
         features: [],
@@ -946,25 +1294,42 @@ export async function createViewTask({ sessionId, requestId, title, branch, loca
 
     try {
         writeViewJson(jsonPath, data);
-        await staged.commit();
-        writePrdSource(dirName, info.source);
+        if (staged) {
+            await staged.commit();
+            writePrdSource(dirName, info.source);
+        }
+        discoverCache.clear();
         exportViewHtml({ id: dirName, dirPath: targetDir, jsonPath, htmlPath }, data);
     } catch (err) {
-        await staged.rollback().catch(() => {});
+        if (staged) {
+            await staged.rollback().catch(() => {});
+        }
         throw err;
     }
 
     const binding = bindSession(sessionId, dirName);
+    const prdFile = staged ? toPosix(path.join(targetDir, staged.meta.file)) : null;
+    const prdAssetsName = staged?.meta?.assets || staged?.meta?.assetsDir;
+    const prdImages = prdAssetsName ? toPosix(path.join(targetDir, prdAssetsName)) : null;
     const task = {
         id: taskId,
         sessionId: getConversationId(sessionId),
         status: 'completed',
         stage: 'complete',
-        form: { title: safeTitle, branch: data.meta.branch, location, prdPath },
-        created: binding.project,
-        prdFile: toPosix(path.join(targetDir, staged.meta.file)),
+        form: { title: safeTitle, branch: data.meta.branch, location, prdPath: rawPrd },
+        created: {
+            ...binding.project,
+            prdFile,
+            prdImages,
+        },
+        view: dirName,
+        title: safeTitle,
+        dataFile: toPosix(jsonPath),
+        prdFile,
+        prdImages,
+        prd: info ? formatInspect(info) : null,
         updatedAt: new Date().toISOString(),
-        progress: { completed: plan.files.length, total: plan.files.length },
+        progress: { completed: plan ? plan.files.length : 0, total: plan ? plan.files.length : 0 },
     };
     createTaskStore.set(taskId, task);
     return task;
@@ -973,6 +1338,388 @@ export async function createViewTask({ sessionId, requestId, title, branch, loca
 export function listCreateTasks(sessionId) {
     const sid = getConversationId(sessionId);
     return [...createTaskStore.values()].filter((t) => t.sessionId === sid);
+}
+
+// ==================== 整包初始化导入、Lint 校验与真实生成阶段管理 ====================
+
+export function lintViewData(data) {
+    const normalized = normalize(data);
+    const base = modelLint(normalized);
+    const cardIssues = {};
+    let cardProblemCount = 0;
+    for (const f of normalized.features) {
+        const probs = cardProblems(normalized.cards?.[f.id]);
+        if (probs.length > 0) {
+            cardIssues[f.id] = probs;
+            cardProblemCount += probs.length;
+        }
+    }
+    return {
+        errors: base.errors,
+        warnings: base.warnings,
+        cardProblems: cardIssues,
+        cardProblemCount,
+        ok: base.errors.length === 0 && cardProblemCount === 0,
+    };
+}
+
+export function lintView(viewId, sessionId) {
+    const view = resolveView(viewId, sessionId);
+    const data = readJsonSafe(view.jsonPath);
+    const res = lintViewData(data);
+    return {
+        view: view.id,
+        revision: data.revision ?? 0,
+        ...res,
+    };
+}
+
+export function importViewData(viewId, { source, data: inlineData, summary, actor = 'model', branch }, sessionId) {
+    const view = resolveView(viewId, sessionId);
+    const old = normalize(readJsonSafe(view.jsonPath));
+    let nextData;
+
+    if (source) {
+        const absSource = resolveWorkspacePath(source);
+        if (!absSource || !fs.existsSync(absSource)) {
+            throw new Error(`导入源文件不存在：${source}`);
+        }
+        const text = fs.readFileSync(absSource, 'utf8');
+        if (/\.html?$/i.test(absSource)) {
+            nextData = isSnapshotHtml(text) ? readSnapshotData(text) : fromLegacy(readLegacyConstants(text));
+        } else {
+            const raw = JSON.parse(text);
+            const looksLegacy = raw && raw.schema !== SCHEMA && (raw.FEAT || raw.PRD_META || raw.QS || raw.ADJ);
+            nextData = looksLegacy ? fromLegacy(raw) : normalize(raw);
+        }
+    } else if (inlineData && typeof inlineData === 'object' && !Array.isArray(inlineData)) {
+        const looksLegacy = inlineData.schema !== SCHEMA && (inlineData.FEAT || inlineData.PRD_META || inlineData.QS || inlineData.ADJ);
+        nextData = looksLegacy ? fromLegacy(inlineData) : normalize(inlineData);
+    } else {
+        throw new Error('请提供 source（草稿 JSON / 旧版 HTML 路径）或 data（结构化研发视图对象）。');
+    }
+
+    // 严格保护已托管的 PRD 文档元数据、DSH creationTaskId 与既有基线
+    nextData.meta = nextData.meta || {};
+    if (!nextData.meta.title || nextData.meta.title === '未命名 PRD') {
+        nextData.meta.title = old.meta?.title || view.title;
+    }
+    if (branch) {
+        nextData.meta.branch = String(branch).trim();
+    } else if (!nextData.meta.branch && old.meta?.branch) {
+        nextData.meta.branch = old.meta.branch;
+    }
+    if (old.meta?.prd) {
+        nextData.meta.prd = old.meta.prd;
+    } else {
+        delete nextData.meta.prd;
+    }
+    if (old.meta?.creationTaskId) {
+        nextData.meta.creationTaskId = old.meta.creationTaskId;
+    } else {
+        delete nextData.meta.creationTaskId;
+    }
+    if (old.meta?.baseline) {
+        nextData.meta.baseline = old.meta.baseline;
+        nextData.meta.baselineAt = old.meta.baselineAt;
+    } else if (!nextData.meta.baseline) {
+        const head = getGitHead();
+        if (head) {
+            nextData.meta.baseline = head;
+            nextData.meta.baselineAt = new Date().toISOString();
+        }
+    }
+    // 项目内视图不写本机绝对 repo 路径
+    delete nextData.meta.repo;
+
+    // 校验所有功能/问题/改造枚举与防删守卫
+    for (const col of ['features', 'issues', 'adjustments']) {
+        for (const item of nextData[col] || []) {
+            validateEnumFields(col, item, item.id || '?');
+        }
+    }
+    assertNothingRemoved(old, nextData);
+
+    const now = new Date().toISOString();
+    nextData.revision = (Number(old.revision) || 0) + 1;
+    nextData.updatedAt = now;
+    nextData.log = [
+        ...(Array.isArray(old.log) ? old.log : []),
+        {
+            rev: nextData.revision,
+            at: now,
+            actor,
+            summary: summary || `初始化导入研发视图（${nextData.features.length} 个功能）`,
+            ops: nextData.features.length + nextData.issues.length + nextData.adjustments.length,
+        },
+    ].slice(-500);
+
+    writeViewJson(view.jsonPath, nextData);
+    discoverCache.clear();
+    codeStatusCache.clear();
+    const exported = exportViewHtml(view, nextData);
+    const derived = computeDerived(nextData);
+    const check = lintViewData(nextData);
+
+    return {
+        ok: true,
+        view: view.id,
+        revision: nextData.revision,
+        updatedAt: nextData.updatedAt,
+        counts: derived.counts,
+        lint: {
+            errors: check.errors.length,
+            warnings: check.warnings.length,
+            cardProblemCount: check.cardProblemCount,
+            firstErrors: check.errors.slice(0, 8),
+            firstWarnings: check.warnings.slice(0, 8),
+        },
+        htmlExported: true,
+        htmlPath: toPosix(path.relative(getWorkspaceRoot(), exported.htmlPath)),
+        fingerprint: exported.fingerprint,
+    };
+}
+
+function readGenerationStore() {
+    const file = getGenerationFile();
+    let store = { version: 1, views: {} };
+    if (fs.existsSync(file)) {
+        try {
+            const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
+            if (raw && raw.version === 1 && raw.views && typeof raw.views === 'object' && !Array.isArray(raw.views)) {
+                store = raw;
+            }
+        } catch {
+            store = { version: 1, views: {} };
+        }
+    }
+    const key = path.resolve(file).toLowerCase();
+    if (!generationBootRecovered.has(key)) {
+        generationBootRecovered.add(key);
+        let changed = false;
+        const now = new Date().toISOString();
+        for (const rec of Object.values(store.views)) {
+            if (!rec || !RUNNING_GEN_PHASES.has(rec.phase)) {
+                continue;
+            }
+            if (rec.pid && rec.pid === process.pid) {
+                continue;
+            }
+            rec.previousPhase = rec.phase;
+            rec.phase = 'interrupted';
+            rec.error = '服务已重启，原初始化分析阶段状态无法继续确认；可从断点继续并重新上报进度。';
+            rec.interruptedAt = now;
+            rec.updatedAt = now;
+            changed = true;
+        }
+        if (changed) {
+            writeGenerationStore(store);
+        }
+    }
+    return store;
+}
+
+function writeGenerationStore(store) {
+    const file = getGenerationFile();
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, `${JSON.stringify(store, null, 2)}\n`, 'utf8');
+}
+
+function validateIdArray(value, fieldName) {
+    if (!Array.isArray(value) || value.some((id) => typeof id !== 'string' || !id.trim() || id !== id.trim())) {
+        throw new Error(`${fieldName} 必须是非空字符串编号的数组`);
+    }
+    if (new Set(value).size !== value.length) {
+        throw new Error(`${fieldName} 不允许重复编号`);
+    }
+    return [...value];
+}
+
+function buildGenerationSnapshot(view, data, rec) {
+    const normalized = normalize(data);
+    const derived = computeDerived(normalized);
+    const counts = {
+        ...derived.counts,
+        rules: normalized.rules.length,
+        modules: normalized.modules.length,
+        objects: normalized.objects.length,
+        cards: Object.keys(normalized.cards || {}).length,
+    };
+
+    // 兼容存量已建好的成熟视图（从未记录过 generation 但已有完整功能内容）：静默完成，不打扰日常查看
+    if (!rec && normalized.features.length > 0) {
+        return {
+            project: view.id,
+            projectId: view.id,
+            phase: 'complete',
+            quiet: true,
+            detail: '',
+            startedAt: null,
+            updatedAt: normalized.updatedAt || null,
+            lastReportedAt: null,
+            completedAt: normalized.updatedAt || null,
+            interruptedAt: null,
+            previousPhase: null,
+            featureIds: null,
+            reportedCompletedFeatureIds: [],
+            completedFeatureIds: [],
+            invalidFeatureIds: [],
+            done: normalized.features.length,
+            total: null,
+            error: null,
+            counts,
+            revision: normalized.revision ?? 0,
+            lint: null,
+            validatedRevision: null,
+        };
+    }
+
+    const base = {
+        project: view.id,
+        projectId: view.id,
+        sessionId: rec?.sessionId ?? null,
+        phase: rec?.phase ?? 'pending',
+        quiet: false,
+        detail: rec?.detail ?? '视图已创建，内容待生成。',
+        startedAt: rec?.startedAt ?? null,
+        updatedAt: rec?.updatedAt ?? normalized.updatedAt ?? null,
+        lastReportedAt: rec?.lastReportedAt ?? null,
+        completedAt: rec?.completedAt ?? null,
+        interruptedAt: rec?.interruptedAt ?? null,
+        previousPhase: rec?.previousPhase ?? null,
+        featureIds: rec?.featureIds ?? null,
+        reportedCompletedFeatureIds: rec?.completedFeatureIds ?? [],
+        completedFeatureIds: [],
+        invalidFeatureIds: [],
+        done: 0,
+        total: rec?.featureIds?.length ?? null,
+        error: rec?.error ?? null,
+        counts,
+        revision: normalized.revision ?? 0,
+        lint: rec?.lint ?? null,
+        validatedRevision: rec?.validatedRevision ?? null,
+    };
+
+    const featureSet = new Set(normalized.features.map((f) => f.id));
+    const planSet = new Set(base.featureIds ?? []);
+    for (const id of base.reportedCompletedFeatureIds) {
+        if (planSet.has(id) && featureSet.has(id) && cardProblems(normalized.cards?.[id]).length === 0) {
+            base.completedFeatureIds.push(id);
+        } else {
+            base.invalidFeatureIds.push(id);
+        }
+    }
+    base.done = base.completedFeatureIds.length;
+
+    if (
+        base.phase === 'complete'
+        && (base.done !== base.total || featureSet.size !== planSet.size || [...featureSet].some((id) => !planSet.has(id)))
+    ) {
+        base.phase = 'interrupted';
+        base.error = '完成检查后功能清单已变化或存在不完整卡片，需要重新检查并上报 complete。';
+    }
+    if (base.phase === 'complete' && !base.error) {
+        base.quiet = true;
+    }
+    return base;
+}
+
+export function getGenerationState(viewId, sessionId) {
+    const view = resolveView(viewId, sessionId);
+    const data = readJsonSafe(view.jsonPath);
+    const store = readGenerationStore();
+    return buildGenerationSnapshot(view, data, store.views[view.id] || null);
+}
+
+export function reportGenerationState(viewId, args, sessionId) {
+    if (!args || !GENERATION_PHASES.includes(args.phase)) {
+        throw new Error(`生成阶段 phase 必须是：${GENERATION_PHASES.join(' / ')}`);
+    }
+    if (typeof args.detail !== 'string' || !args.detail.trim()) {
+        throw new Error('生成进度上报必须提供非空说明 detail');
+    }
+    if (args.error !== undefined && typeof args.error !== 'string') {
+        throw new Error('error 必须是字符串');
+    }
+
+    const plan = args.featureIds === undefined ? undefined : validateIdArray(args.featureIds, 'featureIds');
+    const completed = args.completedFeatureIds === undefined ? [] : validateIdArray(args.completedFeatureIds, 'completedFeatureIds');
+    const view = resolveView(viewId, sessionId);
+    const data = normalize(readJsonSafe(view.jsonPath));
+    const store = readGenerationStore();
+    const previous = store.views[view.id] || null;
+    const fresh = !previous || (args.phase === 'reading' && !RUNNING_GEN_PHASES.has(previous.phase));
+    const now = new Date().toISOString();
+
+    const rec = {
+        ...(fresh ? {} : previous),
+        projectId: view.id,
+        sessionId: getConversationId(sessionId),
+        pid: process.pid,
+        phase: args.phase,
+        detail: args.detail.trim(),
+        startedAt: fresh ? now : previous.startedAt,
+        updatedAt: now,
+        lastReportedAt: now,
+        completedAt: null,
+        interruptedAt: null,
+        previousPhase: null,
+        featureIds: plan ?? (fresh ? null : previous.featureIds),
+        completedFeatureIds: fresh ? [] : [...(previous.completedFeatureIds || [])],
+        error: null,
+        validatedRevision: null,
+        lint: null,
+    };
+
+    if (completed.length && rec.featureIds === null) {
+        throw new Error('确认卡片前必须先通过 featureIds 上报完整功能计划');
+    }
+    if (completed.some((id) => !rec.featureIds.includes(id))) {
+        throw new Error('completedFeatureIds 包含计划 featureIds 之外的编号');
+    }
+    rec.completedFeatureIds = [
+        ...new Set([...rec.completedFeatureIds.filter((id) => rec.featureIds?.includes(id)), ...completed]),
+    ];
+
+    if (args.phase === 'failed' || args.phase === 'interrupted') {
+        rec.error = args.error?.trim() || rec.detail;
+    }
+    if (args.phase === 'interrupted') {
+        rec.interruptedAt = now;
+    }
+
+    if (args.phase === 'complete') {
+        const check = lintViewData(data);
+        const errors = [...check.errors];
+        const actual = data.features.map((f) => f.id);
+        if (!rec.featureIds?.length) {
+            errors.push('尚未上报非空功能计划 featureIds');
+        } else if (actual.length !== rec.featureIds.length || actual.some((id) => !rec.featureIds.includes(id))) {
+            errors.push('功能计划 featureIds 与实际功能清单不一致');
+        }
+        for (const id of rec.featureIds ?? []) {
+            if (!rec.completedFeatureIds.includes(id)) {
+                errors.push(`${id} 尚未在 completedFeatureIds 中确认卡片完成`);
+            }
+            for (const prob of cardProblems(data.cards?.[id])) {
+                errors.push(`${id} ${prob}`);
+            }
+        }
+        if (errors.length > 0) {
+            rec.phase = 'failed';
+            rec.error = `拒绝标记生成完成：${errors.join('；')}`;
+            store.views[view.id] = rec;
+            writeGenerationStore(store);
+            throw new Error(rec.error);
+        }
+        rec.validatedRevision = data.revision ?? 0;
+        rec.completedAt = now;
+        rec.lint = { errors: 0, warnings: check.warnings.length, revision: data.revision ?? 0 };
+    }
+
+    store.views[view.id] = rec;
+    writeGenerationStore(store);
+    return buildGenerationSnapshot(view, data, rec);
 }
 
 // ==================== 面板操作（apply / sync / export）与结构化 patch ====================
@@ -1118,11 +1865,30 @@ export function applyPatch(viewId, patch, { skipEvidenceCheck = false, autoExpor
     let ops = 0;
 
     if (patch.meta && typeof patch.meta === 'object') {
-        const { creationTaskId: _ignored, ...safeMeta } = patch.meta;
+        const { creationTaskId: _ignored, prd: _ignoredPrd, ...safeMeta } = patch.meta;
         Object.assign(data.meta, safeMeta);
         codeStatusCache.clear();
         discoverCache.clear();
         ops += Object.keys(safeMeta).length;
+    }
+
+    for (const arrField of ['objs', 'caps', 'chain']) {
+        if (patch[arrField] !== undefined) {
+            if (!Array.isArray(patch[arrField])) {
+                throw new Error(`patch.${arrField} 必须是数组。`);
+            }
+            data[arrField] = patch[arrField];
+            ops += 1;
+        }
+    }
+    for (const objField of ['lifecycle', 'objMap']) {
+        if (patch[objField] !== undefined) {
+            if (!patch[objField] || typeof patch[objField] !== 'object' || Array.isArray(patch[objField])) {
+                throw new Error(`patch.${objField} 必须是对象。`);
+            }
+            data[objField] = patch[objField];
+            ops += 1;
+        }
     }
 
     for (const upd of patch.updates || []) {
