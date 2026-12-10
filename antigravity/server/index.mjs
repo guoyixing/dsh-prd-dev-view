@@ -44,6 +44,7 @@ import {
     setActiveWorkspace,
     setDetectedWorkspaceRoot,
     setPluginDataDir,
+    setPreferCwdWorkspace,
     setViewPrd,
     syncViewWithCode,
 } from './store.mjs';
@@ -51,6 +52,13 @@ import {
 const dataDirArg = process.argv.find((a) => a.startsWith('--data-dir='));
 if (dataDirArg) {
     setPluginDataDir(dataDirArg.slice('--data-dir='.length));
+}
+const hostArg = process.argv.find((a) => a.startsWith('--host='));
+const HOST_MODE = hostArg ? hostArg.slice('--host='.length).trim().toLowerCase() : '';
+const IS_ORCA_HOST = HOST_MODE === 'orca';
+const PREFER_CWD = IS_ORCA_HOST || process.argv.includes('--cwd-first');
+if (PREFER_CWD) {
+    setPreferCwdWorkspace(true);
 }
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -70,9 +78,17 @@ function resolveAppHtmlPath() {
 const APP_HTML_PATH = resolveAppHtmlPath();
 let latestFocusContext = '';
 
+const SERVER_INSTRUCTIONS = [
+    'PRD 研发视图（.dsh/prd-views/）专用工具集。',
+    '调用边界（必须严格遵守）：',
+    '1. 仅当满足以下任一条件时才调用本组工具：（a）用户明确提及“研发视图 / PRD 视图 / prdview”、要求基于 PRD 新建/初始化/同步视图，或引用视图条目编号（如 F01/Q03/A02/G01）；（b）已确认当前项目根目录（或其 Git 主仓库）实际存在 `.dsh/prd-views/` 目录。',
+    '2. 在普通代码开发、排查或提交任务中，若当前项目不存在 `.dsh/prd-views/`，严禁为了“确认有没有研发视图”而主动探测调用 `prd_view_list` / `prd_view_summary` / `open_prd_view` 等任何工具。',
+    '3. 当需要同步多个条目、代码证据或功能卡片 `card.impl` 时，优先合并在单次 `prd_view_patch` 调用中完成，减少重复调用。',
+].join('\n');
+
 const server = new Server(
     { name: 'prd-dev-view', version: '1.0.0' },
-    { capabilities: { tools: {}, resources: {} } },
+    { capabilities: { tools: {}, resources: {} }, instructions: SERVER_INSTRUCTIONS },
 );
 
 let rootsReadyPromise = Promise.resolve();
@@ -89,13 +105,24 @@ async function refreshRootsFromClient() {
                 try { return fileURLToPath(r.uri); } catch { return ''; }
             })
             .filter((p) => p && fs.existsSync(p) && !isPluginInternalDir(p));
-        // 优先选择包含 .dsh/prd-views 的工作区根目录
-        const picked = paths.find((p) => fs.existsSync(path.join(p, '.dsh', 'prd-views'))) || paths[0];
+        if (paths.length === 0) {
+            return;
+        }
+        // 优先匹配当前进程所在的真实工作区目录，避免多工作区场景跨项目误选其他仓库的 .dsh/prd-views
+        const cwdAbs = path.resolve(process.cwd());
+        const cwdMatch = !isPluginInternalDir(cwdAbs)
+            ? paths.find((p) => {
+                const rp = path.resolve(p).toLowerCase();
+                const rc = cwdAbs.toLowerCase();
+                return rc === rp || rc.startsWith(`${rp}${path.sep}`);
+            })
+            : '';
+        const picked = cwdMatch || paths[0];
         if (picked) {
             setDetectedWorkspaceRoot(picked);
         }
     } catch {
-        // 宿主不支持 roots/list 时自动回退到钩子同步状态或 process.cwd() 向上探测
+        // 宿主不支持 roots/list 时自动回退到 cwd 探测或钩子同步状态
     }
 }
 
@@ -169,11 +196,33 @@ server.setRequestHandler(ReadResourceRequestSchema, async (req) => {
     };
 });
 
+const READ_ONLY_ANNOTATIONS = {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+};
+
+const IDEMPOTENT_WRITE_ANNOTATIONS = {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+};
+
+const WRITE_ANNOTATIONS = {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: false,
+};
+
 const TOOLS = [
     {
         name: 'open_prd_view',
         title: 'PRD 研发视图',
-        description: '打开或刷新 PRD 研发视图交互面板（侧边面板 / 左侧全屏入口），可选指定视图名、定位条目 ID（如 F05、Q03、A04），直接打开功能卡片脑图/流程图，或传入 mode="create" 直接进入新建视图表单。',
+        description: '打开或刷新 PRD 研发视图交互面板（侧边面板 / 左侧全屏入口），可选指定视图名、定位条目 ID（如 F05、Q03、A04），直接打开功能卡片脑图/流程图，或传入 mode="create" 直接进入新建视图表单。仅在用户明确要求打开视图或当前项目存在 .dsh/prd-views/ 时调用。',
+        annotations: READ_ONLY_ANNOTATIONS,
         inputSchema: {
             type: 'object',
             properties: {
@@ -199,6 +248,7 @@ const TOOLS = [
         name: 'prd_view_rpc',
         title: 'PRD View App RPC',
         description: '仅限前端研发视图面板调用的内部 RPC 桥接工具。',
+        annotations: WRITE_ANNOTATIONS,
         inputSchema: {
             type: 'object',
             properties: {
@@ -215,6 +265,7 @@ const TOOLS = [
         name: 'prd_view_create',
         title: '新建研发视图',
         description: '在工作区 .dsh/prd-views/<视图名>/ 下新建一份 PRD 研发视图并自动绑定到当前会话。可选传入 prdPath（支持工作区相对路径或绝对路径的 .md 文件），自动托管 PRD 文档与其引用的本地图片并返回 prdFile/prdImages；不传 prdPath 时创建空视图（后续可在总览关联 PRD）。',
+        annotations: WRITE_ANNOTATIONS,
         inputSchema: {
             type: 'object',
             properties: {
@@ -230,6 +281,7 @@ const TOOLS = [
         name: 'prd_view_import',
         title: '整包初始化或导入研发视图',
         description: '向已存在的绑定视图一次性写入完整或骨架研发视图数据（objs/caps/features/issues/adjustments/rules/modules/objects/chain/lifecycle/objMap/cards），支持从草稿 JSON / 旧版 HTML 文件路径导入（source）或直接内联对象写入（data）。自动保留已托管的 meta.prd 与 creationTaskId、执行防删守卫、输出 lint 检查报告并重导出 HTML。',
+        annotations: WRITE_ANNOTATIONS,
         inputSchema: {
             type: 'object',
             properties: {
@@ -246,6 +298,7 @@ const TOOLS = [
         name: 'prd_view_lint',
         title: '校验研发视图完整性',
         description: '对当前研发视图执行完整语义、引用关系、状态主线覆盖及功能卡片完整度检查（cardProblems），返回 errors、warnings 与逐卡片缺失项清单。',
+        annotations: READ_ONLY_ANNOTATIONS,
         inputSchema: {
             type: 'object',
             properties: {
@@ -257,6 +310,7 @@ const TOOLS = [
         name: 'prd_view_generation',
         title: '查询或上报初始化分析阶段',
         description: '查询或上报 PRD 研发视图的真实初始化分析阶段（reading/code/cards/checking/complete/failed/interrupted），进度持久化并实时展示在面板顶部。上报 complete 时会强制运行 lint 与全量卡片完整性门禁检查，不通过将拒绝标记完成。',
+        annotations: IDEMPOTENT_WRITE_ANNOTATIONS,
         inputSchema: {
             type: 'object',
             properties: {
@@ -272,7 +326,8 @@ const TOOLS = [
     {
         name: 'prd_view_list',
         title: '列出研发视图',
-        description: '列出当前工作区 .dsh/prd-views/ 下全部研发视图及当前绑定状态；可选传 workspace 切换到指定项目目录。',
+        description: '列出当前工作区 .dsh/prd-views/ 下全部研发视图及当前绑定状态；可选传 workspace 切换到指定项目目录。注意：仅在用户明确提及研发视图或已知项目存在 .dsh/prd-views/ 时调用，不要在无关项目中主动探测。',
+        annotations: READ_ONLY_ANNOTATIONS,
         inputSchema: {
             type: 'object',
             properties: {
@@ -284,6 +339,7 @@ const TOOLS = [
         name: 'prd_view_bind',
         title: '绑定研发视图',
         description: '绑定当前研发视图（面板、对话与 Orca Bot 实时同步，不动 DSH 原 creationTaskId 字段）；可选传 workspace 切换目标项目/工作树根目录；传空字符串可取消绑定。',
+        annotations: IDEMPOTENT_WRITE_ANNOTATIONS,
         inputSchema: {
             type: 'object',
             properties: {
@@ -295,7 +351,8 @@ const TOOLS = [
     {
         name: 'prd_view_summary',
         title: '研发视图总览',
-        description: '读取研发视图的统计概览、阻塞问题、待复核清单与最近修订日志。',
+        description: '读取研发视图的统计概览、阻塞问题、待复核清单与最近修订日志。仅在已确认当前项目存在 .dsh/prd-views/ 时调用。',
+        annotations: READ_ONLY_ANNOTATIONS,
         inputSchema: {
             type: 'object',
             properties: {
@@ -307,6 +364,7 @@ const TOOLS = [
         name: 'prd_view_query',
         title: '查询研发视图条目',
         description: '按集合与条件筛选研发视图中的功能、问题、调整项、规则、模块或业务对象。查询 features 时同时返回改动类型（status）与开发进度（progress，自动结合关联改造项推导）。',
+        annotations: READ_ONLY_ANNOTATIONS,
         inputSchema: {
             type: 'object',
             properties: {
@@ -324,6 +382,7 @@ const TOOLS = [
         name: 'prd_view_get',
         title: '读取研发视图单条详情',
         description: '按 ID（如 F05、Q03、A04、G01、M02、O01）读取完整条目内容，可选附带深度卡片。',
+        annotations: READ_ONLY_ANNOTATIONS,
         inputSchema: {
             type: 'object',
             properties: {
@@ -337,7 +396,8 @@ const TOOLS = [
     {
         name: 'prd_view_patch',
         title: '更新研发视图',
-        description: '以结构化补丁安全更新 .prdview.json（自动校验代码证据行号、递增 revision、写 log/history 并自动重导出 HTML）。重要约束：features[].status 表示需求改动类型（new 新增 / change 改造 / minor 小改 / ok 无需改 / pending 待定），ok 意为“无需改”而非“已完成”；功能开发完成后禁止将 status 从 new/change/minor 改为 ok，应保持 status 不变，并更新关联 adjustments[].progress 为 done/verified（无关联改造项时更新 features[].progress 为 todo/doing/done/verified）。',
+        description: '以结构化补丁安全更新 .prdview.json（自动校验代码证据行号、递增 revision、写 log/history 并自动重导出 HTML；多条更新请尽量合并在单次调用中）。重要约束：features[].status 表示需求改动类型（new 新增 / change 改造 / minor 小改 / ok 无需改 / pending 待定），ok 意为“无需改”而非“已完成”；功能开发完成后禁止将 status 从 new/change/minor 改为 ok，应保持 status 不变，并更新关联 adjustments[].progress 为 done/verified（无关联改造项时更新 features[].progress 为 todo/doing/done/verified）。',
+        annotations: WRITE_ANNOTATIONS,
         inputSchema: {
             type: 'object',
             properties: {
@@ -366,6 +426,7 @@ const TOOLS = [
         name: 'prd_view_sync',
         title: '同步代码基线',
         description: '对比 Git 改动与代码证据，将受影响条目标记为待复核，并自动重导出 HTML；支持多分支与 * 通配符匹配；传入 advanceBaseline=true 可推进基线到当前 HEAD。',
+        annotations: IDEMPOTENT_WRITE_ANNOTATIONS,
         inputSchema: {
             type: 'object',
             properties: {
@@ -377,7 +438,11 @@ const TOOLS = [
     },
 ];
 
-server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: TOOLS }));
+const EXPOSED_TOOLS = IS_ORCA_HOST
+    ? TOOLS.filter((t) => t.name !== 'prd_view_rpc')
+    : TOOLS;
+
+server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: EXPOSED_TOOLS }));
 
 server.setRequestHandler(CallToolRequestSchema, async (req) => {
     await rootsReadyPromise;
@@ -445,7 +510,16 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
                 setActiveWorkspace(args.workspace);
             }
             const state = getBindingState();
-            return okJson({ binding: state, views: discoverViews() });
+            const views = discoverViews();
+            return okJson({
+                workspace: getWorkspaceRoot(),
+                hasViews: views.length > 0,
+                binding: state,
+                views,
+                ...(views.length === 0
+                    ? { note: '当前工作区未关联任何 PRD 研发视图（不存在 .dsh/prd-views/）。若用户未明确要求新建视图，请勿继续调用其他 prd_view_* 工具。' }
+                    : {}),
+            });
         }
         if (name === 'prd_view_bind') {
             if (args.workspace) {

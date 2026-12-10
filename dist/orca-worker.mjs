@@ -832,6 +832,7 @@ var ACTIVE_SESSION_KEY = "active";
 var createTaskStore = /* @__PURE__ */ new Map();
 var detectedWorkspaceRoot = "";
 var pluginDataDir = "";
+var preferCwdWorkspace = false;
 var activeWsCache = { mtimeMs: -1, activeWorkspace: "", recentWorkspaces: [] };
 var lastHookWorkspace = "";
 function getSharedStateDirs() {
@@ -856,9 +857,10 @@ function getSharedStateDirs() {
   push(path2.join(os.tmpdir(), "agy-prd-dev-view-state"));
   return dirs;
 }
+var ORCA_ACP_TEMP_CWD_RE = /\/orca\/acp-temp\/[^/]+\/[^/]+\/cwd(?:\/|$)/i;
 function isPluginInternalDir(dir) {
   const norm = toPosix(dir).toLowerCase();
-  return norm.includes("/.gemini/config/plugins/") || norm.includes("/.agents/plugins/");
+  return norm.includes("/.gemini/config/plugins/") || norm.includes("/.agents/plugins/") || ORCA_ACP_TEMP_CWD_RE.test(norm) || norm.endsWith("/.orca") || norm.includes("/.orca/");
 }
 function clearWorkspaceCaches() {
   discoverCache.clear();
@@ -936,6 +938,27 @@ function setActiveWorkspace(dir) {
   lastHookWorkspace = abs;
   return abs;
 }
+function locateProjectWorkspaceFromCwd(startDir) {
+  const start = path2.resolve(startDir || process.cwd());
+  if (isPluginInternalDir(start)) {
+    return "";
+  }
+  let dir = start;
+  for (; ; ) {
+    if (isPluginInternalDir(dir)) {
+      return "";
+    }
+    if (fs2.existsSync(path2.join(dir, ".dsh", "prd-views")) || fs2.existsSync(path2.join(dir, ".git"))) {
+      return dir;
+    }
+    const parent = path2.dirname(dir);
+    if (parent === dir) {
+      break;
+    }
+    dir = parent;
+  }
+  return "";
+}
 function locateWorkspaceFromCwd(startDir) {
   let dir = path2.resolve(startDir || process.cwd());
   for (; ; ) {
@@ -956,6 +979,12 @@ function getWorkspaceRoot() {
   }
   if (detectedWorkspaceRoot) {
     return detectedWorkspaceRoot;
+  }
+  if (preferCwdWorkspace) {
+    const cwdProject = locateProjectWorkspaceFromCwd(process.cwd());
+    if (cwdProject) {
+      return cwdProject;
+    }
   }
   const hookState = readActiveWorkspaceState();
   if (hookState.activeWorkspace && !isPluginInternalDir(hookState.activeWorkspace)) {

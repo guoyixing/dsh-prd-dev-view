@@ -201,7 +201,7 @@ function handleInstallOrca(flags) {
         {
             name: 'prd-dev-view',
             command: 'node',
-            args: [localMcpPath],
+            args: [localMcpPath, '--host=orca'],
         },
     ];
     fs.writeFileSync(targetManifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');

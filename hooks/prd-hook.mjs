@@ -27,11 +27,37 @@ function out(obj) {
     process.stdout.write(JSON.stringify(obj));
 }
 
+const ORCA_ACP_TEMP_CWD_RE = /\/orca\/acp-temp\/[^/]+\/[^/]+\/cwd(?:\/|$)/i;
+
+function isPluginInternalDir(dir) {
+    const norm = toPosix(dir).toLowerCase();
+    return norm.includes('/.gemini/config/plugins/')
+        || norm.includes('/.agents/plugins/')
+        || ORCA_ACP_TEMP_CWD_RE.test(norm)
+        || norm.endsWith('/.orca')
+        || norm.includes('/.orca/');
+}
+
 function resolveWorkspaceRoot(payload) {
-    const first = Array.isArray(payload.workspacePaths) && payload.workspacePaths[0]
-        ? payload.workspacePaths[0]
-        : payload.cwd;
-    return first ? path.resolve(first) : '';
+    const list = Array.isArray(payload.workspacePaths) ? payload.workspacePaths : [];
+    const validPaths = list
+        .map((p) => (typeof p === 'string' && p.trim() ? path.resolve(p.trim()) : ''))
+        .filter((p) => p && !isPluginInternalDir(p));
+    const cwd = typeof payload.cwd === 'string' && payload.cwd.trim() ? path.resolve(payload.cwd.trim()) : '';
+    if (cwd && !isPluginInternalDir(cwd)) {
+        const match = validPaths.find((p) => {
+            const rp = p.toLowerCase();
+            const rc = cwd.toLowerCase();
+            return rc === rp || rc.startsWith(`${rp}${path.sep}`);
+        });
+        if (match) {
+            return match;
+        }
+        if (validPaths.length === 0) {
+            return cwd;
+        }
+    }
+    return validPaths[0] || '';
 }
 
 function resolveSharedStateDirs() {
@@ -56,12 +82,6 @@ function resolveSharedStateDirs() {
     return dirs;
 }
 
-function isPluginInternalDir(dir) {
-    const norm = toPosix(dir).toLowerCase();
-    return norm.includes('/.gemini/config/plugins/') || norm.includes('/.agents/plugins/');
-}
-
-/** 将当前会话的活跃项目根目录同步到插件共享状态目录，使全局 MCP Server 自动读取当前项目下的 .dsh/prd-views。 */
 function syncActiveWorkspace(payload) {
     const ws = resolveWorkspaceRoot(payload);
     if (!ws || isPluginInternalDir(ws) || !fs.existsSync(ws)) {

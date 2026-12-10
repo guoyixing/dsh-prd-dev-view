@@ -1,6 +1,6 @@
 // Orca 插件适配回归测试：校验清单结构、Worker 写守卫/分片/状态栏/文档匹配与真实 Worker 激活流程
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -422,6 +422,130 @@ try {
         console.log('PASS: Git worktree main-repo view inheritance & per-worktree branch/session binding checks');
     } finally {
         fs.rmSync(gitRoot, { recursive: true, force: true });
+    }
+
+    // 8. MCP Server 协议回归测试：tool annotations、instructions、Orca 隐藏 prd_view_rpc、无视图项目不串台及 acp-temp 过滤
+    const orcaMcpServer = manifest.contributes.mcpServers.find((s) => s.name === 'prd-dev-view');
+    assert.ok(orcaMcpServer.args.includes('--host=orca'), 'orca-plugin.json 的 MCP Server 应传入 --host=orca');
+
+    const callMcpStdio = (args, { cwd, env }, requests) => new Promise((resolve, reject) => {
+        const mcpEntry = path.join(REPO_ROOT, 'dist', 'mcp-server.mjs');
+        const child = spawn(process.execPath, [mcpEntry, ...args], {
+            cwd,
+            env,
+            stdio: ['pipe', 'pipe', 'pipe'],
+        });
+        const responses = new Map();
+        let buf = '';
+        let errBuf = '';
+        const timer = setTimeout(() => {
+            child.kill();
+            reject(new Error(`MCP stdio timeout. stderr=${errBuf}`));
+        }, 12000);
+        child.stderr.on('data', (d) => { errBuf += String(d); });
+        child.stdout.on('data', (d) => {
+            buf += String(d);
+            const lines = buf.split(/\r?\n/);
+            buf = lines.pop() || '';
+            for (const line of lines) {
+                if (!line.trim()) continue;
+                try {
+                    const msg = JSON.parse(line);
+                    if (msg.id !== undefined) {
+                        responses.set(msg.id, msg);
+                        if (responses.size >= requests.length) {
+                            clearTimeout(timer);
+                            child.kill();
+                            resolve(responses);
+                        }
+                    }
+                } catch {
+                    // 忽略非 JSON 行
+                }
+            }
+        });
+        child.on('error', (err) => { clearTimeout(timer); reject(err); });
+        for (const req of requests) {
+            child.stdin.write(`${JSON.stringify(req)}\n`);
+        }
+        child.stdin.end();
+    });
+
+    const noViewRepo = fs.mkdtempSync(path.join(os.tmpdir(), 'orca-pdv-noview-'));
+    const isolatedStateDir = fs.mkdtempSync(path.join(os.tmpdir(), 'orca-pdv-state-'));
+    try {
+        // 初始化一个不含 .dsh/prd-views 的真实 Git 仓库，并故意把全局 active-workspace.json 指向含视图的 tmpWs
+        execFileSync('git', ['init', '-b', 'main'], { cwd: noViewRepo, stdio: 'ignore' });
+        fs.writeFileSync(path.join(isolatedStateDir, 'active-workspace.json'), JSON.stringify({
+            activeWorkspace: tmpWs.replace(/\\/g, '/'),
+            recentWorkspaces: [tmpWs.replace(/\\/g, '/')],
+            updatedAt: new Date().toISOString(),
+        }), 'utf8');
+
+        const orcaRes = await callMcpStdio(
+            ['--host=orca'],
+            { cwd: noViewRepo, env: { ...process.env, PRD_VIEW_STATE_DIR: isolatedStateDir } },
+            [
+                { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'test', version: '1.0' } } },
+                { jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} },
+                { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'prd_view_list', arguments: {} } },
+            ],
+        );
+
+        const initResult = orcaRes.get(1)?.result;
+        assert.ok(typeof initResult?.instructions === 'string' && initResult.instructions.includes('.dsh/prd-views/'), 'MCP initialize 应包含调用边界 instructions');
+
+        const orcaTools = orcaRes.get(2)?.result?.tools || [];
+        assert.ok(!orcaTools.some((t) => t.name === 'prd_view_rpc'), 'Orca MCP 模式应隐藏内部工具 prd_view_rpc');
+        const readOnlyNames = new Set(['prd_view_list', 'prd_view_summary', 'prd_view_query', 'prd_view_get', 'prd_view_lint', 'open_prd_view']);
+        for (const tool of orcaTools) {
+            assert.ok(tool.annotations, `工具 ${tool.name} 必须声明 MCP annotations`);
+            assert.equal(tool.annotations.destructiveHint, false, `${tool.name} destructiveHint 应为 false`);
+            assert.equal(tool.annotations.openWorldHint, false, `${tool.name} openWorldHint 应为 false`);
+            if (readOnlyNames.has(tool.name)) {
+                assert.equal(tool.annotations.readOnlyHint, true, `只读工具 ${tool.name} 应标 readOnlyHint: true`);
+            } else {
+                assert.equal(tool.annotations.readOnlyHint, false, `写工具 ${tool.name} 应标 readOnlyHint: false`);
+            }
+        }
+
+        const listResult = orcaRes.get(3)?.result?.structuredContent;
+        assert.equal(listResult?.hasViews, false, '无视图的真实 Git 仓库不应串台读到 active-workspace.json 中的其他项目视图');
+        assert.deepEqual(listResult?.views, []);
+        assert.equal(path.resolve(listResult?.workspace || '').toLowerCase(), path.resolve(noViewRepo).toLowerCase());
+        assert.ok(typeof listResult?.note === 'string' && listResult.note.includes('请勿继续调用'));
+
+        // 默认 AGY 模式应保留 prd_view_rpc
+        const agyRes = await callMcpStdio(
+            [],
+            { cwd: noViewRepo, env: { ...process.env, PRD_VIEW_STATE_DIR: isolatedStateDir } },
+            [
+                { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'test', version: '1.0' } } },
+                { jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} },
+            ],
+        );
+        const agyTools = agyRes.get(2)?.result?.tools || [];
+        assert.ok(agyTools.some((t) => t.name === 'prd_view_rpc'), '默认 AGY 模式应保留 prd_view_rpc 供前端面板调用');
+
+        // Hook 应跳过 Orca acp-temp 临时工作区目录，正确写入真实项目路径
+        const hookScript = path.join(REPO_ROOT, 'hooks', 'prd-hook.mjs');
+        const fakeAcpTemp = path.join(os.tmpdir(), 'orca', 'acp-temp', 'antigravity', 'run-test123', 'cwd');
+        execFileSync(process.execPath, [hookScript], {
+            input: JSON.stringify({
+                hookEventName: 'PreInvocation',
+                conversationId: 'conv-acp-test',
+                workspacePaths: [fakeAcpTemp, noViewRepo],
+                cwd: noViewRepo,
+            }),
+            env: { ...process.env, PRD_VIEW_STATE_DIR: isolatedStateDir },
+            encoding: 'utf8',
+        });
+        const savedState = JSON.parse(fs.readFileSync(path.join(isolatedStateDir, 'active-workspace.json'), 'utf8'));
+        assert.equal(path.resolve(savedState.activeWorkspace).toLowerCase(), path.resolve(noViewRepo).toLowerCase(), 'Hook 应过滤 acp-temp 并记录真实项目目录');
+        console.log('PASS: MCP annotations, instructions, Orca rpc hiding, cwd workspace isolation & acp-temp hook filter');
+    } finally {
+        fs.rmSync(noViewRepo, { recursive: true, force: true });
+        fs.rmSync(isolatedStateDir, { recursive: true, force: true });
     }
 } finally {
     await workerMod?.deactivate?.();

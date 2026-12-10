@@ -15333,8 +15333,17 @@ var ACTIVE_SESSION_KEY = "active";
 var createTaskStore = /* @__PURE__ */ new Map();
 var detectedWorkspaceRoot = "";
 var pluginDataDir = "";
+var preferCwdWorkspace = false;
 var activeWsCache = { mtimeMs: -1, activeWorkspace: "", recentWorkspaces: [] };
 var lastHookWorkspace = "";
+function setPreferCwdWorkspace(enabled) {
+  const next = Boolean(enabled);
+  if (next === preferCwdWorkspace) {
+    return;
+  }
+  preferCwdWorkspace = next;
+  clearWorkspaceCaches();
+}
 function setPluginDataDir(dir) {
   const clean = String(dir || "").trim();
   pluginDataDir = clean && !clean.includes("${") ? path2.resolve(clean) : "";
@@ -15362,9 +15371,10 @@ function getSharedStateDirs() {
   push(path2.join(os.tmpdir(), "agy-prd-dev-view-state"));
   return dirs;
 }
+var ORCA_ACP_TEMP_CWD_RE = /\/orca\/acp-temp\/[^/]+\/[^/]+\/cwd(?:\/|$)/i;
 function isPluginInternalDir(dir) {
   const norm = toPosix(dir).toLowerCase();
-  return norm.includes("/.gemini/config/plugins/") || norm.includes("/.agents/plugins/");
+  return norm.includes("/.gemini/config/plugins/") || norm.includes("/.agents/plugins/") || ORCA_ACP_TEMP_CWD_RE.test(norm) || norm.endsWith("/.orca") || norm.includes("/.orca/");
 }
 function clearWorkspaceCaches() {
   discoverCache.clear();
@@ -15450,6 +15460,27 @@ function setDetectedWorkspaceRoot(dir) {
   detectedWorkspaceRoot = clean;
   clearWorkspaceCaches();
 }
+function locateProjectWorkspaceFromCwd(startDir) {
+  const start = path2.resolve(startDir || process.cwd());
+  if (isPluginInternalDir(start)) {
+    return "";
+  }
+  let dir = start;
+  for (; ; ) {
+    if (isPluginInternalDir(dir)) {
+      return "";
+    }
+    if (fs2.existsSync(path2.join(dir, ".dsh", "prd-views")) || fs2.existsSync(path2.join(dir, ".git"))) {
+      return dir;
+    }
+    const parent = path2.dirname(dir);
+    if (parent === dir) {
+      break;
+    }
+    dir = parent;
+  }
+  return "";
+}
 function locateWorkspaceFromCwd(startDir) {
   let dir = path2.resolve(startDir || process.cwd());
   for (; ; ) {
@@ -15470,6 +15501,12 @@ function getWorkspaceRoot() {
   }
   if (detectedWorkspaceRoot) {
     return detectedWorkspaceRoot;
+  }
+  if (preferCwdWorkspace) {
+    const cwdProject = locateProjectWorkspaceFromCwd(process.cwd());
+    if (cwdProject) {
+      return cwdProject;
+    }
   }
   const hookState = readActiveWorkspaceState();
   if (hookState.activeWorkspace && !isPluginInternalDir(hookState.activeWorkspace)) {
@@ -17352,6 +17389,13 @@ var dataDirArg = process.argv.find((a) => a.startsWith("--data-dir="));
 if (dataDirArg) {
   setPluginDataDir(dataDirArg.slice("--data-dir=".length));
 }
+var hostArg = process.argv.find((a) => a.startsWith("--host="));
+var HOST_MODE = hostArg ? hostArg.slice("--host=".length).trim().toLowerCase() : "";
+var IS_ORCA_HOST = HOST_MODE === "orca";
+var PREFER_CWD = IS_ORCA_HOST || process.argv.includes("--cwd-first");
+if (PREFER_CWD) {
+  setPreferCwdWorkspace(true);
+}
 var __dirname = path3.dirname(fileURLToPath3(import.meta.url));
 var APP_URI = "ui://prd-dev-view/app.html";
 var FOCUS_URI = "prd-view://focus";
@@ -17368,9 +17412,16 @@ function resolveAppHtmlPath() {
 }
 var APP_HTML_PATH = resolveAppHtmlPath();
 var latestFocusContext = "";
+var SERVER_INSTRUCTIONS = [
+  "PRD \u7814\u53D1\u89C6\u56FE\uFF08.dsh/prd-views/\uFF09\u4E13\u7528\u5DE5\u5177\u96C6\u3002",
+  "\u8C03\u7528\u8FB9\u754C\uFF08\u5FC5\u987B\u4E25\u683C\u9075\u5B88\uFF09\uFF1A",
+  "1. \u4EC5\u5F53\u6EE1\u8DB3\u4EE5\u4E0B\u4EFB\u4E00\u6761\u4EF6\u65F6\u624D\u8C03\u7528\u672C\u7EC4\u5DE5\u5177\uFF1A\uFF08a\uFF09\u7528\u6237\u660E\u786E\u63D0\u53CA\u201C\u7814\u53D1\u89C6\u56FE / PRD \u89C6\u56FE / prdview\u201D\u3001\u8981\u6C42\u57FA\u4E8E PRD \u65B0\u5EFA/\u521D\u59CB\u5316/\u540C\u6B65\u89C6\u56FE\uFF0C\u6216\u5F15\u7528\u89C6\u56FE\u6761\u76EE\u7F16\u53F7\uFF08\u5982 F01/Q03/A02/G01\uFF09\uFF1B\uFF08b\uFF09\u5DF2\u786E\u8BA4\u5F53\u524D\u9879\u76EE\u6839\u76EE\u5F55\uFF08\u6216\u5176 Git \u4E3B\u4ED3\u5E93\uFF09\u5B9E\u9645\u5B58\u5728 `.dsh/prd-views/` \u76EE\u5F55\u3002",
+  "2. \u5728\u666E\u901A\u4EE3\u7801\u5F00\u53D1\u3001\u6392\u67E5\u6216\u63D0\u4EA4\u4EFB\u52A1\u4E2D\uFF0C\u82E5\u5F53\u524D\u9879\u76EE\u4E0D\u5B58\u5728 `.dsh/prd-views/`\uFF0C\u4E25\u7981\u4E3A\u4E86\u201C\u786E\u8BA4\u6709\u6CA1\u6709\u7814\u53D1\u89C6\u56FE\u201D\u800C\u4E3B\u52A8\u63A2\u6D4B\u8C03\u7528 `prd_view_list` / `prd_view_summary` / `open_prd_view` \u7B49\u4EFB\u4F55\u5DE5\u5177\u3002",
+  "3. \u5F53\u9700\u8981\u540C\u6B65\u591A\u4E2A\u6761\u76EE\u3001\u4EE3\u7801\u8BC1\u636E\u6216\u529F\u80FD\u5361\u7247 `card.impl` \u65F6\uFF0C\u4F18\u5148\u5408\u5E76\u5728\u5355\u6B21 `prd_view_patch` \u8C03\u7528\u4E2D\u5B8C\u6210\uFF0C\u51CF\u5C11\u91CD\u590D\u8C03\u7528\u3002"
+].join("\n");
 var server = new Server(
   { name: "prd-dev-view", version: "1.0.0" },
-  { capabilities: { tools: {}, resources: {} } }
+  { capabilities: { tools: {}, resources: {} }, instructions: SERVER_INSTRUCTIONS }
 );
 var rootsReadyPromise = Promise.resolve();
 async function refreshRootsFromClient() {
@@ -17387,7 +17438,16 @@ async function refreshRootsFromClient() {
         return "";
       }
     }).filter((p) => p && fs3.existsSync(p) && !isPluginInternalDir(p));
-    const picked = paths.find((p) => fs3.existsSync(path3.join(p, ".dsh", "prd-views"))) || paths[0];
+    if (paths.length === 0) {
+      return;
+    }
+    const cwdAbs = path3.resolve(process.cwd());
+    const cwdMatch = !isPluginInternalDir(cwdAbs) ? paths.find((p) => {
+      const rp = path3.resolve(p).toLowerCase();
+      const rc = cwdAbs.toLowerCase();
+      return rc === rp || rc.startsWith(`${rp}${path3.sep}`);
+    }) : "";
+    const picked = cwdMatch || paths[0];
     if (picked) {
       setDetectedWorkspaceRoot(picked);
     }
@@ -17460,11 +17520,30 @@ server.setRequestHandler(ReadResourceRequestSchema, async (req) => {
     ]
   };
 });
+var READ_ONLY_ANNOTATIONS = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: false
+};
+var IDEMPOTENT_WRITE_ANNOTATIONS = {
+  readOnlyHint: false,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: false
+};
+var WRITE_ANNOTATIONS = {
+  readOnlyHint: false,
+  destructiveHint: false,
+  idempotentHint: false,
+  openWorldHint: false
+};
 var TOOLS = [
   {
     name: "open_prd_view",
     title: "PRD \u7814\u53D1\u89C6\u56FE",
-    description: '\u6253\u5F00\u6216\u5237\u65B0 PRD \u7814\u53D1\u89C6\u56FE\u4EA4\u4E92\u9762\u677F\uFF08\u4FA7\u8FB9\u9762\u677F / \u5DE6\u4FA7\u5168\u5C4F\u5165\u53E3\uFF09\uFF0C\u53EF\u9009\u6307\u5B9A\u89C6\u56FE\u540D\u3001\u5B9A\u4F4D\u6761\u76EE ID\uFF08\u5982 F05\u3001Q03\u3001A04\uFF09\uFF0C\u76F4\u63A5\u6253\u5F00\u529F\u80FD\u5361\u7247\u8111\u56FE/\u6D41\u7A0B\u56FE\uFF0C\u6216\u4F20\u5165 mode="create" \u76F4\u63A5\u8FDB\u5165\u65B0\u5EFA\u89C6\u56FE\u8868\u5355\u3002',
+    description: '\u6253\u5F00\u6216\u5237\u65B0 PRD \u7814\u53D1\u89C6\u56FE\u4EA4\u4E92\u9762\u677F\uFF08\u4FA7\u8FB9\u9762\u677F / \u5DE6\u4FA7\u5168\u5C4F\u5165\u53E3\uFF09\uFF0C\u53EF\u9009\u6307\u5B9A\u89C6\u56FE\u540D\u3001\u5B9A\u4F4D\u6761\u76EE ID\uFF08\u5982 F05\u3001Q03\u3001A04\uFF09\uFF0C\u76F4\u63A5\u6253\u5F00\u529F\u80FD\u5361\u7247\u8111\u56FE/\u6D41\u7A0B\u56FE\uFF0C\u6216\u4F20\u5165 mode="create" \u76F4\u63A5\u8FDB\u5165\u65B0\u5EFA\u89C6\u56FE\u8868\u5355\u3002\u4EC5\u5728\u7528\u6237\u660E\u786E\u8981\u6C42\u6253\u5F00\u89C6\u56FE\u6216\u5F53\u524D\u9879\u76EE\u5B58\u5728 .dsh/prd-views/ \u65F6\u8C03\u7528\u3002',
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       type: "object",
       properties: {
@@ -17490,6 +17569,7 @@ var TOOLS = [
     name: "prd_view_rpc",
     title: "PRD View App RPC",
     description: "\u4EC5\u9650\u524D\u7AEF\u7814\u53D1\u89C6\u56FE\u9762\u677F\u8C03\u7528\u7684\u5185\u90E8 RPC \u6865\u63A5\u5DE5\u5177\u3002",
+    annotations: WRITE_ANNOTATIONS,
     inputSchema: {
       type: "object",
       properties: {
@@ -17506,6 +17586,7 @@ var TOOLS = [
     name: "prd_view_create",
     title: "\u65B0\u5EFA\u7814\u53D1\u89C6\u56FE",
     description: "\u5728\u5DE5\u4F5C\u533A .dsh/prd-views/<\u89C6\u56FE\u540D>/ \u4E0B\u65B0\u5EFA\u4E00\u4EFD PRD \u7814\u53D1\u89C6\u56FE\u5E76\u81EA\u52A8\u7ED1\u5B9A\u5230\u5F53\u524D\u4F1A\u8BDD\u3002\u53EF\u9009\u4F20\u5165 prdPath\uFF08\u652F\u6301\u5DE5\u4F5C\u533A\u76F8\u5BF9\u8DEF\u5F84\u6216\u7EDD\u5BF9\u8DEF\u5F84\u7684 .md \u6587\u4EF6\uFF09\uFF0C\u81EA\u52A8\u6258\u7BA1 PRD \u6587\u6863\u4E0E\u5176\u5F15\u7528\u7684\u672C\u5730\u56FE\u7247\u5E76\u8FD4\u56DE prdFile/prdImages\uFF1B\u4E0D\u4F20 prdPath \u65F6\u521B\u5EFA\u7A7A\u89C6\u56FE\uFF08\u540E\u7EED\u53EF\u5728\u603B\u89C8\u5173\u8054 PRD\uFF09\u3002",
+    annotations: WRITE_ANNOTATIONS,
     inputSchema: {
       type: "object",
       properties: {
@@ -17521,6 +17602,7 @@ var TOOLS = [
     name: "prd_view_import",
     title: "\u6574\u5305\u521D\u59CB\u5316\u6216\u5BFC\u5165\u7814\u53D1\u89C6\u56FE",
     description: "\u5411\u5DF2\u5B58\u5728\u7684\u7ED1\u5B9A\u89C6\u56FE\u4E00\u6B21\u6027\u5199\u5165\u5B8C\u6574\u6216\u9AA8\u67B6\u7814\u53D1\u89C6\u56FE\u6570\u636E\uFF08objs/caps/features/issues/adjustments/rules/modules/objects/chain/lifecycle/objMap/cards\uFF09\uFF0C\u652F\u6301\u4ECE\u8349\u7A3F JSON / \u65E7\u7248 HTML \u6587\u4EF6\u8DEF\u5F84\u5BFC\u5165\uFF08source\uFF09\u6216\u76F4\u63A5\u5185\u8054\u5BF9\u8C61\u5199\u5165\uFF08data\uFF09\u3002\u81EA\u52A8\u4FDD\u7559\u5DF2\u6258\u7BA1\u7684 meta.prd \u4E0E creationTaskId\u3001\u6267\u884C\u9632\u5220\u5B88\u536B\u3001\u8F93\u51FA lint \u68C0\u67E5\u62A5\u544A\u5E76\u91CD\u5BFC\u51FA HTML\u3002",
+    annotations: WRITE_ANNOTATIONS,
     inputSchema: {
       type: "object",
       properties: {
@@ -17537,6 +17619,7 @@ var TOOLS = [
     name: "prd_view_lint",
     title: "\u6821\u9A8C\u7814\u53D1\u89C6\u56FE\u5B8C\u6574\u6027",
     description: "\u5BF9\u5F53\u524D\u7814\u53D1\u89C6\u56FE\u6267\u884C\u5B8C\u6574\u8BED\u4E49\u3001\u5F15\u7528\u5173\u7CFB\u3001\u72B6\u6001\u4E3B\u7EBF\u8986\u76D6\u53CA\u529F\u80FD\u5361\u7247\u5B8C\u6574\u5EA6\u68C0\u67E5\uFF08cardProblems\uFF09\uFF0C\u8FD4\u56DE errors\u3001warnings \u4E0E\u9010\u5361\u7247\u7F3A\u5931\u9879\u6E05\u5355\u3002",
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       type: "object",
       properties: {
@@ -17548,6 +17631,7 @@ var TOOLS = [
     name: "prd_view_generation",
     title: "\u67E5\u8BE2\u6216\u4E0A\u62A5\u521D\u59CB\u5316\u5206\u6790\u9636\u6BB5",
     description: "\u67E5\u8BE2\u6216\u4E0A\u62A5 PRD \u7814\u53D1\u89C6\u56FE\u7684\u771F\u5B9E\u521D\u59CB\u5316\u5206\u6790\u9636\u6BB5\uFF08reading/code/cards/checking/complete/failed/interrupted\uFF09\uFF0C\u8FDB\u5EA6\u6301\u4E45\u5316\u5E76\u5B9E\u65F6\u5C55\u793A\u5728\u9762\u677F\u9876\u90E8\u3002\u4E0A\u62A5 complete \u65F6\u4F1A\u5F3A\u5236\u8FD0\u884C lint \u4E0E\u5168\u91CF\u5361\u7247\u5B8C\u6574\u6027\u95E8\u7981\u68C0\u67E5\uFF0C\u4E0D\u901A\u8FC7\u5C06\u62D2\u7EDD\u6807\u8BB0\u5B8C\u6210\u3002",
+    annotations: IDEMPOTENT_WRITE_ANNOTATIONS,
     inputSchema: {
       type: "object",
       properties: {
@@ -17563,7 +17647,8 @@ var TOOLS = [
   {
     name: "prd_view_list",
     title: "\u5217\u51FA\u7814\u53D1\u89C6\u56FE",
-    description: "\u5217\u51FA\u5F53\u524D\u5DE5\u4F5C\u533A .dsh/prd-views/ \u4E0B\u5168\u90E8\u7814\u53D1\u89C6\u56FE\u53CA\u5F53\u524D\u7ED1\u5B9A\u72B6\u6001\uFF1B\u53EF\u9009\u4F20 workspace \u5207\u6362\u5230\u6307\u5B9A\u9879\u76EE\u76EE\u5F55\u3002",
+    description: "\u5217\u51FA\u5F53\u524D\u5DE5\u4F5C\u533A .dsh/prd-views/ \u4E0B\u5168\u90E8\u7814\u53D1\u89C6\u56FE\u53CA\u5F53\u524D\u7ED1\u5B9A\u72B6\u6001\uFF1B\u53EF\u9009\u4F20 workspace \u5207\u6362\u5230\u6307\u5B9A\u9879\u76EE\u76EE\u5F55\u3002\u6CE8\u610F\uFF1A\u4EC5\u5728\u7528\u6237\u660E\u786E\u63D0\u53CA\u7814\u53D1\u89C6\u56FE\u6216\u5DF2\u77E5\u9879\u76EE\u5B58\u5728 .dsh/prd-views/ \u65F6\u8C03\u7528\uFF0C\u4E0D\u8981\u5728\u65E0\u5173\u9879\u76EE\u4E2D\u4E3B\u52A8\u63A2\u6D4B\u3002",
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       type: "object",
       properties: {
@@ -17575,6 +17660,7 @@ var TOOLS = [
     name: "prd_view_bind",
     title: "\u7ED1\u5B9A\u7814\u53D1\u89C6\u56FE",
     description: "\u7ED1\u5B9A\u5F53\u524D\u7814\u53D1\u89C6\u56FE\uFF08\u9762\u677F\u3001\u5BF9\u8BDD\u4E0E Orca Bot \u5B9E\u65F6\u540C\u6B65\uFF0C\u4E0D\u52A8 DSH \u539F creationTaskId \u5B57\u6BB5\uFF09\uFF1B\u53EF\u9009\u4F20 workspace \u5207\u6362\u76EE\u6807\u9879\u76EE/\u5DE5\u4F5C\u6811\u6839\u76EE\u5F55\uFF1B\u4F20\u7A7A\u5B57\u7B26\u4E32\u53EF\u53D6\u6D88\u7ED1\u5B9A\u3002",
+    annotations: IDEMPOTENT_WRITE_ANNOTATIONS,
     inputSchema: {
       type: "object",
       properties: {
@@ -17586,7 +17672,8 @@ var TOOLS = [
   {
     name: "prd_view_summary",
     title: "\u7814\u53D1\u89C6\u56FE\u603B\u89C8",
-    description: "\u8BFB\u53D6\u7814\u53D1\u89C6\u56FE\u7684\u7EDF\u8BA1\u6982\u89C8\u3001\u963B\u585E\u95EE\u9898\u3001\u5F85\u590D\u6838\u6E05\u5355\u4E0E\u6700\u8FD1\u4FEE\u8BA2\u65E5\u5FD7\u3002",
+    description: "\u8BFB\u53D6\u7814\u53D1\u89C6\u56FE\u7684\u7EDF\u8BA1\u6982\u89C8\u3001\u963B\u585E\u95EE\u9898\u3001\u5F85\u590D\u6838\u6E05\u5355\u4E0E\u6700\u8FD1\u4FEE\u8BA2\u65E5\u5FD7\u3002\u4EC5\u5728\u5DF2\u786E\u8BA4\u5F53\u524D\u9879\u76EE\u5B58\u5728 .dsh/prd-views/ \u65F6\u8C03\u7528\u3002",
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       type: "object",
       properties: {
@@ -17598,6 +17685,7 @@ var TOOLS = [
     name: "prd_view_query",
     title: "\u67E5\u8BE2\u7814\u53D1\u89C6\u56FE\u6761\u76EE",
     description: "\u6309\u96C6\u5408\u4E0E\u6761\u4EF6\u7B5B\u9009\u7814\u53D1\u89C6\u56FE\u4E2D\u7684\u529F\u80FD\u3001\u95EE\u9898\u3001\u8C03\u6574\u9879\u3001\u89C4\u5219\u3001\u6A21\u5757\u6216\u4E1A\u52A1\u5BF9\u8C61\u3002\u67E5\u8BE2 features \u65F6\u540C\u65F6\u8FD4\u56DE\u6539\u52A8\u7C7B\u578B\uFF08status\uFF09\u4E0E\u5F00\u53D1\u8FDB\u5EA6\uFF08progress\uFF0C\u81EA\u52A8\u7ED3\u5408\u5173\u8054\u6539\u9020\u9879\u63A8\u5BFC\uFF09\u3002",
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       type: "object",
       properties: {
@@ -17615,6 +17703,7 @@ var TOOLS = [
     name: "prd_view_get",
     title: "\u8BFB\u53D6\u7814\u53D1\u89C6\u56FE\u5355\u6761\u8BE6\u60C5",
     description: "\u6309 ID\uFF08\u5982 F05\u3001Q03\u3001A04\u3001G01\u3001M02\u3001O01\uFF09\u8BFB\u53D6\u5B8C\u6574\u6761\u76EE\u5185\u5BB9\uFF0C\u53EF\u9009\u9644\u5E26\u6DF1\u5EA6\u5361\u7247\u3002",
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       type: "object",
       properties: {
@@ -17628,7 +17717,8 @@ var TOOLS = [
   {
     name: "prd_view_patch",
     title: "\u66F4\u65B0\u7814\u53D1\u89C6\u56FE",
-    description: "\u4EE5\u7ED3\u6784\u5316\u8865\u4E01\u5B89\u5168\u66F4\u65B0 .prdview.json\uFF08\u81EA\u52A8\u6821\u9A8C\u4EE3\u7801\u8BC1\u636E\u884C\u53F7\u3001\u9012\u589E revision\u3001\u5199 log/history \u5E76\u81EA\u52A8\u91CD\u5BFC\u51FA HTML\uFF09\u3002\u91CD\u8981\u7EA6\u675F\uFF1Afeatures[].status \u8868\u793A\u9700\u6C42\u6539\u52A8\u7C7B\u578B\uFF08new \u65B0\u589E / change \u6539\u9020 / minor \u5C0F\u6539 / ok \u65E0\u9700\u6539 / pending \u5F85\u5B9A\uFF09\uFF0Cok \u610F\u4E3A\u201C\u65E0\u9700\u6539\u201D\u800C\u975E\u201C\u5DF2\u5B8C\u6210\u201D\uFF1B\u529F\u80FD\u5F00\u53D1\u5B8C\u6210\u540E\u7981\u6B62\u5C06 status \u4ECE new/change/minor \u6539\u4E3A ok\uFF0C\u5E94\u4FDD\u6301 status \u4E0D\u53D8\uFF0C\u5E76\u66F4\u65B0\u5173\u8054 adjustments[].progress \u4E3A done/verified\uFF08\u65E0\u5173\u8054\u6539\u9020\u9879\u65F6\u66F4\u65B0 features[].progress \u4E3A todo/doing/done/verified\uFF09\u3002",
+    description: "\u4EE5\u7ED3\u6784\u5316\u8865\u4E01\u5B89\u5168\u66F4\u65B0 .prdview.json\uFF08\u81EA\u52A8\u6821\u9A8C\u4EE3\u7801\u8BC1\u636E\u884C\u53F7\u3001\u9012\u589E revision\u3001\u5199 log/history \u5E76\u81EA\u52A8\u91CD\u5BFC\u51FA HTML\uFF1B\u591A\u6761\u66F4\u65B0\u8BF7\u5C3D\u91CF\u5408\u5E76\u5728\u5355\u6B21\u8C03\u7528\u4E2D\uFF09\u3002\u91CD\u8981\u7EA6\u675F\uFF1Afeatures[].status \u8868\u793A\u9700\u6C42\u6539\u52A8\u7C7B\u578B\uFF08new \u65B0\u589E / change \u6539\u9020 / minor \u5C0F\u6539 / ok \u65E0\u9700\u6539 / pending \u5F85\u5B9A\uFF09\uFF0Cok \u610F\u4E3A\u201C\u65E0\u9700\u6539\u201D\u800C\u975E\u201C\u5DF2\u5B8C\u6210\u201D\uFF1B\u529F\u80FD\u5F00\u53D1\u5B8C\u6210\u540E\u7981\u6B62\u5C06 status \u4ECE new/change/minor \u6539\u4E3A ok\uFF0C\u5E94\u4FDD\u6301 status \u4E0D\u53D8\uFF0C\u5E76\u66F4\u65B0\u5173\u8054 adjustments[].progress \u4E3A done/verified\uFF08\u65E0\u5173\u8054\u6539\u9020\u9879\u65F6\u66F4\u65B0 features[].progress \u4E3A todo/doing/done/verified\uFF09\u3002",
+    annotations: WRITE_ANNOTATIONS,
     inputSchema: {
       type: "object",
       properties: {
@@ -17657,6 +17747,7 @@ var TOOLS = [
     name: "prd_view_sync",
     title: "\u540C\u6B65\u4EE3\u7801\u57FA\u7EBF",
     description: "\u5BF9\u6BD4 Git \u6539\u52A8\u4E0E\u4EE3\u7801\u8BC1\u636E\uFF0C\u5C06\u53D7\u5F71\u54CD\u6761\u76EE\u6807\u8BB0\u4E3A\u5F85\u590D\u6838\uFF0C\u5E76\u81EA\u52A8\u91CD\u5BFC\u51FA HTML\uFF1B\u652F\u6301\u591A\u5206\u652F\u4E0E * \u901A\u914D\u7B26\u5339\u914D\uFF1B\u4F20\u5165 advanceBaseline=true \u53EF\u63A8\u8FDB\u57FA\u7EBF\u5230\u5F53\u524D HEAD\u3002",
+    annotations: IDEMPOTENT_WRITE_ANNOTATIONS,
     inputSchema: {
       type: "object",
       properties: {
@@ -17667,7 +17758,8 @@ var TOOLS = [
     }
   }
 ];
-server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: TOOLS }));
+var EXPOSED_TOOLS = IS_ORCA_HOST ? TOOLS.filter((t) => t.name !== "prd_view_rpc") : TOOLS;
+server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: EXPOSED_TOOLS }));
 server.setRequestHandler(CallToolRequestSchema, async (req) => {
   await rootsReadyPromise;
   const { name, arguments: args = {} } = req.params;
@@ -17732,7 +17824,14 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
         setActiveWorkspace(args.workspace);
       }
       const state = getBindingState();
-      return okJson({ binding: state, views: discoverViews() });
+      const views = discoverViews();
+      return okJson({
+        workspace: getWorkspaceRoot(),
+        hasViews: views.length > 0,
+        binding: state,
+        views,
+        ...views.length === 0 ? { note: "\u5F53\u524D\u5DE5\u4F5C\u533A\u672A\u5173\u8054\u4EFB\u4F55 PRD \u7814\u53D1\u89C6\u56FE\uFF08\u4E0D\u5B58\u5728 .dsh/prd-views/\uFF09\u3002\u82E5\u7528\u6237\u672A\u660E\u786E\u8981\u6C42\u65B0\u5EFA\u89C6\u56FE\uFF0C\u8BF7\u52FF\u7EE7\u7EED\u8C03\u7528\u5176\u4ED6 prd_view_* \u5DE5\u5177\u3002" } : {}
+      });
     }
     if (name === "prd_view_bind") {
       if (args.workspace) {

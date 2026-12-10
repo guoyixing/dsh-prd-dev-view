@@ -72,8 +72,18 @@ const ACTIVE_SESSION_KEY = 'active';
 const createTaskStore = new Map();
 let detectedWorkspaceRoot = '';
 let pluginDataDir = '';
+let preferCwdWorkspace = false;
 let activeWsCache = { mtimeMs: -1, activeWorkspace: '', recentWorkspaces: [] };
 let lastHookWorkspace = '';
+
+export function setPreferCwdWorkspace(enabled) {
+    const next = Boolean(enabled);
+    if (next === preferCwdWorkspace) {
+        return;
+    }
+    preferCwdWorkspace = next;
+    clearWorkspaceCaches();
+}
 
 export function setPluginDataDir(dir) {
     const clean = String(dir || '').trim();
@@ -104,9 +114,15 @@ function getSharedStateDirs() {
     return dirs;
 }
 
+const ORCA_ACP_TEMP_CWD_RE = /\/orca\/acp-temp\/[^/]+\/[^/]+\/cwd(?:\/|$)/i;
+
 export function isPluginInternalDir(dir) {
     const norm = toPosix(dir).toLowerCase();
-    return norm.includes('/.gemini/config/plugins/') || norm.includes('/.agents/plugins/');
+    return norm.includes('/.gemini/config/plugins/')
+        || norm.includes('/.agents/plugins/')
+        || ORCA_ACP_TEMP_CWD_RE.test(norm)
+        || norm.endsWith('/.orca')
+        || norm.includes('/.orca/');
 }
 
 function clearWorkspaceCaches() {
@@ -202,6 +218,28 @@ export function setDetectedWorkspaceRoot(dir) {
     clearWorkspaceCaches();
 }
 
+function locateProjectWorkspaceFromCwd(startDir) {
+    const start = path.resolve(startDir || process.cwd());
+    if (isPluginInternalDir(start)) {
+        return '';
+    }
+    let dir = start;
+    for (;;) {
+        if (isPluginInternalDir(dir)) {
+            return '';
+        }
+        if (fs.existsSync(path.join(dir, '.dsh', 'prd-views')) || fs.existsSync(path.join(dir, '.git'))) {
+            return dir;
+        }
+        const parent = path.dirname(dir);
+        if (parent === dir) {
+            break;
+        }
+        dir = parent;
+    }
+    return '';
+}
+
 function locateWorkspaceFromCwd(startDir) {
     let dir = path.resolve(startDir || process.cwd());
     for (;;) {
@@ -223,6 +261,12 @@ export function getWorkspaceRoot() {
     }
     if (detectedWorkspaceRoot) {
         return detectedWorkspaceRoot;
+    }
+    if (preferCwdWorkspace) {
+        const cwdProject = locateProjectWorkspaceFromCwd(process.cwd());
+        if (cwdProject) {
+            return cwdProject;
+        }
     }
     const hookState = readActiveWorkspaceState();
     if (hookState.activeWorkspace && !isPluginInternalDir(hookState.activeWorkspace)) {

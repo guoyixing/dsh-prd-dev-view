@@ -14,7 +14,9 @@ description: >-
 
 本插件同时提供 **Antigravity 交互式研发视图面板（MCP App）** 与 **模型读写工具**，与 DSH 研发视图共享同一份 `.prdview.json` 数据与交互前端（总览、功能矩阵、完整卡片与思维脑图、问题改造清单、业务全貌、共用规则、PRD 原文双向定位与右侧详情抽屉）。
 
-## 1. 优先使用 MCP 工具
+## 1. 优先使用 MCP 工具（含调用边界）
+
+> **调用边界**：仅当用户明确提及研发视图/PRD 视图/功能编号，或已确认当前项目存在 `.dsh/prd-views/` 目录时，才调用以下工具；普通无视图项目中严禁主动调用 `prd_view_list` / `prd_view_summary` 等做试探性探测。批量回写条目、代码证据与 `card.impl` 时，尽量合并在单次 `prd_view_patch` 调用中完成。
 
 插件启用后，直接使用 `prd-dev-view` MCP Server 提供的工具：
 
