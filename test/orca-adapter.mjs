@@ -366,7 +366,31 @@ try {
                 },
             },
         }));
-        console.log('PASS: Orca panel & custom editor jsdom render checks (single React, non-empty DOM)');
+        // 独立文档模式（matchDocument 未命中工作区视图）渲染检查，避免 StandaloneEditorView staticStore 回归
+        await testHtmlRender('dist/orca-editor.html', () => {
+            const base = makeMockFrameOrca({
+                document: {
+                    async session({ decode }) {
+                        return {
+                            value: decode({ kind: 'text', text: JSON.stringify(sampleData) }),
+                            readOnly: true,
+                            onReplace: () => () => {},
+                            change() {},
+                            flush: async () => {},
+                        };
+                    },
+                },
+            });
+            const origReq = base.plugin.request;
+            base.plugin.request = async (method, payload) => {
+                if (method === 'prd-view.rpc' && payload?.endpoint === 'matchDocument') {
+                    return { ok: true, value: { matched: false } };
+                }
+                return origReq(method, payload);
+            };
+            return base;
+        });
+        console.log('PASS: Orca panel & custom editor (matched + standalone) jsdom render checks (single React, non-empty DOM)');
     }
 
     // 7. Git Worktree 继承主仓库视图 + 按工作树独立绑定 & 分支自动匹配回归测试

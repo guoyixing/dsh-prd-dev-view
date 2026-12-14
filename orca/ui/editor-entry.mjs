@@ -81,7 +81,10 @@ function createStandaloneDocumentRpc(docStateRef, onDocChange, orca) {
                 case 'prdContent':
                     return { ok: true, value: { available: false, reason: '独立文件模式下无法读取工作区托管 PRD 原文，请在工作区右侧「研发视图」面板查看。' } };
                 case 'getGeneration':
+                case 'generationProgress':
                     return { ok: true, value: { state: null } };
+                case 'creationTasks':
+                    return { ok: true, value: [] };
                 case 'apply': {
                     if (cur.readOnly) {
                         return { ok: false, error: { message: '当前文档为只读状态，无法保存修改。' } };
@@ -247,11 +250,30 @@ function StandaloneEditorView({ orca, data, readOnly, docRev, onUpdateData }) {
     const { confirmAction, confirmModal } = useOrcaConfirm();
 
     const bindingValue = useMemo(() => rpc.makeBinding(), [rpc, data, docRev]);
-    const staticStore = useMemo(() => ({
-        get: () => ({ value: bindingValue, error: null }),
-        subscribe: () => () => {},
-        refresh: () => Promise.resolve(bindingValue),
-    }), [bindingValue]);
+    const staticStore = useMemo(() => {
+        const cell = { value: bindingValue, error: null, form: {}, task: null, draftResult: null, notices: new Map() };
+        return {
+            get: () => cell,
+            subscribe: () => () => {},
+            refresh: () => Promise.resolve(bindingValue),
+            setCwd() {},
+            resetCreation() {},
+            patchForm() {},
+            setDraftResult() {},
+            notice(_sid, project) {
+                const key = project || '__default';
+                if (!cell.notices.has(key)) cell.notices.set(key, {});
+                return cell.notices.get(key);
+            },
+            patchNotice(_sid, project, patch) {
+                Object.assign(this.notice(_sid, project), patch);
+            },
+            bind: () => Promise.resolve(bindingValue),
+            create: () => Promise.reject(new Error('独立文档模式不支持新建视图')),
+            retry: () => Promise.resolve(null),
+            dispose() {},
+        };
+    }, [bindingValue]);
 
     const insertDraft = useCallback((text) => {
         copyTextSync(text);

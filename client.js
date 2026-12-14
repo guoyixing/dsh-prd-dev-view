@@ -2113,9 +2113,9 @@ color:var(--pdv-fg);background:var(--pdv-bg);font-size:13px;line-height:1.5;heig
       const selId = sel?.id
       const related = sel?.id ? relatedOf(index, sel.id) : new Set()
       const hasPrd = Boolean(prdDoc?.available || (payload?.data?.meta?.prd?.file && !payload?.prdMissing))
-      const genState = props.store.notice(props.sessionId, projectId)?.state ?? null
-      const autoSent = Boolean(props.store.get(props.sessionId)?.draftResult === 'sent' && props.store.get(props.sessionId)?.task?.created?.id === projectId)
-      const openCreatePanel = () => { props.store.resetCreation(props.sessionId); setCreateOpen(true) }
+      const genState = !readOnly && typeof props.store?.notice === 'function' ? (props.store.notice(props.sessionId, projectId)?.state ?? null) : null
+      const autoSent = Boolean(props.store?.get?.(props.sessionId)?.draftResult === 'sent' && props.store?.get?.(props.sessionId)?.task?.created?.id === projectId)
+      const openCreatePanel = () => { props.store?.resetCreation?.(props.sessionId); setCreateOpen(true) }
       const ctx = { t, index, sel, selId, related, select, openCard, openList, goView: v => { setCard(null); clearSelection(); setView(v) }, recent, search: search.trim().toLowerCase(), searchInput: h('input', { type: 'search', className: 'pdv-input search', 'aria-label': t('top.search'), placeholder: t('top.search'), value: search, onChange: e => setSearch(e.target.value) }), doSync, doAdvanceBaseline, doSaveBranches, drawerMode, cycleDrawerMode, isPopover: drawerState === 'popover', selAnchor, expandDrawer: () => setDrawerState('open'), collapseDrawer: () => setDrawerState('popover'), changePrd, prdBusy, api, prdFile: payload?.prdFile ?? null, prdImages: payload?.prdImages ?? null, prdMissing: Boolean(payload?.prdMissing), prdSource: payload?.prdSource ?? null, hasPrd, prdDoc, prdLoading, ensurePrdDoc, prdTarget, openPrdAt, projectId, code, apply, quote, notify, readOnly, genState, autoSent, enableCreate: Boolean(props.enableCreate), openCreatePanel, openFile: openFileSafe, sendChat: sendChatHandler, quoteLabel: props.quoteLabel }
 
       let main

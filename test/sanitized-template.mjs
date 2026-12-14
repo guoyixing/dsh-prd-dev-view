@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 import vm from 'node:vm'
 import { fromLegacy, readLegacyConstants, renderLegacyHtml, isGeneratedHtml } from '../lib/legacy.js'
+import { renderSnapshotHtml, isSnapshotHtml, readSnapshotData } from '../lib/snapshot.js'
 import { lint } from '../lib/model.js'
 
 // Run: node test/sanitized-template.mjs
@@ -109,5 +110,46 @@ if (domIndex >= 0) {
       assert.deepEqual(errors.map(e => e.message), [], `${label}: browser script errors`)
     } finally { dom.window.close() }
   }
-  console.log('PASS: jsdom template/export initial load, all six views, L1 chain, inspectors, deep card details, light card')
+
+  // 新版 v2 单文件离线快照（assets/template/snapshot-app.html）真实 file:// 浏览器加载与交互回归检查
+  const v2Template = await readFile(new URL('../assets/template/snapshot-app.html', import.meta.url), 'utf8')
+  const v2Html = renderSnapshotHtml(v2Template, {
+    project: { id: 'demo', title: data.meta?.title || '示例视图', relPath: '.dsh/prd-views/demo', dataFile: 'demo.prdview.json' },
+    data,
+  })
+  assert.ok(isSnapshotHtml(v2Html), 'v2 export should be recognized as snapshot HTML')
+  assert.equal(readSnapshotData(v2Html).features.length, data.features.length)
+  {
+    const v2Errors = []
+    const v2Console = new VirtualConsole()
+    v2Console.on('jsdomError', e => v2Errors.push(e.message || String(e)))
+    v2Console.on('error', (...args) => v2Errors.push(args.join(' ')))
+    const dom = new JSDOM(v2Html, {
+      runScripts: 'dangerously',
+      pretendToBeVisual: true,
+      url: 'file:///C:/offline/demo-view.html',
+      virtualConsole: v2Console,
+      beforeParse(window) {
+        window.HTMLElement.prototype.scrollIntoView = () => {}
+        window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} })
+      },
+    })
+    try {
+      await new Promise(r => setTimeout(r, 350))
+      const rootEl = dom.window.document.getElementById('root')
+      assert.deepEqual(v2Errors, [], `v2 snapshot HTML browser errors: ${v2Errors.join('; ')}`)
+      assert.ok(rootEl && rootEl.querySelector('.pdv'), 'v2 snapshot HTML must render .pdv root container')
+      assert.ok(rootEl.textContent.includes('只读快照'), 'v2 snapshot HTML must display 只读快照 badge')
+      assert.ok(rootEl.textContent.includes(data.features[0].name), 'v2 snapshot HTML must render feature content')
+      // 点击切换到「功能」页签并确认无报错
+      const featTab = [...rootEl.querySelectorAll('.pdv-tab')].find(el => el.textContent.includes('功能'))
+      assert.ok(featTab, 'v2 snapshot HTML must render 功能 tab')
+      featTab.click()
+      await new Promise(r => setTimeout(r, 120))
+      assert.deepEqual(v2Errors, [], `v2 snapshot HTML errors after tab switch: ${v2Errors.join('; ')}`)
+    } finally {
+      dom.window.close()
+    }
+  }
+  console.log('PASS: jsdom template/export initial load, all six views, L1 chain, inspectors, deep card details, light card, and v2 offline snapshot HTML')
 }

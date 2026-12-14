@@ -79,8 +79,11 @@ function createOfflineRpc(snapshot) {
                         ok: true,
                         value: snapshot.prdDoc || { available: false, reason: '当前快照未包含 PRD 原文' },
                     };
+                case 'getGeneration':
                 case 'generationProgress':
                     return { ok: true, value: { state: null } };
+                case 'creationTasks':
+                    return { ok: true, value: [] };
                 case 'creationTask':
                     return { ok: true, value: { task: null } };
                 default:
@@ -131,13 +134,60 @@ function getInitialTheme() {
     return 'light';
 }
 
-function SnapshotApp({ snapshot, tabReg, bindingValue }) {
-    const tabInjected = useMemo(() => tabReg.opts.inject(SNAPSHOT_SESSION_ID), [tabReg]);
-    const staticStore = useMemo(() => ({
-        get: () => ({ value: bindingValue, error: null }),
+function createStaticStore(bindingValue) {
+    const cell = { value: bindingValue, error: null, form: {}, task: null, draftResult: null, notices: new Map() };
+    return {
+        get: () => cell,
         subscribe: () => () => {},
         refresh: () => Promise.resolve(bindingValue),
-    }), [bindingValue]);
+        setCwd() {},
+        resetCreation() {},
+        patchForm() {},
+        setDraftResult() {},
+        notice(_sid, project) {
+            const key = project || '__default';
+            if (!cell.notices.has(key)) {
+                cell.notices.set(key, {});
+            }
+            return cell.notices.get(key);
+        },
+        patchNotice(_sid, project, patch) {
+            const entry = this.notice(_sid, project);
+            Object.assign(entry, patch);
+        },
+        bind: () => Promise.resolve(bindingValue),
+        create: () => Promise.reject(new Error('只读快照不支持新建视图')),
+        retry: () => Promise.resolve(null),
+        dispose() {},
+    };
+}
+
+class SnapshotErrorBoundary extends React.Component {
+    constructor(props) {
+        super(props);
+        this.state = { error: null };
+    }
+
+    static getDerivedStateFromError(error) {
+        return { error };
+    }
+
+    render() {
+        if (this.state.error) {
+            return h(
+                'div',
+                { style: { padding: '32px', fontFamily: 'sans-serif', color: '#dc2626' } },
+                h('h3', null, '无法渲染 PRD 研发视图快照'),
+                h('pre', { style: { whiteSpace: 'pre-wrap' } }, String(this.state.error?.message || this.state.error)),
+            );
+        }
+        return this.props.children;
+    }
+}
+
+function SnapshotApp({ snapshot, tabReg, bindingValue }) {
+    const tabInjected = useMemo(() => tabReg.opts.inject(SNAPSHOT_SESSION_ID), [tabReg]);
+    const staticStore = useMemo(() => createStaticStore(bindingValue), [bindingValue]);
 
     const [theme, setTheme] = useState(getInitialTheme);
     useEffect(() => {
@@ -213,7 +263,7 @@ function bootstrap() {
         const rpc = createOfflineRpc(snapshot);
         const tabReg = createHostBridge(rpc);
         const root = createRoot(rootEl);
-        root.render(h(SnapshotApp, { snapshot, tabReg, bindingValue: rpc.bindingValue }));
+        root.render(h(SnapshotErrorBoundary, null, h(SnapshotApp, { snapshot, tabReg, bindingValue: rpc.bindingValue })));
     } catch (err) {
         rootEl.innerHTML = `<div style="padding:32px;font-family:sans-serif;color:#dc2626"><h3>无法加载 PRD 研发视图快照</h3><pre>${String(err?.message || err)}</pre></div>`;
     }
